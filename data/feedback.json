@@ -1,6 +1,16 @@
 [
   {
     "id": 201,
+    "predicted_label": "paper",
+    "user_reported_label": "trash",
+    "confidence_score": 0.777,
+    "note": "",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/744844aba68244849d1324b876d5db45.jpg",
+    "status": "pending_verification",
+    "created_at": "2026-11-28 03:14:53"
+  },
+  {
+    "id": 201,
     "predicted_label": "plastic",
     "user_reported_label": "glass",
     "confidence_score": 0.72,
@@ -1988,15 +1998,5 @@
     "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/71764ef86c0249d6bcfc131680f9ec37.png",
     "status": "pending_verification",
     "created_at": "2026-11-24 19:17:54"
-  },
-  {
-    "id": 187,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2655,
-    "note": "Chai nhựa bị lóa sáng nên nhận diện sai",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/1b3779ab7f9a4882a6a12ca63f03d44f.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:17:52"
   }
 ]

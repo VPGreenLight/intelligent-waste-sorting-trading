@@ -1,180 +1,283 @@
-<mxfile host="app.diagrams.net" modified="2026-10-13T16:00:00.000Z" agent="EcoLink Architecture Generator" version="24.7.5">
+<mxfile host="app.diagrams.net" modified="2026-11-28T05:30:00.000Z" agent="EcoLink Architecture Generator" version="24.7.5">
   <diagram id="ecolink-software-architecture" name="Software Architecture">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <mxCell id="arch_doc_header" parent="1" value="&lt;b style='font-size: 18px; color: #212121;'&gt;2. System Design&lt;/b&gt;&lt;br&gt;&lt;b style='font-size: 15px; color: #37474f;'&gt;2.1 Software Architecture&lt;/b&gt;&lt;br&gt;&lt;b style='font-size: 13px; color: #455a64;'&gt;2.1.1 System Architecture&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1">
-          <mxGeometry x="60" y="25" width="220" height="50" as="geometry" />
+        <!-- Header -->
+        <mxCell id="arch_doc_header" parent="1" value="&lt;b style='font-size: 18px; color: #b71c1c;'&gt;I. High Level Design&lt;/b&gt;&lt;br&gt;&lt;b style='font-size: 14px; color: #37474f;'&gt;1. Software Architecture&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry x="60" y="24" width="260" height="48" as="geometry" />
         </mxCell>
 
-        <mxCell id="cont_users" parent="1" value="Users" style="shape=folder;fontStyle=1;tabWidth=90;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="60" y="85" width="670" height="85" as="geometry" />
+        <!-- 1. System Users Tier -->
+        <mxCell id="cont_users" parent="1" value="System Users" style="shape=folder;fontStyle=1;tabWidth=110;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="60" y="85" width="810" height="95" as="geometry" />
         </mxCell>
 
-        <mxCell id="user_citizen" parent="1" value="&lt;b&gt;Citizen&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser / Mobile)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
-          <mxGeometry x="78" y="115" width="145" height="42" as="geometry" />
+        <mxCell id="user_guest" parent="1" value="&lt;b&gt;Guest&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser / Mobile)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
+          <mxGeometry x="75" y="119" width="144" height="46" as="geometry" />
         </mxCell>
 
-        <mxCell id="user_recycler" parent="1" value="&lt;b&gt;Recycler&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
-          <mxGeometry x="240" y="115" width="145" height="42" as="geometry" />
+        <mxCell id="user_citizen" parent="1" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser / Mobile)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
+          <mxGeometry x="234" y="119" width="144" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_recycler" parent="1" value="&lt;b&gt;Recycler&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser / Mobile)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
+          <mxGeometry x="393" y="119" width="144" height="46" as="geometry" />
         </mxCell>
 
         <mxCell id="user_staff" parent="1" value="&lt;b&gt;Operations Staff&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
-          <mxGeometry x="402" y="115" width="145" height="42" as="geometry" />
+          <mxGeometry x="552" y="119" width="144" height="46" as="geometry" />
         </mxCell>
 
         <mxCell id="user_admin" parent="1" value="&lt;b&gt;Admin&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; font-weight: normal; color: #616161;'&gt;(Browser)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#bdbdbd;strokeWidth=1.2;fontColor=#212121;fontSize=11;" vertex="1">
-          <mxGeometry x="565" y="115" width="145" height="42" as="geometry" />
+          <mxGeometry x="711" y="119" width="144" height="46" as="geometry" />
         </mxCell>
 
-        <mxCell id="edge_users_to_fe" parent="1" source="cont_users" target="cont_frontend" value="&lt;b&gt;HTTPS&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#37474f;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=10.5;fontColor=#37474f;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="395" y="170" as="sourcePoint" />
-            <mxPoint x="395" y="225" as="targetPoint" />
-          </mxGeometry>
+        <mxCell id="edge_users_to_fe" parent="1" source="cont_users" target="cont_frontend" value="&lt;b&gt;HTTPS / TLS 1.2+&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#37474f;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#37474f;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="cont_frontend" parent="1" value="Frontend Container" style="shape=folder;fontStyle=1;tabWidth=140;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="240" y="225" width="310" height="85" as="geometry" />
+        <!-- 2. Client Tier (Frontend Container) -->
+        <mxCell id="cont_frontend" parent="1" value="Client Tier (Frontend Container)" style="shape=folder;fontStyle=1;tabWidth=210;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="140" y="235" width="650" height="110" as="geometry" />
         </mxCell>
 
-        <mxCell id="fe_tech_box" parent="1" value="&lt;b style='font-size: 11.5px; color: #0d47a1;'&gt;React 19 + TypeScript&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #37474f;'&gt;Vite + TailwindCSS (SPA)&lt;br&gt;Leaflet Map &amp;amp; Lucide Icons&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#e3f2fd;strokeColor=#42a5f5;strokeWidth=1.5;align=center;" vertex="1">
-          <mxGeometry x="265" y="252" width="260" height="48" as="geometry" />
+        <mxCell id="fe_spa_box" parent="1" value="&lt;b style='font-size: 11px; color: #0d47a1;'&gt;React 19 + TypeScript (SPA)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #37474f;'&gt;Vite 8 + TailwindCSS v4&lt;br&gt;Lazy Routes &amp;amp; RequireRole&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e3f2fd;strokeColor=#42a5f5;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="155" y="267" width="196" height="62" as="geometry" />
         </mxCell>
 
-        <mxCell id="edge_fe_to_oauth" parent="1" source="cont_frontend" target="cont_ext_oauth" value="&lt;b&gt;HTTPS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #bf360c;'&gt;(Token Verification)&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#e65100;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#bf360c;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="fe_map_box" parent="1" value="&lt;b style='font-size: 11px; color: #0d47a1;'&gt;Leaflet Map &amp;amp; Lucide Icons&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #37474f;'&gt;PostGIS Facility Discovery,&lt;br&gt;GPS Pin Picker &amp;amp; HTML5 Camera&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e3f2fd;strokeColor=#42a5f5;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="367" y="267" width="196" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fe_client_box" parent="1" value="&lt;b style='font-size: 11px; color: #0d47a1;'&gt;Fetch API &amp;amp; SignalR Client&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #37474f;'&gt;Dual Auth (Bearer + HttpOnly&lt;br&gt;Cookie) &amp;amp; WSS Auto-Fallback&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e3f2fd;strokeColor=#42a5f5;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="579" y="267" width="196" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Frontend -> Backend Edges -->
+        <mxCell id="edge_fe_to_be_rest" parent="1" source="cont_frontend" target="cont_backend" value="&lt;b&gt;REST API (HTTPS / JSON)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #0d47a1;'&gt;Typed Fetch Client + JWT / HttpOnly Cookie&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565c0;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#0d47a1;align=center;exitX=0.2923;exitY=1;exitDx=0;exitDy=0;entryX=0.3333;entryY=0;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_fe_to_be_ws" parent="1" source="cont_frontend" target="cont_backend" value="&lt;b&gt;WebSocket / WSS (SignalR)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #1b5e20;'&gt;/hubs/negotiation-chat &amp;amp; /hubs/notifications&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#2e7d32;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#1b5e20;align=center;exitX=0.7077;exitY=1;exitDx=0;exitDy=0;entryX=0.6667;entryY=0;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 3. Application Tier (Backend Container) -->
+        <mxCell id="cont_backend" parent="1" value="Application Tier (Backend Container — .NET 10 Web API / Clean Architecture)" style="shape=folder;fontStyle=1;tabWidth=430;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="60" y="425" width="810" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_auth_mw" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;JWT Security Filter &amp;amp; Middleware&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;Dual JWT + HttpOnly Cookie Auth,&lt;br&gt;RBAC Policies &amp;amp; GlobalExceptionMiddleware&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="80" y="460" width="235" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_webapi" parent="1" value="&lt;b style='font-size: 11.5px; color: #1b5e20;'&gt;Ecolink.WebApi (.NET 10)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;Thin REST Controllers (/api/v1/**),&lt;br&gt;OpenAPI Swagger &amp;amp; SignalR Hubs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#43a047;strokeWidth=1.6;align=center;" vertex="1">
+          <mxGeometry x="335" y="460" width="265" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_workers" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;Hosted Workers &amp;amp; Event Bus&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;BackgroundService (JOB-01..JOB-12)&lt;br&gt;&amp;amp; InMemoryChannelEventBus&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="620" y="460" width="230" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_application" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;Ecolink.Application&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;Use Cases, DTOs, FluentValidation,&lt;br&gt;Event Contracts &amp;amp; Service Interfaces&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="80" y="550" width="245" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_domain" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;Ecolink.Domain&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;Core Entities (46-Table Model),&lt;br&gt;State Machines, Enums &amp;amp; Domain Rules&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="345" y="550" width="235" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be_infrastructure" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;Ecolink.Infrastructure&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #2e7d32;'&gt;EF Core 10 (Npgsql/PostGIS), R2 SigV4,&lt;br&gt;AiVisionHttpClient, SMTP, VietQR &amp;amp; Geocoding&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.4;align=center;" vertex="1">
+          <mxGeometry x="600" y="550" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Backend -> Data Tier Edge -->
+        <mxCell id="edge_be_to_db" parent="1" source="cont_backend" target="cont_database" value="&lt;b&gt;EF Core 10 + Npgsql (NetTopologySuite)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #4a148c;'&gt;TCP 5432 · ACID Transactions &amp;amp; PostGIS Spatial Queries&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7b1fa2;strokeWidth=1.6;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#4a148c;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Data Tier (Database Container) -->
+        <mxCell id="cont_database" parent="1" value="Data Tier (Database &amp; In-Memory Cache Container)" style="shape=folder;fontStyle=1;tabWidth=305;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="60" y="720" width="810" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db_pg" parent="1" value="&lt;b style='font-size: 11px; color: #4a148c;'&gt;PostgreSQL 16 + PostGIS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #6a1b9a;'&gt;ecolink_db · 46 UUID Tables, GiST geometry(Point, 4326),&lt;br&gt;Users, Handover/Trade, AI Dataset, Gamification &amp;amp; Audit Logs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#f3e5f5;strokeColor=#ab47bc;strokeWidth=1.5;align=center;" vertex="1">
+          <mxGeometry x="85" y="753" width="370" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db_cache" parent="1" value="&lt;b style='font-size: 11px; color: #b71c1c;'&gt;IMemoryCache &amp;amp; InMemoryChannelEventBus&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #c62828;'&gt;In-Process Cache (Catalog, Sorting Rules, RBAC, KPI,&lt;br&gt;Nominatim Geocoding) · Redis-Ready Abstraction&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#ffebee;strokeColor=#ef5350;strokeWidth=1.5;align=center;" vertex="1">
+          <mxGeometry x="475" y="753" width="370" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 5. AI & External Services Tier (Right Column) -->
+        <mxCell id="cont_ext_oauth" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="165" width="350" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_oauth_box" parent="1" value="&lt;b style='font-size: 11px; color: #bf360c;'&gt;Google Auth Platform&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;OAuth 2.0 / OpenID Connect (JWKS SSO)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#fff3e0;strokeColor=#fb8c00;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="191" width="318" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cont_ext_osm" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="268" width="350" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_osm_box" parent="1" value="&lt;b style='font-size: 11px; color: #01579b;'&gt;OpenStreetMap &amp;amp; Nominatim&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;Map Tiles &amp;amp; Geocoding Proxy API&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e1f5fe;strokeColor=#0288d1;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="294" width="318" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cont_ext_ai" parent="1" value="AI Microservice" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="372" width="350" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ai_box" parent="1" value="&lt;b style='font-size: 11px; color: #311b92;'&gt;EcoVision AI Service&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;Python 3.11 FastAPI · Unified YOLO26 Two-Stage&lt;br&gt;(YOLO26n Detector + YOLO26s-cls Classifier)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#ede7f6;strokeColor=#7e57c2;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="398" width="318" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cont_ext_r2" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="485" width="350" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_r2_box" parent="1" value="&lt;b style='font-size: 11px; color: #006064;'&gt;Cloudflare R2 Storage&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;S3-Compatible Object Storage (AWS SigV4)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e0f7fa;strokeColor=#00acc1;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="511" width="318" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cont_ext_smtp" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="588" width="350" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_smtp_box" parent="1" value="&lt;b style='font-size: 11px; color: #b71c1c;'&gt;Gmail SMTP Service&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;Transactional Emails &amp;amp; Reset Links (Port 587)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#ffebee;strokeColor=#ef5350;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="614" width="318" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cont_ext_vietqr" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=125;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
+          <mxGeometry x="1130" y="691" width="350" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_vietqr_box" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;VietQR Payment Gateway&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;NAPAS 247 Dynamic QR &amp;amp; HMAC IPN Webhook&lt;br&gt;(Internal Service Packages)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#e8f5e9;strokeColor=#43a047;strokeWidth=1.3;align=center;" vertex="1">
+          <mxGeometry x="1146" y="717" width="318" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- Zero-Crossing Orthogonal Integration Edges -->
+        <mxCell id="edge_fe_to_oauth" parent="1" source="cont_frontend" target="cont_ext_oauth" value="&lt;b&gt;HTTPS (OAuth Sign-In)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#e65100;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#bf360c;align=center;exitX=1;exitY=0.2727;exitDx=0;exitDy=0;entryX=0;entryY=0.378;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.1" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="670" y="260" />
-              <mxPoint x="670" y="260" />
+              <mxPoint x="920" y="265" />
+              <mxPoint x="920" y="196" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_fe_to_be_rest" parent="1" source="cont_frontend" target="cont_backend" value="&lt;b&gt;REST API&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #0d47a1;'&gt;Axios + Bearer Token&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565c0;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#0d47a1;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="320" y="310" as="sourcePoint" />
-            <mxPoint x="320" y="390" as="targetPoint" />
+        <mxCell id="edge_be_to_oauth" parent="1" source="cont_backend" target="cont_ext_oauth" value="&lt;b&gt;HTTPS (JWKS ID Token Verify)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#e65100;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#bf360c;align=center;exitX=1;exitY=0.1364;exitDx=0;exitDy=0;entryX=0;entryY=0.7683;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.35" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="320" y="330" />
-              <mxPoint x="320" y="390" />
+              <mxPoint x="960" y="455" />
+              <mxPoint x="960" y="228" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_fe_to_be_ws" parent="1" source="cont_frontend" target="cont_backend" value="&lt;b&gt;WebSocket / WSS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #1b5e20;'&gt;SignalR (Chat &amp;amp; Alerts)&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#2e7d32;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=10;fontColor=#1b5e20;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="470" y="310" as="sourcePoint" />
-            <mxPoint x="470" y="390" as="targetPoint" />
+        <mxCell id="edge_be_to_osm" parent="1" source="cont_backend" target="cont_ext_osm" value="&lt;b&gt;HTTPS REST (Geocoding Proxy)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0288d1;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#01579b;align=center;exitX=1;exitY=0.2727;exitDx=0;exitDy=0;entryX=0;entryY=0.5366;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.25" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="470" y="330" />
-              <mxPoint x="470" y="390" />
+              <mxPoint x="1000" y="485" />
+              <mxPoint x="1000" y="312" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="cont_backend" parent="1" value="Backend Container" style="shape=folder;fontStyle=1;tabWidth=140;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="120" y="390" width="550" height="95" as="geometry" />
-        </mxCell>
-
-        <mxCell id="be_tech_box" parent="1" value="&lt;b style='font-size: 12px; color: #1b5e20;'&gt;.NET 8 Web API&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 10px; color: #2e7d32;'&gt;ASP.NET Core (Clean Architecture)&lt;br&gt;WebApi | Application | Domain | Infrastructure&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#e8f5e9;strokeColor=#66bb6a;strokeWidth=1.5;align=center;" vertex="1">
-          <mxGeometry x="250" y="420" width="290" height="52" as="geometry" />
-        </mxCell>
-
-        <mxCell id="edge_be_to_db" parent="1" source="cont_backend" target="cont_database" value="&lt;b&gt;EF Core &amp;amp; Redis Multiplexer&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9px; font-weight: normal; color: #4a148c;'&gt;Connection Strings (Npgsql / PostGIS)&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7b1fa2;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#4a148c;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="395" y="485" as="sourcePoint" />
-            <mxPoint x="395" y="555" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="cont_database" parent="1" value="Database" style="shape=folder;fontStyle=1;tabWidth=90;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=3;fontSize=12;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="120" y="555" width="550" height="95" as="geometry" />
-        </mxCell>
-
-        <mxCell id="db_pg" parent="1" value="&lt;b style='font-size: 11px; color: #4a148c;'&gt;PostgreSQL 16 + PostGIS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #6a1b9a;'&gt;ecolink_db (Spatial Coordinates, GIS,&lt;br&gt;User, Order, Reward, Audit Logs)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#f3e5f5;strokeColor=#ab47bc;strokeWidth=1.5;align=center;" vertex="1">
-          <mxGeometry x="145" y="585" width="240" height="52" as="geometry" />
-        </mxCell>
-
-        <mxCell id="db_redis" parent="1" value="&lt;b style='font-size: 11px; color: #b71c1c;'&gt;Redis 7 In-Memory Cache&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #c62828;'&gt;Leaderboard, Rules Engine Cache,&lt;br&gt;Session Tokens &amp;amp; Distributed Lock&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#ffebee;strokeColor=#ef5350;strokeWidth=1.5;align=center;" vertex="1">
-          <mxGeometry x="405" y="585" width="240" height="52" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cont_ext_oauth" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=120;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="780" y="225" width="230" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="ext_oauth_box" parent="1" value="&lt;b style='font-size: 11px; color: #bf360c;'&gt;Google Auth Platform&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;(OAuth 2.0 / OpenID Connect)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#fff3e0;strokeColor=#fb8c00;strokeWidth=1.2;align=center;" vertex="1">
-          <mxGeometry x="795" y="248" width="200" height="42" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cont_ext_smtp" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=120;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="780" y="320" width="230" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="ext_smtp_box" parent="1" value="&lt;b style='font-size: 11px; color: #b71c1c;'&gt;SMTP Provider&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;(Email Notifications &amp;amp; OTP)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#ffebee;strokeColor=#ef5350;strokeWidth=1.2;align=center;" vertex="1">
-          <mxGeometry x="795" y="343" width="200" height="42" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cont_ext_ai" parent="1" value="AI Microservice" style="shape=folder;fontStyle=1;tabWidth=120;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="780" y="415" width="230" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="ext_ai_box" parent="1" value="&lt;b style='font-size: 11px; color: #311b92;'&gt;EcoVision AI Service&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;(Python FastAPI + YOLOv8)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#ede7f6;strokeColor=#7e57c2;strokeWidth=1.2;align=center;" vertex="1">
-          <mxGeometry x="795" y="438" width="200" height="42" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cont_ext_r2" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=120;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="780" y="510" width="230" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="ext_r2_box" parent="1" value="&lt;b style='font-size: 11px; color: #006064;'&gt;Cloudflare R2 Storage&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;(Cloud Object Storage - S3 API)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#e0f7fa;strokeColor=#00acc1;strokeWidth=1.2;align=center;" vertex="1">
-          <mxGeometry x="795" y="533" width="200" height="42" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cont_ext_vietqr" parent="1" value="External Services" style="shape=folder;fontStyle=1;tabWidth=120;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fffde7;strokeColor=#fbc02d;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=2;fontSize=11;fontColor=#f57f17;" vertex="1">
-          <mxGeometry x="780" y="605" width="230" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="ext_vietqr_box" parent="1" value="&lt;b style='font-size: 11px; color: #1b5e20;'&gt;VietQR Payment Gateway&lt;/b&gt;&lt;br&gt;&lt;span style='font-size: 9.5px; color: #555;'&gt;(Dynamic VietQR Generator API)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#e8f5e9;strokeColor=#43a047;strokeWidth=1.2;align=center;" vertex="1">
-          <mxGeometry x="795" y="628" width="200" height="42" as="geometry" />
-        </mxCell>
-
-        <mxCell id="edge_be_to_smtp" parent="1" source="cont_backend" target="cont_ext_smtp" value="&lt;b&gt;SMTP Client&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c62828;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#b71c1c;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="edge_be_to_ai" parent="1" source="cont_backend" target="cont_ext_ai" value="&lt;b&gt;HTTP / REST (Port 8000 Inference)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5e35b1;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#311b92;align=center;exitX=1;exitY=0.4091;exitDx=0;exitDy=0;entryX=0;entryY=0.5217;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.15" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="720" y="420" />
-              <mxPoint x="720" y="358" />
+              <mxPoint x="1040" y="515" />
+              <mxPoint x="1040" y="420" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_be_to_ai" parent="1" source="cont_backend" target="cont_ext_ai" value="&lt;b&gt;HTTP / REST (Inference)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565c0;strokeWidth=1.8;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#0d47a1;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="edge_be_to_r2" parent="1" source="cont_backend" target="cont_ext_r2" value="&lt;b&gt;HTTPS S3 API (AWS SigV4)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#00838f;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#006064;align=center;exitX=1;exitY=0.5455;exitDx=0;exitDy=0;entryX=0;entryY=0.5244;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.05" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="730" y="445" />
-              <mxPoint x="730" y="452" />
+              <mxPoint x="1040" y="545" />
+              <mxPoint x="1040" y="528" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_be_to_r2" parent="1" source="cont_backend" target="cont_ext_r2" value="&lt;b&gt;HTTPS (File Upload)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#00838f;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#006064;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="edge_be_to_smtp" parent="1" source="cont_backend" target="cont_ext_smtp" value="&lt;b&gt;SMTP / STARTTLS (Port 587)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c62828;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#b71c1c;align=center;exitX=1;exitY=0.7045;exitDx=0;exitDy=0;entryX=0;entryY=0.5366;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.15" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="720" y="465" />
-              <mxPoint x="720" y="548" />
+              <mxPoint x="1000" y="580" />
+              <mxPoint x="1000" y="632" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_be_to_vietqr" parent="1" source="cont_backend" target="cont_ext_vietqr" value="&lt;b&gt;HTTPS / REST (QR Gen)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e7d32;strokeWidth=1.5;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#1b5e20;align=center;" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="edge_be_to_vietqr" parent="1" source="cont_backend" target="cont_ext_vietqr" value="&lt;b&gt;HTTPS REST (QR Gen &amp;amp; IPN Webhook)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e7d32;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontStyle=1;fontSize=9.5;fontColor=#1b5e20;align=center;exitX=1;exitY=0.8636;exitDx=0;exitDy=0;entryX=0;entryY=0.5114;entryDx=0;entryDy=0;" edge="1">
+          <mxGeometry x="0.25" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="705" y="480" />
-              <mxPoint x="705" y="642" />
+              <mxPoint x="960" y="615" />
+              <mxPoint x="960" y="736" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
+        </mxCell>
+
+        <!-- 6. Legend & Caption -->
+        <mxCell id="legend_container" parent="1" value="&lt;b style='font-size: 11px;'&gt;Legend&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fafafa;strokeColor=#b0bec5;strokeWidth=1.2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="60" y="860" width="810" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_fe_swatch" parent="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#42a5f5;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="76" y="886" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_fe_lbl" parent="1" value="Client Tier" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="99" y="884" width="66" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_be_swatch" parent="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#43a047;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="175" y="886" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_be_lbl" parent="1" value="Application Tier (.NET 10)" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="198" y="884" width="132" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_db_swatch" parent="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#ab47bc;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="340" y="886" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_db_lbl" parent="1" value="Data &amp;amp; Cache Tier" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="363" y="884" width="102" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_ai_swatch" parent="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ede7f6;strokeColor=#7e57c2;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="475" y="886" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ai_lbl" parent="1" value="AI Microservice" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="498" y="884" width="87" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_ext_swatch" parent="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#fb8c00;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="595" y="886" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ext_lbl" parent="1" value="External Services" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="618" y="884" width="97" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_ws_line" parent="1" value="" style="endArrow=classic;html=1;dashed=1;strokeColor=#2e7d32;strokeWidth=1.8;" edge="1">
+          <mxGeometry width="30" height="10" relative="1" as="geometry">
+            <mxPoint x="725" y="895" as="sourcePoint" />
+            <mxPoint x="755" y="895" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_ws_lbl" parent="1" value="Real-Time WSS" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10.5;fontColor=#37474f;" vertex="1">
+          <mxGeometry x="761" y="884" width="95" height="22" as="geometry" />
         </mxCell>
 
         <mxCell id="arch_caption" parent="1" value="&lt;b style='font-size: 15px; color: #212121;'&gt;System Architecture for EcoLink system&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1">
-          <mxGeometry x="270" y="700" width="300" height="30" as="geometry" />
+          <mxGeometry x="560" y="935" width="420" height="30" as="geometry" />
         </mxCell>
 
       </root>
