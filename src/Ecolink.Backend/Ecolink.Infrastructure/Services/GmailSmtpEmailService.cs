@@ -32,15 +32,14 @@ public class GmailSmtpEmailService : IEmailService
         var frontendBaseUrl = (_configuration["MailSettings:FrontendBaseUrl"] ?? defaultBaseUrl).TrimEnd('/');
         var resetUrl = $"{frontendBaseUrl}/reset-password?token={Uri.EscapeDataString(resetToken)}&email={Uri.EscapeDataString(recipientEmail)}";
 
-        var password = _configuration["MailSettings:Password"] ?? _configuration["EmailSettings:SenderPassword"] ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(password) || password.Contains("mock") || password.Contains("xxxx"))
-        {
-            _logger.LogInformation(
-                "[Dev Password Reset] Ma xac nhan cho {Email}: {ResetToken} | Link: {ResetUrl}",
-                recipientEmail,
-                resetToken,
-                resetUrl);
-        }
+        // Luôn in rõ Mã xác nhận & Link đặt lại mật khẩu ra cửa sổ Terminal của Backend để hỗ trợ kiểm thử & demo
+        _logger.LogInformation("================================================================================");
+        _logger.LogInformation(
+            "[Password Reset] Email: {Email} | Ma xac nhan (ResetToken): {ResetToken} | Link: {ResetUrl}",
+            recipientEmail,
+            resetToken,
+            resetUrl);
+        _logger.LogInformation("================================================================================");
 
         var htmlBody = $@"
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;'>
@@ -69,7 +68,10 @@ public class GmailSmtpEmailService : IEmailService
         var password = _configuration["MailSettings:Password"] ?? _configuration["EmailSettings:SenderPassword"] ?? string.Empty;
 
         // Nếu ở môi trường dev hoặc chưa cấu hình password thật, ghi log và hoàn tất an toàn
-        if (string.IsNullOrWhiteSpace(password) || password.Contains("mock") || password.Contains("xxxx"))
+        if (string.IsNullOrWhiteSpace(password)
+            || password.Contains("mock", StringComparison.OrdinalIgnoreCase)
+            || password.Contains("xxxx", StringComparison.OrdinalIgnoreCase)
+            || password.Contains("YOUR_NEW_GMAIL_APP_PASSWORD", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning("[Dev Mock Email] Bỏ qua gửi email thực tế tới {Email}. Tiêu đề: {Subject}", recipientEmail, subject);
             return;

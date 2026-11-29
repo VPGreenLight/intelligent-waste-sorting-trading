@@ -52,6 +52,8 @@ Thumbs.db
 client_secret*.json
 *.credentials.json
 documents/client_secret*.json
+**/appsettings.Development.json
+appsettings.*.local.json
 
 # Scratch & Temporary Scripts
 scratch/
