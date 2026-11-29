@@ -46,6 +46,26 @@ public class UserGamificationController : ControllerBase
             $"Điểm danh thành công! Bạn nhận được {data.PointsAwarded} điểm (chuỗi: {data.StreakCount} ngày).", "MSG-GAM-08"));
     }
 
+    /// <summary>Trạng thái xem video tài trợ xanh nhận điểm thưởng (tối đa 3 lượt/ngày, kèm cờ IsAdFree của gói VIP).</summary>
+    [HttpGet("api/v1/gamification/ads/status")]
+    [Authorize(Roles = "User,Citizen,Recycler,Collector")]
+    [ProducesResponseType(typeof(ApiResponse<AdRewardStatusDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> AdRewardStatus(CancellationToken ct) =>
+        Ok(ApiResponse<AdRewardStatusDto>.Ok(await _checkin.GetAdRewardStatusAsync(UserId, ct)));
+
+    /// <summary>Nhận điểm thưởng sau khi xem hết video chiến dịch tài trợ xanh (giới hạn 3 lượt/ngày theo BR-GAM-02).</summary>
+    [HttpPost("api/v1/gamification/ads/claim")]
+    [Authorize(Roles = "User,Citizen,Recycler,Collector")]
+    [ProducesResponseType(typeof(ApiResponse<AdRewardClaimResultDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ClaimAdReward(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ClaimAdRewardRequest? request = null,
+        CancellationToken ct = default)
+    {
+        var data = await _checkin.ClaimAdRewardAsync(UserId, request, ct);
+        return Ok(ApiResponse<AdRewardClaimResultDto>.Ok(data,
+            $"Cảm ơn bạn đã xem hết video tài trợ! Bạn nhận được +{data.PointsAwarded} Điểm Xanh.", "MSG-GAM-08"));
+    }
+
     [HttpGet("api/v1/gamification/tree/me")]
     [HttpGet("api/v1/virtual-tree")]
     [Authorize(Roles = "User,Citizen")]

@@ -61,6 +61,42 @@ public class CheckinResultDto
     public bool LimitedByDailyCap { get; set; }
 }
 
+// ============================================================ Video Quảng cáo Tài trợ Xanh (In-House Sponsored Eco-Ads)
+public class AdRewardStatusDto
+{
+    public int WatchedToday { get; set; }
+    public int DailyLimit { get; set; } = 3;
+    public int RemainingViews { get; set; }
+    public long PointsPerView { get; set; } = 15;
+    public long NextRewardPreview { get; set; }
+    public long DailyCapRemaining { get; set; }
+    public long WalletBalance { get; set; }
+    public bool IsAdFree { get; set; }
+    public string CurrentTier { get; set; } = "Basic";
+}
+
+public class ClaimAdRewardRequest
+{
+    [MaxLength(100, ErrorMessage = "Mã chiến dịch tối đa 100 ký tự.")]
+    public string? CampaignId { get; set; }
+
+    [MaxLength(200, ErrorMessage = "Tiêu đề chiến dịch tối đa 200 ký tự.")]
+    public string? CampaignTitle { get; set; }
+
+    [Range(0, 600, ErrorMessage = "Thời lượng xem không hợp lệ.")]
+    public int WatchedSeconds { get; set; } = 10;
+}
+
+public class AdRewardClaimResultDto
+{
+    public long PointsAwarded { get; set; }
+    public int WatchedToday { get; set; }
+    public int DailyLimit { get; set; } = 3;
+    public int RemainingViews { get; set; }
+    public bool LimitedByDailyCap { get; set; }
+    public long WalletBalance { get; set; }
+}
+
 // ============================================================ Quà (U-14, S-10)
 public class GiftDto
 {

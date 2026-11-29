@@ -99,10 +99,129 @@ public class CheckinService : ICheckinService
         };
     }
 
-    /// <summary>Phần còn lại của trần điểm phi giao dịch hôm nay (BR-GAM-02: gộp Check-in + Thu hoạch Cây Ảo).</summary>
+    /// <summary>Phần còn lại của trần điểm phi giao dịch hôm nay (BR-GAM-02: gộp Check-in + Thu hoạch Cây Ảo + Xem Ads Tài trợ).</summary>
     private Task<long> CapRemainingAsync(Guid userId, GamSettings s, DateOnly today, CancellationToken ct) =>
         TreeCareShared.ComputeNonTransactionCapRemainingAsync(_db, userId, s, today, ct);
 
     private static Ecolink.Domain.Exceptions.BusinessRuleException AlreadyCheckedIn() =>
         GamErrors.Rule("BR-GAM-09", "MSG-GEN-01", "Bạn đã điểm danh hôm nay rồi.");
+
+    private const int DailyAdWatchLimit = 3;
+    private const long AdWatchRewardPoints = 15L;
+    private const int MinAdWatchSeconds = 10;
+
+    public async Task<AdRewardStatusDto> GetAdRewardStatusAsync(Guid userId, CancellationToken ct = default)
+    {
+        var s = await _config.GetSettingsAsync(ct);
+        var today = GamTime.Today();
+        var startUtc = GamTime.StartOfDayUtc(today);
+
+        var watchedToday = await _db.PointTransactions.AsNoTracking()
+            .CountAsync(t => t.UserId == userId
+                && t.SourceType == "SponsoredAd"
+                && t.CreatedAt >= startUtc, ct);
+
+        var remainingViews = Math.Max(0, DailyAdWatchLimit - watchedToday);
+        var remainingCap = await CapRemainingAsync(userId, s, today, ct);
+        var preview = remainingViews > 0 ? Math.Min(AdWatchRewardPoints, remainingCap) : 0L;
+        var entitlements = await GetEntitlementSummaryAsync(userId, ct);
+
+        return new AdRewardStatusDto
+        {
+            WatchedToday = watchedToday,
+            DailyLimit = DailyAdWatchLimit,
+            RemainingViews = remainingViews,
+            PointsPerView = AdWatchRewardPoints,
+            NextRewardPreview = preview,
+            DailyCapRemaining = remainingCap,
+            WalletBalance = (await _points.GetWalletAsync(userId, ct)).Balance,
+            IsAdFree = entitlements.IsAdFree,
+            CurrentTier = entitlements.CurrentTier
+        };
+    }
+
+    public async Task<AdRewardClaimResultDto> ClaimAdRewardAsync(
+        Guid userId,
+        ClaimAdRewardRequest? request = null,
+        CancellationToken ct = default)
+    {
+        var watchedSeconds = request?.WatchedSeconds ?? MinAdWatchSeconds;
+        if (watchedSeconds < MinAdWatchSeconds)
+        {
+            throw GamErrors.Rule("BR-GAM-02", "MSG-GEN-01",
+                $"Vui lòng xem đủ thời lượng tối thiểu {MinAdWatchSeconds} giây để nhận điểm thưởng.");
+        }
+
+        var s = await _config.GetSettingsAsync(ct);
+        var today = GamTime.Today();
+        var startUtc = GamTime.StartOfDayUtc(today);
+
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+
+        var watchedToday = await _db.PointTransactions.AsNoTracking()
+            .CountAsync(t => t.UserId == userId
+                && t.SourceType == "SponsoredAd"
+                && t.CreatedAt >= startUtc, ct);
+
+        if (watchedToday >= DailyAdWatchLimit)
+        {
+            throw GamErrors.Rule("BR-GAM-02", "MSG-GAM-05",
+                $"Bạn đã đạt giới hạn {DailyAdWatchLimit} lượt xem video tài trợ xanh hôm nay.");
+        }
+
+        var remainingCap = await CapRemainingAsync(userId, s, today, ct);
+        if (remainingCap <= 0)
+        {
+            throw GamErrors.Rule("BR-GAM-02", "MSG-GAM-05",
+                "Bạn đã đạt trần điểm phi giao dịch trong ngày hôm nay.");
+        }
+
+        var award = Math.Min(AdWatchRewardPoints, remainingCap);
+        var slot = watchedToday + 1;
+        var campaignTitle = string.IsNullOrWhiteSpace(request?.CampaignTitle)
+            ? "Video chiến dịch Tái chế Xanh"
+            : request.CampaignTitle.Trim();
+
+        var credited = await _points.CreditAsync(
+            userId,
+            award,
+            PointActionType.DailyCheckin,
+            "SponsoredAd",
+            $"{userId}:{today:yyyy-MM-dd}:{slot}",
+            $"AD_REWARD:{userId}:{today:yyyy-MM-dd}:{slot}",
+            $"Xem video tài trợ xanh ({campaignTitle}) - lượt {slot}/{DailyAdWatchLimit}",
+            ct);
+
+        if (credited <= 0)
+        {
+            throw GamErrors.Rule("BR-GAM-02", "MSG-GAM-05",
+                "Lượt xem video tài trợ này đã được ghi nhận trước đó.");
+        }
+
+        await tx.CommitAsync(ct);
+
+        var newWatched = watchedToday + 1;
+        return new AdRewardClaimResultDto
+        {
+            PointsAwarded = credited,
+            WatchedToday = newWatched,
+            DailyLimit = DailyAdWatchLimit,
+            RemainingViews = Math.Max(0, DailyAdWatchLimit - newWatched),
+            LimitedByDailyCap = credited < AdWatchRewardPoints,
+            WalletBalance = (await _points.GetWalletAsync(userId, ct)).Balance
+        };
+    }
+
+    private async Task<UserEntitlementSummaryDto> GetEntitlementSummaryAsync(Guid userId, CancellationToken ct)
+    {
+        var utcNow = DateTime.UtcNow;
+        var activeSubs = await _db.UserSubscriptions.AsNoTracking()
+            .Where(s => s.UserId == userId
+                && s.Status == SubscriptionStatus.Active
+                && s.StartsAt <= utcNow
+                && s.ExpiresAt > utcNow)
+            .ToListAsync(ct);
+
+        return ServicePackageHelpers.AggregateEntitlements(activeSubs);
+    }
 }
