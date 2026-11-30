@@ -1,19 +1,31 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Ecolink.Application.Interfaces;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MimeKit;
+using MimeKit.Utils;
 
 namespace Ecolink.Infrastructure.Services;
 
 /// <summary>
 /// Dịch vụ gửi email thông báo và mã xác thực qua giao thức SMTP của Google (Gmail)
 /// </summary>
-public class GmailSmtpEmailService : IEmailService
+public partial class GmailSmtpEmailService : IEmailService
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<GmailSmtpEmailService> _logger;
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex HtmlTagRegex();
+
+    [GeneratedRegex(@"[ \t]+\r?\n|\r?\n[ \t]+")]
+    private static partial Regex LineWhitespaceRegex();
+
+    [GeneratedRegex(@"\n{3,}")]
+    private static partial Regex MultiNewlineRegex();
 
     public GmailSmtpEmailService(IConfiguration configuration, ILogger<GmailSmtpEmailService> logger)
     {
@@ -23,8 +35,6 @@ public class GmailSmtpEmailService : IEmailService
 
     public async Task SendPasswordResetEmailAsync(string recipientEmail, string recipientName, string resetToken, CancellationToken ct = default)
     {
-        var senderName = _configuration["MailSettings:SenderName"] ?? "EcoLink Support Team";
-        var senderEmail = _configuration["MailSettings:SenderEmail"] ?? "no-reply@ecolink.vn";
         var envName = _configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production";
         var defaultBaseUrl = string.Equals(envName, "Development", StringComparison.OrdinalIgnoreCase)
             ? "http://localhost:5173"
@@ -41,17 +51,32 @@ public class GmailSmtpEmailService : IEmailService
             resetUrl);
         _logger.LogInformation("================================================================================");
 
+        var encodedName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? recipientEmail : recipientName);
+        var encodedToken = WebUtility.HtmlEncode(resetToken);
+        var isPublicHttps = Uri.TryCreate(frontendBaseUrl, UriKind.Absolute, out var baseUri)
+            && string.Equals(baseUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(baseUri.Host, "localhost", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(baseUri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase);
+
+        // Chỉ render nút <a href="..."> cho domain HTTPS công khai; khi chạy localhost hiển thị mã copy trực tiếp để tránh bị bộ lọc Phishing của Gmail đánh dấu Spam
+        var actionBlock = isPublicHttps
+            ? $@"<div style='text-align: center; margin: 24px 0;'>
+                    <a href='{WebUtility.HtmlEncode(resetUrl)}' style='background-color: #2e7d32; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;'>Đặt Lại Mật Khẩu</a>
+                </div>"
+            : $@"<p style='color: #555; font-size: 13px;'>Vui lòng sao chép mã xác nhận bảo mật ở trên và dán vào biểu mẫu <strong>Đặt lại mật khẩu</strong> trên EcoLink.</p>";
+
         var htmlBody = $@"
-            <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;'>
-                <h2 style='color: #2e7d32; text-align: center;'>EcoLink - Nền Tảng Thu Gom Rác Thông Minh</h2>
-                <p>Xin chào <strong>{recipientName}</strong>,</p>
-                <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với email này.</p>
-                <div style='text-align: center; margin: 30px 0;'>
-                    <a href='{resetUrl}' style='background-color: #2e7d32; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;'>Đặt Lại Mật Khẩu</a>
+            <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid #e0e0e0; border-radius: 8px; color: #222;'>
+                <h2 style='color: #2e7d32; text-align: center; margin-top: 0;'>EcoLink - Nền Tảng Thu Gom Rác Thông Minh</h2>
+                <p>Xin chào <strong>{encodedName}</strong>,</p>
+                <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với địa chỉ email này.</p>
+                <div style='background-color: #f4f7f5; border: 1px dashed #2e7d32; border-radius: 6px; padding: 14px; text-align: center; margin: 20px 0;'>
+                    <div style='font-size: 12px; color: #555; margin-bottom: 6px;'>Mã xác nhận bảo mật của bạn:</div>
+                    <code style='font-size: 16px; font-weight: bold; color: #1b5e20; letter-spacing: 0.5px;'>{encodedToken}</code>
                 </div>
-                <p style='color: #666; font-size: 13px;'>Mã xác nhận bảo mật: <code style='font-weight: bold; background: #f4f4f4; padding: 2px 6px; border-radius: 4px;'>{resetToken}</code></p>
-                <p style='color: #666; font-size: 13px;'>Liên kết này chỉ có hiệu lực trong <strong>15 phút</strong> và chỉ sử dụng được <strong>một lần duy nhất</strong> (BR-AUTH-06).</p>
-                <p style='color: #999; font-size: 12px;'>Nếu bạn không yêu cầu hành động này, vui lòng bỏ qua email. Tài khoản của bạn vẫn an toàn.</p>
+                {actionBlock}
+                <p style='color: #666; font-size: 13px;'>Mã này chỉ có hiệu lực trong <strong>15 phút</strong> và chỉ sử dụng được <strong>một lần duy nhất</strong> (BR-AUTH-06).</p>
+                <p style='color: #888; font-size: 12px;'>Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Tài khoản của bạn vẫn an toàn.</p>
             </div>";
 
         await SendEmailAsync(recipientEmail, recipientName, "[EcoLink] Yêu cầu đặt lại mật khẩu tài khoản", htmlBody, ct);
@@ -63,8 +88,9 @@ public class GmailSmtpEmailService : IEmailService
         var portStr = _configuration["MailSettings:Port"] ?? _configuration["EmailSettings:Port"] ?? "587";
         var port = int.TryParse(portStr, out var p) ? p : 587;
         var senderName = _configuration["MailSettings:SenderName"] ?? "EcoLink Support Team";
-        var senderEmail = _configuration["MailSettings:SenderEmail"] ?? _configuration["EmailSettings:SenderEmail"] ?? "no-reply@ecolink.vn";
         var username = _configuration["MailSettings:Username"] ?? _configuration["EmailSettings:SenderEmail"] ?? string.Empty;
+        var configuredSender = _configuration["MailSettings:SenderEmail"] ?? _configuration["EmailSettings:SenderEmail"] ?? "no-reply@ecolink.vn";
+        var senderEmail = username.Contains('@') ? username.Trim() : configuredSender.Trim();
         var password = _configuration["MailSettings:Password"] ?? _configuration["EmailSettings:SenderPassword"] ?? string.Empty;
 
         // Nếu ở môi trường dev hoặc chưa cấu hình password thật, ghi log và hoàn tất an toàn
@@ -78,11 +104,22 @@ public class GmailSmtpEmailService : IEmailService
         }
 
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(senderName, senderEmail));
-        message.To.Add(new MailboxAddress(recipientName, recipientEmail));
+        var fromAddress = new MailboxAddress(senderName, senderEmail);
+        message.From.Add(fromAddress);
+        message.ReplyTo.Add(fromAddress);
+        message.To.Add(new MailboxAddress(string.IsNullOrWhiteSpace(recipientName) ? recipientEmail : recipientName, recipientEmail));
         message.Subject = subject;
+        message.Date = DateTimeOffset.UtcNow;
 
-        var bodyBuilder = new BodyBuilder { HtmlBody = htmlBody };
+        var senderDomain = senderEmail.Contains('@') ? senderEmail.Split('@')[1] : "gmail.com";
+        message.MessageId = MimeUtils.GenerateMessageId(senderDomain);
+
+        // Gửi chuẩn multipart/alternative (có cả TextBody và HtmlBody) để tránh bị bộ lọc Spam trừ điểm MIME
+        var bodyBuilder = new BodyBuilder
+        {
+            HtmlBody = htmlBody,
+            TextBody = BuildPlainTextFallback(htmlBody)
+        };
         message.Body = bodyBuilder.ToMessageBody();
 
         using var client = new SmtpClient();
@@ -100,5 +137,20 @@ public class GmailSmtpEmailService : IEmailService
             _logger.LogError(ex, "Lỗi khi gửi email SMTP tới {Email}", recipientEmail);
             // Tuân thủ BR-NTF-06: Không throw ra ngoài để tránh lộ thông tin nội bộ
         }
+    }
+
+    private static string BuildPlainTextFallback(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return string.Empty;
+        var withBreaks = html
+            .Replace("</p>", "\n\n", StringComparison.OrdinalIgnoreCase)
+            .Replace("</div>", "\n", StringComparison.OrdinalIgnoreCase)
+            .Replace("<br>", "\n", StringComparison.OrdinalIgnoreCase)
+            .Replace("<br/>", "\n", StringComparison.OrdinalIgnoreCase)
+            .Replace("<br />", "\n", StringComparison.OrdinalIgnoreCase);
+        var stripped = HtmlTagRegex().Replace(withBreaks, " ");
+        var decoded = WebUtility.HtmlDecode(stripped);
+        var trimmedLines = LineWhitespaceRegex().Replace(decoded, "\n");
+        return MultiNewlineRegex().Replace(trimmedLines, "\n\n").Trim();
     }
 }
