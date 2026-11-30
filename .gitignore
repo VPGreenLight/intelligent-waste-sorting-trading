@@ -53,6 +53,7 @@ client_secret*.json
 *.credentials.json
 documents/client_secret*.json
 **/appsettings.Development.json
+**/appsettings.Testing.json
 appsettings.*.local.json
 
 # Scratch & Temporary Scripts
