@@ -12,6 +12,8 @@ namespace Ecolink.WebApi.Controllers;
 [Route("api/v1/waste-scan")]
 public class WasteScanController : ControllerBase
 {
+    private const long MaxScanImageBytes = 10 * 1024 * 1024; // 10 MB
+
     private readonly IAiVisionClient _aiClient;
     private readonly IWasteRuleEngineService _ruleEngine;
     private readonly ILogger<WasteScanController> _logger;
@@ -44,6 +46,7 @@ public class WasteScanController : ControllerBase
     [HttpPost("classify")]
     [Authorize]
     [Consumes("multipart/form-data")]
+    [RequestSizeLimit(12 * 1024 * 1024)]
     [ProducesResponseType(typeof(ApiResponse<WasteScanResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ClassifyImage(
@@ -54,6 +57,11 @@ public class WasteScanController : ControllerBase
         if (file == null || file.Length == 0)
         {
             return BadRequest(ApiResponse<object>.Fail("Vui lòng tải lên file ảnh hợp lệ.", "MSG-CLS-04"));
+        }
+
+        if (file.Length > MaxScanImageBytes)
+        {
+            return BadRequest(ApiResponse<object>.Fail("Kích thước ảnh tải lên vượt quá giới hạn tối đa 10 MB.", "MSG-CLS-04"));
         }
 
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };

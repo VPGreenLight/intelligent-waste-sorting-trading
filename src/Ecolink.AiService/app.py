@@ -20,6 +20,7 @@ from model_manager import (
 )
 
 START_TIME = time.time()
+MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 
 # Khởi tạo App AI Service với Metadata OpenAPI chi tiết
 app = FastAPI(
@@ -333,6 +334,11 @@ async def classify_waste_image(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Tập tin hình ảnh tải lên không có dữ liệu (rỗng)."
             )
+        if len(contents) > MAX_IMAGE_SIZE_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Kích thước ảnh tải lên vượt quá giới hạn tối đa 10 MB."
+            )
         pil_image = Image.open(io.BytesIO(contents)).convert("RGB")
     except HTTPException:
         raise
@@ -422,6 +428,16 @@ async def detect_waste_objects(
 
     try:
         contents = await file.read()
+        if not contents or len(contents) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Tập tin hình ảnh tải lên không có dữ liệu (rỗng)."
+            )
+        if len(contents) > MAX_IMAGE_SIZE_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Kích thước ảnh tải lên vượt quá giới hạn tối đa 10 MB."
+            )
         pil_image = Image.open(io.BytesIO(contents)).convert("RGB")
     except Exception as e:
         raise HTTPException(
