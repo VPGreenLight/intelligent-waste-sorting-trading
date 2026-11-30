@@ -172,6 +172,13 @@ public class AiFeedbackService : IAiFeedbackService
             {
                 throw new NotFoundException($"Không tìm thấy phiên quét ảnh '{request.ScanId.Value}'.");
             }
+            if (scan.UserId.HasValue && userId.HasValue && scan.UserId.Value != userId.Value)
+            {
+                throw new ForbiddenAccessException(
+                    "Bạn không có quyền gửi phản hồi phân loại sai cho lượt quét của người dùng khác.",
+                    "BR-CLS-05",
+                    "MSG-AUTH-04");
+            }
         }
 
         var resolvedImageUrl = !string.IsNullOrWhiteSpace(request.ImageUrl)
@@ -684,6 +691,12 @@ public class AiFeedbackService : IAiFeedbackService
             {
                 existing.IsDeleted = false;
                 existing.DeletedAt = null;
+            }
+
+            if (existing.Status == DatasetItemStatus.Excluded)
+            {
+                existing.Status = DatasetItemStatus.Unlabeled;
+                existing.UpdatedBy = staffId.ToString();
             }
 
             existing.SourceFeedbackId ??= log.Id;

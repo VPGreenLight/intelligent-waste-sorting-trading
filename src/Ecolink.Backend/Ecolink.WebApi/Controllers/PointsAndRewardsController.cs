@@ -19,19 +19,22 @@ public class PointsAndRewardsController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly IValidator<RedeemGiftRequest> _redeemValidator;
     private readonly IValidator<CreateRedemptionRequest> _createRedemptionValidator;
+    private readonly ICheckinService? _checkin;
 
     public PointsAndRewardsController(
         IPointsService points,
         IGiftService gifts,
         ICurrentUserService currentUser,
         IValidator<RedeemGiftRequest> redeemValidator,
-        IValidator<CreateRedemptionRequest> createRedemptionValidator)
+        IValidator<CreateRedemptionRequest> createRedemptionValidator,
+        ICheckinService? checkin = null)
     {
         _points = points;
         _gifts = gifts;
         _currentUser = currentUser;
         _redeemValidator = redeemValidator;
         _createRedemptionValidator = createRedemptionValidator;
+        _checkin = checkin;
     }
 
     private Guid UserId =>
@@ -123,4 +126,32 @@ public class PointsAndRewardsController : ControllerBase
     [ProducesResponseType(typeof(ApiResponse<RedemptionDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> MyRedemption(Guid id, CancellationToken ct) =>
         Ok(ApiResponse<RedemptionDto>.Ok(await _gifts.GetMyRedemptionAsync(UserId, id, ct)));
+
+    /// <summary>Cộng +10 Điểm Xanh (idempotent theo userId + slug) khi hoàn thành đọc bài viết EcoLink.</summary>
+    [HttpPost("api/v1/points/blog-reading-claim")]
+    [HttpPost("api/v1/gamification/points/blog-reading-claim")]
+    [ProducesResponseType(typeof(ApiResponse<BlogReadingClaimResultDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ClaimBlogReading([FromBody] BlogReadingClaimDto request, CancellationToken ct)
+    {
+        var awarded = _checkin != null
+            ? await _checkin.ClaimBlogReadingRewardAsync(UserId, request.Slug, request.Title, ct)
+            : await _points.CreditAsync(
+                UserId,
+                10L,
+                Domain.Enums.PointActionType.DailyCheckin,
+                "BlogReading",
+                request.Slug.Trim().ToLowerInvariant(),
+                $"BLOG_READ:{UserId:N}:{request.Slug.Trim().ToLowerInvariant()}",
+                string.IsNullOrWhiteSpace(request.Title)
+                    ? $"Đọc hết bài viết EcoLink ({request.Slug.Trim()})"
+                    : $"Đọc hết bài viết: {request.Title.Trim()}",
+                ct);
+        var wallet = await _points.GetWalletAsync(UserId, ct);
+        return Ok(ApiResponse<BlogReadingClaimResultDto>.Ok(
+            new BlogReadingClaimResultDto(awarded, wallet.Balance),
+            awarded > 0 ? $"Đã cộng +{awarded} Điểm Xanh đọc bài viết." : "Bài viết này đã được ghi nhận điểm trước đó hoặc đã chạm trần điểm ngày."));
+    }
+
+    public sealed record BlogReadingClaimDto(string Slug, string? Title = null);
+    public sealed record BlogReadingClaimResultDto(long PointsAwarded, long WalletBalance);
 }

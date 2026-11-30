@@ -521,6 +521,15 @@ internal static class HandoverTradeSyncHelper
     {
         try
         {
+            var isInquiryDraft = (!string.IsNullOrWhiteSpace(order.Note)
+                                  && order.Note.Contains("[INQUIRY]", StringComparison.OrdinalIgnoreCase)
+                                  && order.EstimatedWeightKg <= 0m)
+                                 || (order.Status == OrderStatus.Negotiating && order.EstimatedWeightKg <= 0m);
+            if (isInquiryDraft)
+            {
+                return null;
+            }
+
             var existing = await db.HandoverRequests
                 .Include(h => h.Items)
                 .FirstOrDefaultAsync(h => h.Id == order.Id, ct);
@@ -552,6 +561,10 @@ internal static class HandoverTradeSyncHelper
             var confirmedUtc = !string.IsNullOrWhiteSpace(order.ConfirmedTimeSlot)
                 ? ParseSlotToUtc(order.ConfirmedTimeSlot, scheduledUtc)
                 : (order.Status == OrderStatus.Accepted ? scheduledUtc : (DateTime?)null);
+            var lockAgreedPrice = order.Status is OrderStatus.Accepted
+                                  or OrderStatus.Scheduled
+                                  or OrderStatus.AwaitingConfirmation
+                                  or OrderStatus.Completed;
 
             if (existing == null)
             {
@@ -559,10 +572,6 @@ internal static class HandoverTradeSyncHelper
                 var suffix = order.Id.ToString("N")[..4].ToUpperInvariant();
                 var code = $"{prefix}{suffix}";
 
-                var lockAgreedPrice = order.Status is OrderStatus.Accepted
-                                      or OrderStatus.Scheduled
-                                      or OrderStatus.AwaitingConfirmation
-                                      or OrderStatus.Completed;
                 var items = await BuildHandoverItemsFromTradeOrderAsync(
                     db,
                     order.Id,
@@ -600,6 +609,64 @@ internal static class HandoverTradeSyncHelper
             }
             else
             {
+                if (!string.IsNullOrWhiteSpace(order.PickupAddress) &&
+                    (string.IsNullOrWhiteSpace(existing.PickupAddress) || existing.PickupAddress == "Địa chỉ thu gom EcoLink"))
+                {
+                    existing.PickupAddress = order.PickupAddress.Trim();
+                }
+
+                if (lat.HasValue && lng.HasValue && !(lat.Value == 0 && lng.Value == 0))
+                {
+                    existing.Latitude = (decimal)lat.Value;
+                    existing.Longitude = (decimal)lng.Value;
+                }
+
+                if (!string.IsNullOrWhiteSpace(cleanNote) && string.IsNullOrWhiteSpace(existing.UserNote))
+                {
+                    existing.UserNote = cleanNote;
+                }
+
+                var hasPlaceholderOnly = existing.Items.Count == 0
+                    || (existing.Items.Count == 1 && existing.Items.First().EstimatedWeightKg <= 0.1m && order.EstimatedWeightKg > 0.1m);
+                if ((existing.Status is HandoverStatus.Pending or HandoverStatus.Negotiating || hasPlaceholderOnly)
+                    && (order.EstimatedWeightKg > 0m || (parsedLines != null && parsedLines.Count > 0)))
+                {
+                    var rebuiltItems = await BuildHandoverItemsFromTradeOrderAsync(
+                        db,
+                        existing.Id,
+                        recyclerUserId,
+                        order.CategoryCode,
+                        order.EstimatedWeightKg,
+                        order.AgreedPricePerKg ?? order.InitialPricePerKg,
+                        parsedLines,
+                        lockAgreedPrice,
+                        ct);
+                    if (rebuiltItems.Count > 0)
+                    {
+                        db.HandoverRequestItems.RemoveRange(existing.Items);
+                        existing.Items.Clear();
+                        foreach (var item in rebuiltItems)
+                        {
+                            existing.Items.Add(item);
+                            db.HandoverRequestItems.Add(item);
+                        }
+                    }
+                }
+                else if (lockAgreedPrice && existing.Items.Any(i => !i.AgreedPricePerKg.HasValue))
+                {
+                    var activePrices = await db.RecyclerPrices
+                        .AsNoTracking()
+                        .Where(p => p.RecyclerId == recyclerUserId)
+                        .ToDictionaryAsync(p => p.WasteCategoryId, p => p.PricePerKg, ct);
+                    var fallbackUnitPrice = order.AgreedPricePerKg ?? order.InitialPricePerKg;
+                    foreach (var item in existing.Items.Where(i => !i.AgreedPricePerKg.HasValue))
+                    {
+                        item.AgreedPricePerKg = activePrices.TryGetValue(item.WasteCategoryId, out var lp)
+                            ? lp
+                            : fallbackUnitPrice;
+                    }
+                }
+
                 existing.Status = ToHandoverStatus(order.Status);
                 existing.ProposedTimeSlot = scheduledUtc;
                 if (confirmedUtc.HasValue)
@@ -625,7 +692,8 @@ internal static class HandoverTradeSyncHelper
     public static async Task SyncReceiptCompletionAsync(
         ApplicationDbContext db,
         HandoverReceipt receipt,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool updateEcoProfileWeight = true)
     {
         try
         {
@@ -678,8 +746,11 @@ internal static class HandoverTradeSyncHelper
             }
 
             // Chỉ đồng bộ khối lượng tái chế xuống user_eco_profiles (không cộng Điểm Xanh từ giao dịch)
-            await UpsertUserEcoProfilePointsAsync(db, receipt.UserId, receipt.TotalWeightKg, 0, ct);
-            await UpsertUserEcoProfilePointsAsync(db, receipt.RecyclerId, receipt.TotalWeightKg, 0, ct);
+            if (updateEcoProfileWeight)
+            {
+                await UpsertUserEcoProfilePointsAsync(db, receipt.UserId, receipt.TotalWeightKg, 0, ct);
+                await UpsertUserEcoProfilePointsAsync(db, receipt.RecyclerId, receipt.TotalWeightKg, 0, ct);
+            }
 
             await db.SaveChangesAsync(ct);
         }

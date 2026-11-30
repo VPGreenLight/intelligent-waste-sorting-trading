@@ -178,6 +178,16 @@ public class AdminReconciliationService : IAdminReconciliationService
                 order.OrderStatus = ServiceOrderStatus.Refunded;
                 order.PaymentStatus = ServicePaymentStatus.Refunded;
                 order.ReconciliationStatus = ReconciliationStatus.Refunded;
+                var activeSubsToRevoke = await _dbContext.UserSubscriptions
+                    .Where(s => s.SourceOrderId == order.Id && s.Status == SubscriptionStatus.Active)
+                    .ToListAsync(ct);
+                foreach (var sub in activeSubsToRevoke)
+                {
+                    sub.Status = SubscriptionStatus.Revoked;
+                    sub.ExpiresAt = utcNow;
+                    sub.UpdatedAt = utcNow;
+                }
+                _entitlementService.InvalidateUserEntitlements(order.UserId);
                 break;
 
             case ReconciliationAction.MarkExcessRefunded:

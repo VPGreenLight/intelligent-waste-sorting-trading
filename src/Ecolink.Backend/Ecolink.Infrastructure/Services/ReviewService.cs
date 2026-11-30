@@ -258,6 +258,14 @@ public class ReviewService : IReviewService
             throw new NotFoundException("Đánh giá này đã bị xóa trước đó.");
         }
 
+        if (review.Status == ReviewStatus.Hidden)
+        {
+            throw new BusinessRuleException(
+                "BR-RVW-03",
+                "MSG-ADM-04",
+                "Đánh giá đã bị quản trị viên ẩn do vi phạm tiêu chuẩn cộng đồng, không thể tự xóa để đăng lại.");
+        }
+
         if (review.ReviewerId != callerUserId)
         {
             throw new ForbiddenAccessException(

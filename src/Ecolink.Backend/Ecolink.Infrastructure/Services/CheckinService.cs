@@ -39,6 +39,9 @@ public class CheckinService : ICheckinService
         var current = last == null ? 0 : (continuing ? last.StreakCount : 0);
         var next = checkedToday ? current : (continuing ? current + 1 : 1);
         var remaining = await CapRemainingAsync(userId, s, today, ct);
+        var entitlements = await GetEntitlementSummaryAsync(userId, ct);
+        var multiplier = entitlements.DailyPointMultiplier > 1m ? entitlements.DailyPointMultiplier : 1m;
+        var multipliedPreview = (long)Math.Round(s.CheckinReward(next) * multiplier, MidpointRounding.AwayFromZero);
 
         return new CheckinStatusDto
         {
@@ -46,7 +49,7 @@ public class CheckinService : ICheckinService
             CurrentStreak = current,
             NextStreak = next,
             StreakWillReset = !checkedToday && last != null && last.CheckinDate < today.AddDays(-1),
-            TodayRewardPreview = checkedToday ? 0 : Math.Min(s.CheckinReward(next), remaining),
+            TodayRewardPreview = checkedToday ? 0 : Math.Min(multipliedPreview, remaining),
             DailyCapRemaining = remaining,
             WalletBalance = (await _points.GetWalletAsync(userId, ct)).Balance,
             Calendar = Enumerable.Range(0, 7).Select(i => today.AddDays(i - 6)).Select(d =>
@@ -68,7 +71,9 @@ public class CheckinService : ICheckinService
         if (last != null && last.CheckinDate == today) throw AlreadyCheckedIn();
 
         var streak = last != null && last.CheckinDate == today.AddDays(-1) ? last.StreakCount + 1 : 1;
-        var reward = s.CheckinReward(streak);
+        var entitlements = await GetEntitlementSummaryAsync(userId, ct);
+        var multiplier = entitlements.DailyPointMultiplier > 1m ? entitlements.DailyPointMultiplier : 1m;
+        var reward = (long)Math.Round(s.CheckinReward(streak) * multiplier, MidpointRounding.AwayFromZero);
 
         var remaining = await CapRemainingAsync(userId, s, today, ct);
         if (remaining <= 0)
@@ -223,5 +228,39 @@ public class CheckinService : ICheckinService
             .ToListAsync(ct);
 
         return ServicePackageHelpers.AggregateEntitlements(activeSubs);
+    }
+
+    public async Task<long> ClaimBlogReadingRewardAsync(
+        Guid userId,
+        string slug,
+        string? title = null,
+        CancellationToken ct = default)
+    {
+        var cleanSlug = (slug ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(cleanSlug))
+        {
+            throw GamErrors.Rule("BR-GAM-02", "MSG-GEN-01", "Mã bài viết không hợp lệ.");
+        }
+
+        const long blogRewardPoints = 10L;
+        var s = await _config.GetSettingsAsync(ct);
+        var today = GamTime.Today();
+        var remainingCap = await CapRemainingAsync(userId, s, today, ct);
+        var award = Math.Min(blogRewardPoints, remainingCap);
+        if (award <= 0) return 0L;
+
+        var desc = string.IsNullOrWhiteSpace(title)
+            ? $"Đọc hết bài viết EcoLink ({cleanSlug})"
+            : $"Đọc hết bài viết: {title.Trim()}";
+
+        return await _points.CreditAsync(
+            userId,
+            award,
+            PointActionType.DailyCheckin,
+            "BlogReading",
+            cleanSlug,
+            $"BLOG_READ:{userId:N}:{cleanSlug}",
+            desc,
+            ct);
     }
 }

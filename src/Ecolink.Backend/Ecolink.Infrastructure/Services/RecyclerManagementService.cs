@@ -370,6 +370,11 @@ public class RecyclerManagementService : IRecyclerManagementService
         profile.ContactPhone = request.ContactPhone.Trim();
         profile.Description = Normalize(request.Description);
         profile.BusinessPhotoUrl = Normalize(request.BusinessPhotoUrl);
+        if (!string.IsNullOrWhiteSpace(profile.BusinessPhotoUrl))
+        {
+            var mergedPhotos = RecyclerKybPhotoHelper.ParsePhotoUrls(profile.BusinessPhotoUrlsJson, profile.BusinessPhotoUrl);
+            profile.BusinessPhotoUrlsJson = System.Text.Json.JsonSerializer.Serialize(mergedPhotos);
+        }
         if (!string.IsNullOrWhiteSpace(request.OperatingHours))
         {
             profile.OperatingHours = request.OperatingHours.Trim();

@@ -2,6 +2,7 @@ using Ecolink.Application.Common;
 using Ecolink.Application.Dtos;
 using Ecolink.Application.Interfaces;
 using Ecolink.WebApi.Hubs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 
@@ -49,10 +50,21 @@ public class TradeController : ControllerBase
     /// <summary>
     /// Lấy danh sách yêu cầu bàn giao rác của người dân hoặc cơ sở thu gom đang đăng nhập (UC U-07, R-03)
     /// </summary>
+    [Authorize]
     [HttpGet("orders")]
     public async Task<IActionResult> GetOrders([FromQuery] Guid? userId, CancellationToken ct = default)
     {
-        var effectiveUserId = _currentUser.UserId ?? userId ?? Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var currentUserId = _currentUser.UserId;
+        if (!currentUserId.HasValue || currentUserId.Value == Guid.Empty)
+        {
+            return Unauthorized(ApiResponse<object>.Fail("Phiên đăng nhập không hợp lệ.", "MSG-UNAUTHORIZED"));
+        }
+
+        var canInspectOtherUser = User.IsInRole("Admin") || User.IsInRole("Staff");
+        var effectiveUserId = canInspectOtherUser && userId.HasValue && userId.Value != Guid.Empty
+            ? userId.Value
+            : currentUserId.Value;
+
         var orders = await _tradeService.GetUserOrdersAsync(effectiveUserId, ct);
         return Ok(ApiResponse<IEnumerable<TradeOrderDto>>.Ok(orders));
     }
@@ -60,13 +72,16 @@ public class TradeController : ControllerBase
     /// <summary>
     /// Tạo yêu cầu bàn giao rác đến cơ sở thu gom kèm tọa độ điểm hẹn đầu ngõ (UC U-07, BR-MTH-05)
     /// </summary>
+    [Authorize]
     [HttpPost("orders")]
     public async Task<IActionResult> CreateOrder([FromBody] CreateTradeOrderRequest request, CancellationToken ct)
     {
-        if (_currentUser.UserId.HasValue)
+        if (!_currentUser.UserId.HasValue || _currentUser.UserId.Value == Guid.Empty)
         {
-            request.UserId = _currentUser.UserId.Value;
+            return Unauthorized(ApiResponse<object>.Fail("Phiên đăng nhập không hợp lệ.", "MSG-UNAUTHORIZED"));
         }
+
+        request.UserId = _currentUser.UserId.Value;
 
         var order = await _tradeService.CreateTradeOrderAsync(request, ct);
         await BroadcastOrderUpdatedAsync(order, "OrderCreated", ct);
@@ -82,13 +97,19 @@ public class TradeController : ControllerBase
     /// <summary>
     /// Cập nhật trạng thái yêu cầu bàn giao: Nhận đơn, Từ chối hoặc Huỷ kèm lý do (UC U-08, R-03, R-04)
     /// </summary>
+    [Authorize]
     [HttpPatch("orders/{orderId:guid}/status")]
     public async Task<IActionResult> UpdateOrderStatus(
         Guid orderId,
         [FromBody] UpdateTradeOrderStatusRequest request,
         CancellationToken ct = default)
     {
-        var callerId = _currentUser.UserId ?? Guid.Empty;
+        if (!_currentUser.UserId.HasValue || _currentUser.UserId.Value == Guid.Empty)
+        {
+            return Unauthorized(ApiResponse<object>.Fail("Phiên đăng nhập không hợp lệ.", "MSG-UNAUTHORIZED"));
+        }
+
+        var callerId = _currentUser.UserId.Value;
         var updated = await _tradeService.UpdateOrderStatusAsync(orderId, callerId, request, ct);
         await BroadcastOrderUpdatedAsync(updated, "OrderStatusUpdated", ct);
         return Ok(ApiResponse<TradeOrderDto>.Ok(updated, "Cập nhật trạng thái đơn bàn giao thành công."));
@@ -97,13 +118,19 @@ public class TradeController : ControllerBase
     /// <summary>
     /// Đổi khung giờ thu gom đề xuất khi đơn đang chờ xác nhận (UC U-08)
     /// </summary>
+    [Authorize]
     [HttpPatch("orders/{orderId:guid}/time-slot")]
     public async Task<IActionResult> UpdateOrderTimeSlot(
         Guid orderId,
         [FromBody] UpdateTradeOrderTimeSlotRequest request,
         CancellationToken ct = default)
     {
-        var callerId = _currentUser.UserId ?? Guid.Empty;
+        if (!_currentUser.UserId.HasValue || _currentUser.UserId.Value == Guid.Empty)
+        {
+            return Unauthorized(ApiResponse<object>.Fail("Phiên đăng nhập không hợp lệ.", "MSG-UNAUTHORIZED"));
+        }
+
+        var callerId = _currentUser.UserId.Value;
         var updated = await _tradeService.UpdateOrderTimeSlotAsync(orderId, callerId, request.ProposedTimeSlot, ct);
         await BroadcastOrderUpdatedAsync(updated, "OrderTimeSlotUpdated", ct);
         return Ok(ApiResponse<TradeOrderDto>.Ok(updated, "Đã cập nhật khung giờ thu gom đề xuất."));
@@ -112,6 +139,7 @@ public class TradeController : ControllerBase
     /// <summary>
     /// Xác nhận biên nhận thu mua qua quét mã QR và chốt giao dịch (UC9, UC10)
     /// </summary>
+    [Authorize]
     [HttpPost("receipts/confirm-qr")]
     public async Task<IActionResult> ConfirmReceipt([FromBody] ConfirmQrReceiptRequest request, CancellationToken ct)
     {

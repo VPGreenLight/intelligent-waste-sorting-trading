@@ -461,6 +461,7 @@ public class ComplaintService : IComplaintService
             switch (outcome)
             {
                 case ComplaintResolutionOutcome.CancelDisputedOrder:
+                    var wasAlreadyCompleted = handover.Status == HandoverStatus.Completed || receipt?.ConfirmedByUserAt != null;
                     handover.Status = HandoverStatus.Cancelled;
                     handover.CancelReason = $"[Trọng tài {complaint.ComplaintCode}] {cleanNote}";
                     handover.UpdatedAt = now;
@@ -472,6 +473,19 @@ public class ComplaintService : IComplaintService
                         await ClawBackPointsSafeAsync(handover.RecyclerId, revokeAmount, receipt.TotalWeightKg, complaint.Id, complaint.ComplaintCode, ct);
                         receipt.PointsAwarded = 0;
                         pointsRevoked = true;
+                    }
+                    else if (receipt != null && wasAlreadyCompleted)
+                    {
+                        await ClawBackPointsSafeAsync(handover.UserId, 0, receipt.TotalWeightKg, complaint.Id, complaint.ComplaintCode, ct);
+                        await ClawBackPointsSafeAsync(handover.RecyclerId, 0, receipt.TotalWeightKg, complaint.Id, complaint.ComplaintCode, ct);
+
+                        var treeProgress = await _db.VirtualTreeProgresses
+                            .FirstOrDefaultAsync(t => t.UserId == handover.UserId, ct);
+                        if (treeProgress != null && treeProgress.FertilizerPacks > 0)
+                        {
+                            treeProgress.FertilizerPacks = Math.Max(0, treeProgress.FertilizerPacks - 2);
+                            treeProgress.UpdatedAt = now;
+                        }
                     }
                     break;
 
@@ -511,6 +525,17 @@ public class ComplaintService : IComplaintService
                     {
                         handover.Status = HandoverStatus.Completed;
                         handover.UpdatedAt = now;
+                        if (receipt.ConfirmedByUserAt == null)
+                        {
+                            receipt.ConfirmedByUserAt = now;
+                            receipt.PointsAwarded = 0;
+                            await _db.SaveChangesAsync(ct);
+                            if (_pointsService != null)
+                            {
+                                await _pointsService.AwardHandoverPointsAsync(receipt.Id, ct);
+                            }
+                            await HandoverTradeSyncHelper.SyncReceiptCompletionAsync(_db, receipt, ct);
+                        }
                     }
                     break;
             }

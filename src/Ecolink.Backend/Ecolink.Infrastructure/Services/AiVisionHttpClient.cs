@@ -242,11 +242,16 @@ public class AiVisionHttpClient : IAiVisionClient
         try
         {
             var endpoint = $"{_aiServiceBaseUrl.TrimEnd('/')}/api/v1/rules";
+            var instructionLines = string.IsNullOrWhiteSpace(instructions)
+                ? Array.Empty<string>()
+                : instructions
+                    .Split(new[] { " | ", "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
             var payload = JsonSerializer.Serialize(new
             {
                 category = categoryCode,
                 bin_color_name = binColorName,
-                instructions,
+                instructions = instructionLines,
                 is_active = true
             });
             using var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");

@@ -35,17 +35,23 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
     private readonly IEmailService _emailService;
     private readonly ILogger<RecyclerOnboardingService> _logger;
     private readonly IEventBus? _eventBus;
+    private readonly IAuthStateCacheInvalidator? _authCacheInvalidator;
+    private readonly IAuditLogService? _auditLogService;
 
     public RecyclerOnboardingService(
         ApplicationDbContext dbContext,
         IEmailService emailService,
         ILogger<RecyclerOnboardingService> logger,
-        IEventBus? eventBus = null)
+        IEventBus? eventBus = null,
+        IAuthStateCacheInvalidator? authCacheInvalidator = null,
+        IAuditLogService? auditLogService = null)
     {
         _dbContext = dbContext;
         _emailService = emailService;
         _logger = logger;
         _eventBus = eventBus;
+        _authCacheInvalidator = authCacheInvalidator;
+        _auditLogService = auditLogService;
     }
 
     public async Task<RecyclerApplicationDetailDto> SubmitUpgradeApplicationAsync(
@@ -305,6 +311,20 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
         }
 
         await _dbContext.SaveChangesAsync(ct);
+        _authCacheInvalidator?.InvalidateUserAuthState(targetUserId);
+
+        if (_auditLogService != null)
+        {
+            await _auditLogService.LogAsync(
+                action: request.IsApproved ? "APPROVE_RECYCLER_KYB" : "REJECT_RECYCLER_KYB",
+                entityType: "RecyclerProfile",
+                entityId: targetUserId.ToString(),
+                oldValues: null,
+                newValues: new { request.IsApproved, request.RejectionReason, profile.FacilityName },
+                reason: request.RejectionReason,
+                explicitActorId: staffUserId,
+                ct: ct);
+        }
 
         _logger.LogInformation("Staff {StaffId} đã {Decision} hồ sơ Recycler của User {TargetUserId} ({Facility})",
             staffUserId, request.IsApproved ? "APPROVE" : "REJECT", targetUserId, profile.FacilityName);
@@ -654,25 +674,36 @@ internal static class RecyclerKybPhotoHelper
 
     public static List<string> ParsePhotoUrls(string? json, string? primaryUrl)
     {
+        var result = new List<string>();
+        if (!string.IsNullOrWhiteSpace(primaryUrl))
+        {
+            result.Add(primaryUrl.Trim());
+        }
+
         if (!string.IsNullOrWhiteSpace(json))
         {
             try
             {
                 var parsed = JsonSerializer.Deserialize<List<string>>(json, JsonOpts);
-                var cleaned = parsed?.Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u.Trim()).ToList();
-                if (cleaned is { Count: > 0 })
+                if (parsed != null)
                 {
-                    return cleaned;
+                    foreach (var raw in parsed)
+                    {
+                        var trimmed = raw?.Trim();
+                        if (!string.IsNullOrWhiteSpace(trimmed)
+                            && !result.Any(x => string.Equals(x, trimmed, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            result.Add(trimmed);
+                        }
+                    }
                 }
             }
             catch
             {
-                // Fallback sang primaryUrl nếu JSON cũ không hợp lệ
+                // Fallback giữ lại primaryUrl nếu JSON cũ không hợp lệ
             }
         }
 
-        return string.IsNullOrWhiteSpace(primaryUrl)
-            ? new List<string>()
-            : new List<string> { primaryUrl.Trim() };
+        return result;
     }
 }

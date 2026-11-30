@@ -200,6 +200,14 @@ public class HandoverRequestService : IHandoverRequestService
 
     private static bool ShouldSyncTradeOrderIntoHandover(HandoverStatus? currentStatus, TradeOrder order)
     {
+        var isInquiryDraft = (!string.IsNullOrWhiteSpace(order.Note)
+                              && order.Note.Contains("[INQUIRY]", StringComparison.OrdinalIgnoreCase))
+                             || (order.Status == OrderStatus.Negotiating && order.EstimatedWeightKg <= 0m);
+        if (isInquiryDraft)
+        {
+            return false;
+        }
+
         if (!currentStatus.HasValue)
         {
             return true;

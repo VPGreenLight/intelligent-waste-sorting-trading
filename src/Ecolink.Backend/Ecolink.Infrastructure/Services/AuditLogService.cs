@@ -158,6 +158,10 @@ public class AuditLogService : IAuditLogService
         if (filter.ToDate.HasValue)
         {
             var toUtc = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+            if (toUtc.TimeOfDay == TimeSpan.Zero)
+            {
+                toUtc = toUtc.Date.AddDays(1).AddTicks(-1);
+            }
             query = query.Where(a => a.CreatedAt <= toUtc);
         }
 

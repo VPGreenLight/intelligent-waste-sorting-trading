@@ -371,6 +371,50 @@ public class TradeTransactionService : ITradeTransactionService
                 {
                     var resolvedRecyclerUserId = recyclerProfile?.UserId ?? partnerEntity.UserId;
 
+                    if (!isInquiryOnly)
+                    {
+                        if (recyclerProfile != null &&
+                            (recyclerProfile.VerificationStatus != VerificationStatus.Verified
+                             || recyclerProfile.ActiveStatus != RecyclerActiveStatus.Online))
+                        {
+                            throw new BusinessRuleException(
+                                "BR-HND-01",
+                                "MSG-HND-01",
+                                "Cơ sở thu mua hiện đang tạm ngưng nhận đơn hoặc chưa được xác minh trên hệ thống.");
+                        }
+
+                        var activeHandoverCount = await _dbContext.HandoverRequests
+                            .AsNoTracking()
+                            .CountAsync(h =>
+                                h.UserId == citizenUser.Id &&
+                                (h.Status == HandoverStatus.Pending
+                                 || h.Status == HandoverStatus.Negotiating
+                                 || h.Status == HandoverStatus.Accepted
+                                 || h.Status == HandoverStatus.Scheduled
+                                 || h.Status == HandoverStatus.AwaitingConfirmation),
+                                cancellationToken);
+
+                        var unsyncedActiveOrderCount = await _dbContext.TradeOrders
+                            .AsNoTracking()
+                            .CountAsync(o =>
+                                o.UserId == citizenUser.Id
+                                && !(o.Note != null && o.Note.Contains(InquiryTag))
+                                && (o.Status == OrderStatus.Pending
+                                    || o.Status == OrderStatus.Accepted
+                                    || o.Status == OrderStatus.Scheduled
+                                    || o.Status == OrderStatus.AwaitingConfirmation)
+                                && !_dbContext.HandoverRequests.Any(h => h.Id == o.Id),
+                                cancellationToken);
+
+                        if (activeHandoverCount + unsyncedActiveOrderCount >= 3)
+                        {
+                            throw new BusinessRuleException(
+                                "BR-HND-LIMIT",
+                                "MSG-HND-02",
+                                "Bạn đang có tối đa 3 đơn bàn giao chưa hoàn tất. Vui lòng hoàn tất hoặc hủy bớt đơn trước khi tạo đơn mới.");
+                        }
+                    }
+
                     if (isInquiryOnly)
                     {
                         var existingOpenOrder = await _dbContext.TradeOrders
@@ -484,6 +528,10 @@ public class TradeTransactionService : ITradeTransactionService
                     orderDto.RecyclerUserId = recyclerProfile?.UserId ?? partnerEntity.UserId;
                     orderDto.PartnerName = recyclerProfile?.FacilityName ?? partnerEntity.FacilityName;
                 }
+            }
+            catch (Exception ex) when (ex is BusinessRuleException or ForbiddenAccessException or ConflictException or NotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -740,6 +788,46 @@ public class TradeTransactionService : ITradeTransactionService
 
             if (dbOrder != null)
             {
+                if (dbOrder.Status is OrderStatus.Completed or OrderStatus.Cancelled or OrderStatus.Rejected)
+                {
+                    throw new BusinessRuleException(
+                        "BR-HND-02",
+                        "MSG-GEN-01",
+                        $"Đơn bàn giao đã ở trạng thái kết thúc ({dbOrder.Status}), không thể thay đổi.");
+                }
+
+                if (callerUserId != Guid.Empty)
+                {
+                    var isCitizenOwner = dbOrder.UserId == callerUserId;
+                    var isRecyclerOwner = dbOrder.RecyclerUserId == callerUserId
+                        || dbOrder.PartnerId == callerUserId
+                        || (dbOrder.Partner != null && dbOrder.Partner.UserId == callerUserId);
+
+                    if (!isCitizenOwner && !isRecyclerOwner)
+                    {
+                        throw new ForbiddenAccessException(
+                            "BR-HND-02",
+                            "MSG-ADM-04",
+                            "Bạn không có quyền cập nhật trạng thái đơn bàn giao này.");
+                    }
+
+                    if (nextStatus is OrderStatus.Accepted or OrderStatus.Rejected && !isRecyclerOwner)
+                    {
+                        throw new ForbiddenAccessException(
+                            "BR-HND-02",
+                            "MSG-ADM-04",
+                            "Chỉ cơ sở thu mua mới có quyền nhận hoặc từ chối đơn bàn giao.");
+                    }
+
+                    if (nextStatus == OrderStatus.Cancelled && !isCitizenOwner)
+                    {
+                        throw new ForbiddenAccessException(
+                            "BR-HND-02",
+                            "MSG-ADM-04",
+                            "Chỉ người tạo đơn mới có quyền hủy đơn ở trạng thái này.");
+                    }
+                }
+
                 var (cleanNote, lat, lng, lines, existingReason, _) = ParseStoredNote(dbOrder.Note);
                 var now = DateTime.UtcNow;
 

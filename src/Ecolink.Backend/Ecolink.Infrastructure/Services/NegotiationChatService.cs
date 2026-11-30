@@ -277,6 +277,7 @@ public class NegotiationChatService : INegotiationChatService
         {
             context.Order.PickupAddress = normalizedPickupAddress;
         }
+        context.Order.Note = SyncOrderNoteLinesMetadata(context.Order.Note, context.Order.CategoryCode, context.Order.EstimatedWeightKg);
         context.Order.UpdatedAt = now;
 
         var payload = new NegotiationProposalPayloadDto
@@ -418,6 +419,7 @@ public class NegotiationChatService : INegotiationChatService
             }
             context.Order.Status = OrderStatus.Accepted;
             context.Order.AcceptedAt = now;
+            context.Order.Note = SyncOrderNoteLinesMetadata(context.Order.Note, context.Order.CategoryCode, context.Order.EstimatedWeightKg);
             context.Order.UpdatedAt = now;
 
             toastMessage = $"{responderDisplayName} đã chấp nhận đề nghị của bạn."; // MSG-NEG-03
@@ -826,6 +828,31 @@ public class NegotiationChatService : INegotiationChatService
 
     private static string SerializeProposalPayload(NegotiationProposalPayloadDto payload) =>
         JsonSerializer.Serialize(payload, JsonOptions);
+
+    private static string? SyncOrderNoteLinesMetadata(string? existingNote, string? categoryCode, decimal weightKg)
+    {
+        if (string.IsNullOrWhiteSpace(existingNote)) return existingNote;
+        var linesIdx = existingNote.IndexOf("[LINES:", StringComparison.Ordinal);
+        if (linesIdx < 0) return existingNote;
+        var closeIdx = existingNote.IndexOf(']', linesIdx);
+        if (closeIdx < 0) return existingNote;
+
+        if (weightKg <= 0m || string.IsNullOrWhiteSpace(categoryCode)) return existingNote;
+
+        var safeCode = categoryCode.Trim().ToLowerInvariant() switch
+        {
+            "plastic" => "pet",
+            "metal" => "iron",
+            var c => c.Replace(":", string.Empty).Replace(",", string.Empty).Replace("]", string.Empty)
+        };
+        var replacementTag = string.Format(
+            System.Globalization.CultureInfo.InvariantCulture,
+            "[LINES:{0}:{1:0.##}]",
+            safeCode,
+            weightKg);
+
+        return existingNote[..linesIdx] + replacementTag + existingNote[(closeIdx + 1)..];
+    }
 
     private static NegotiationProposalPayloadDto? TryParseProposalPayload(string? json)
     {

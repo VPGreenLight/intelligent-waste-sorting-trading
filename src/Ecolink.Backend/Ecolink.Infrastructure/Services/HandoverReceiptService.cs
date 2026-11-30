@@ -385,7 +385,11 @@ public class HandoverReceiptService : IHandoverReceiptService
             _logger.LogWarning(ex, "Không đồng bộ được hồ sơ xanh hoặc túi phân bón cho giao dịch {Code}.", receipt.ReceiptCode);
         }
 
-        await HandoverTradeSyncHelper.SyncReceiptCompletionAsync(_db, receipt, ct);
+        await HandoverTradeSyncHelper.SyncReceiptCompletionAsync(
+            _db,
+            receipt,
+            ct,
+            updateEcoProfileWeight: _gamification is not GamificationService);
 
         await PublishNotificationSafeAsync(
             receipt.UserId,

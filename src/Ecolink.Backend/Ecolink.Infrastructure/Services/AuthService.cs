@@ -32,19 +32,22 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AuthService> _logger;
+    private readonly IAuthStateCacheInvalidator? _authCacheInvalidator;
 
     public AuthService(
         ApplicationDbContext dbContext,
         ITokenService tokenService,
         IEmailService emailService,
         IConfiguration configuration,
-        ILogger<AuthService> logger)
+        ILogger<AuthService> logger,
+        IAuthStateCacheInvalidator? authCacheInvalidator = null)
     {
         _dbContext = dbContext;
         _tokenService = tokenService;
         _emailService = emailService;
         _configuration = configuration;
         _logger = logger;
+        _authCacheInvalidator = authCacheInvalidator;
     }
 
     /// <summary>
@@ -343,10 +346,24 @@ public class AuthService : IAuthService
         }
         else
         {
-            if (user.Status == UserStatus.Suspended)
+            if (user.Status is UserStatus.Suspended or UserStatus.Deactivated)
             {
                 throw new BusinessRuleException("BR-AUTH-05", "MSG-AUTH-04",
-                    "Tài khoản của bạn đã bị tạm đình chỉ hoạt động do vi phạm quy chuẩn nền tảng.");
+                    "Tài khoản của bạn đã bị tạm đình chỉ hoặc ngừng kích hoạt do vi phạm quy chuẩn nền tảng.");
+            }
+
+            if (user.Status == UserStatus.Locked && user.LockoutUntil.HasValue)
+            {
+                if (user.LockoutUntil.Value > DateTime.UtcNow)
+                {
+                    var remainingMinutes = Math.Ceiling((user.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes);
+                    throw new BusinessRuleException("BR-AUTH-04", "MSG-AUTH-03",
+                        $"Tài khoản tạm thời bị khóa do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau {remainingMinutes} phút.");
+                }
+
+                user.Status = UserStatus.Active;
+                user.FailedLoginAttempts = 0;
+                user.LockoutUntil = null;
             }
 
             user.IsGoogleAuth = true;
@@ -426,6 +443,8 @@ public class AuthService : IAuthService
         await _dbContext.SaveChangesAsync(ct);
 
         var newAccessToken = _tokenService.GenerateAccessToken(existingToken.User);
+        var userDto = MapToUserInfoDto(existingToken.User);
+        await PopulateUserEntitlementsAsync(userDto, ct);
 
         return new AuthResponseDto
         {
@@ -434,7 +453,7 @@ public class AuthService : IAuthService
             RefreshToken = newRawToken,
             TokenType = "Bearer",
             ExpiresAt = _tokenService.GetAccessTokenExpiration(),
-            User = MapToUserInfoDto(existingToken.User),
+            User = userDto,
             Message = "Làm mới phiên làm việc thành công."
         };
     }
@@ -530,6 +549,7 @@ public class AuthService : IAuthService
         }
 
         await _dbContext.SaveChangesAsync(ct);
+        _authCacheInvalidator?.InvalidateUserAuthState(user.Id);
         _logger.LogInformation("Người dùng {Username} ({Email}) đã đặt lại mật khẩu mới thành công", user.Username, user.Email);
     }
 
@@ -695,8 +715,21 @@ public class AuthService : IAuthService
 
             if (Guid.TryParse(userIdStr, out var userId))
             {
-                return await GetUserByIdAsync(userId, cancellationToken);
+                var userDto = await GetUserByIdAsync(userId, cancellationToken);
+                if (userDto != null && (string.Equals(userDto.Status, UserStatus.Suspended.ToString(), StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(userDto.Status, UserStatus.Deactivated.ToString(), StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new ForbiddenAccessException(
+                        "Tài khoản của bạn đã bị tạm đình chỉ hoặc ngừng kích hoạt.",
+                        "BR-AUTH-05",
+                        "MSG-AUTH-04");
+                }
+                return userDto;
             }
+        }
+        catch (ForbiddenAccessException)
+        {
+            throw;
         }
         catch (Exception ex)
         {

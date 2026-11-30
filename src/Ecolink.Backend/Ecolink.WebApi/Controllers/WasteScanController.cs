@@ -111,20 +111,6 @@ public class WasteScanController : ControllerBase
         }
 
         var callerId = TryResolveCurrentUserId();
-        Guid? scanId = null;
-        string? imageUrl = null;
-        if (_feedbackService != null)
-        {
-            var recorded = await _feedbackService.RecordScanHistoryAsync(
-                imageBytes,
-                file.FileName,
-                file.ContentType,
-                callerId,
-                aiResult,
-                ct);
-            scanId = recorded.ScanId;
-            imageUrl = recorded.ImageUrl;
-        }
 
         // Gắn hướng dẫn phân loại (Rule Engine) cho từng vật thể đóng khung để FE chọn xem tức thì
         var guideCache = new Dictionary<string, WasteSortingGuideDto?>(StringComparer.OrdinalIgnoreCase);
@@ -152,6 +138,74 @@ public class WasteScanController : ControllerBase
             }
         }
 
+        // Kiểm tra Out-of-Distribution hoặc fallback trước khi ghi nhận AiScanHistory (tránh lệch trạng thái OOD / phân bón)
+        WasteSortingGuideDto? ruleGuide = null;
+        var isOodOrLowConfidence = aiResult.IsOutOfDistribution
+            || aiResult.TopPrediction == null
+            || aiResult.TopPrediction.Confidence < aiResult.ConfidenceThreshold;
+
+        if (!isOodOrLowConfidence && aiResult.TopPrediction != null)
+        {
+            var categoryCode = aiResult.TopPrediction.Label;
+            if (!guideCache.TryGetValue(categoryCode, out ruleGuide))
+            {
+                ruleGuide = await _ruleEngine.GetSortingGuideAsync(categoryCode, ct);
+            }
+
+            if (ruleGuide == null)
+            {
+                var bestActiveObj = aiResult.DetectedObjects?
+                    .Where(o => o.SortingGuide != null && o.Confidence >= aiResult.ConfidenceThreshold)
+                    .OrderByDescending(o => o.Confidence)
+                    .FirstOrDefault();
+
+                if (bestActiveObj != null)
+                {
+                    foreach (var obj in aiResult.DetectedObjects!)
+                    {
+                        obj.IsPrimary = ReferenceEquals(obj, bestActiveObj);
+                    }
+                    aiResult.DetectedObjects!.Remove(bestActiveObj);
+                    aiResult.DetectedObjects.Insert(0, bestActiveObj);
+
+                    ruleGuide = bestActiveObj.SortingGuide;
+                    aiResult.TopPrediction = new WastePredictionDto
+                    {
+                        Label = bestActiveObj.SortingGuide!.CategoryCode,
+                        DisplayName = bestActiveObj.SortingGuide.CategoryName,
+                        Confidence = bestActiveObj.Confidence
+                    };
+                }
+                else
+                {
+                    aiResult.IsOutOfDistribution = true;
+                    aiResult.CategorySummary = new Dictionary<string, int>();
+                    aiResult.TopPrediction = new WastePredictionDto
+                    {
+                        Label = "unknown",
+                        DisplayName = "Không xác định",
+                        Confidence = aiResult.TopPrediction.Confidence
+                    };
+                    isOodOrLowConfidence = true;
+                }
+            }
+        }
+
+        Guid? scanId = null;
+        string? imageUrl = null;
+        if (_feedbackService != null)
+        {
+            var recorded = await _feedbackService.RecordScanHistoryAsync(
+                imageBytes,
+                file.FileName,
+                file.ContentType,
+                callerId,
+                aiResult,
+                ct);
+            scanId = recorded.ScanId;
+            imageUrl = recorded.ImageUrl;
+        }
+
         var response = new WasteScanResponseDto
         {
             ScanId = scanId,
@@ -159,52 +213,13 @@ public class WasteScanController : ControllerBase
             AiResult = aiResult
         };
 
-        // Kiểm tra Out-of-Distribution (ảnh hợp lệ nhưng rác lạ hoặc chưa đủ ngưỡng khẳng định)
         if (aiResult.IsOutOfDistribution || aiResult.TopPrediction == null || aiResult.TopPrediction.Confidence < aiResult.ConfidenceThreshold)
         {
-            response.Message = "Hình ảnh chưa đủ rõ hoặc vật thể không thuộc nhóm rác hỗ trợ nên hệ thống chưa đưa ra kết luận. Vui lòng chụp lại ở góc rõ nét hơn.";
+            response.SortingGuide = null;
+            response.Message = ruleGuide == null && !isOodOrLowConfidence
+                ? "Loại rác trong ảnh hiện không nằm trong danh mục hỗ trợ phân loại của hệ thống. Vui lòng quét loại rác khác."
+                : "Hình ảnh chưa đủ rõ hoặc vật thể không thuộc nhóm rác hỗ trợ nên hệ thống chưa đưa ra kết luận. Vui lòng chụp lại ở góc rõ nét hơn.";
             return Ok(ApiResponse<WasteScanResponseDto>.Ok(response, response.Message, "MSG-CLS-02"));
-        }
-
-        // Mapping với cơ sở dữ liệu quy tắc tĩnh (Rule Engine) cho vật thể chính (#1)
-        var categoryCode = aiResult.TopPrediction.Label;
-        if (!guideCache.TryGetValue(categoryCode, out var ruleGuide))
-        {
-            ruleGuide = await _ruleEngine.GetSortingGuideAsync(categoryCode, ct);
-        }
-
-        if (ruleGuide == null)
-        {
-            var bestActiveObj = aiResult.DetectedObjects?
-                .Where(o => o.SortingGuide != null && o.Confidence >= aiResult.ConfidenceThreshold)
-                .OrderByDescending(o => o.Confidence)
-                .FirstOrDefault();
-
-            if (bestActiveObj != null)
-            {
-                bestActiveObj.IsPrimary = true;
-                ruleGuide = bestActiveObj.SortingGuide;
-                aiResult.TopPrediction = new WastePredictionDto
-                {
-                    Label = bestActiveObj.SortingGuide!.CategoryCode,
-                    DisplayName = bestActiveObj.SortingGuide.CategoryName,
-                    Confidence = bestActiveObj.Confidence
-                };
-            }
-            else
-            {
-                aiResult.IsOutOfDistribution = true;
-                aiResult.CategorySummary = new Dictionary<string, int>();
-                aiResult.TopPrediction = new WastePredictionDto
-                {
-                    Label = "unknown",
-                    DisplayName = "Không xác định",
-                    Confidence = aiResult.TopPrediction.Confidence
-                };
-                response.SortingGuide = null;
-                response.Message = "Loại rác trong ảnh hiện không nằm trong danh mục hỗ trợ phân loại của hệ thống. Vui lòng quét loại rác khác.";
-                return Ok(ApiResponse<WasteScanResponseDto>.Ok(response, response.Message, "MSG-CLS-02"));
-            }
         }
 
         if (aiResult.DetectedObjects is { Count: > 0 })

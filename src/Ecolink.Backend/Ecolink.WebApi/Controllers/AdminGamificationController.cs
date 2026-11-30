@@ -171,6 +171,6 @@ public class AdminGamificationController : ControllerBase
         }
 
         var wallet = await _points.GetWalletAsync(request.UserId, ct);
-        return Ok(ApiResponse<WalletDto>.Ok(wallet, "MSG-GAM-01", "Đã cấp điểm điều chỉnh thành công."));
+        return Ok(ApiResponse<WalletDto>.Ok(wallet, "Đã cấp điểm điều chỉnh thành công.", "MSG-GAM-01"));
     }
 }

@@ -44,6 +44,7 @@ public interface ICheckinService
     Task<CheckinResultDto> CheckInAsync(Guid userId, CancellationToken ct = default);
     Task<AdRewardStatusDto> GetAdRewardStatusAsync(Guid userId, CancellationToken ct = default);
     Task<AdRewardClaimResultDto> ClaimAdRewardAsync(Guid userId, ClaimAdRewardRequest? request = null, CancellationToken ct = default);
+    Task<long> ClaimBlogReadingRewardAsync(Guid userId, string slug, string? title = null, CancellationToken ct = default);
 }
 
 public interface IGiftService

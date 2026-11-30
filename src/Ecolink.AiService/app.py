@@ -3,7 +3,7 @@ import io
 import time
 import json
 from pathlib import Path
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Union
 
 from fastapi import FastAPI, UploadFile, File, Form, Query, HTTPException, status
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
@@ -247,7 +247,7 @@ class DatasetCurateRequest(BaseModel):
 class RuleUpdateRequest(BaseModel):
     category: Optional[str] = Field(None, example="plastic")
     bin_color_name: Optional[str] = Field(None, example="Thùng Màu Vàng")
-    instructions: Optional[List[str]] = Field(None, example=["Tráng sạch", "Bóp dẹp chai"])
+    instructions: Optional[Union[List[str], str]] = Field(None, example=["Tráng sạch", "Bóp dẹp chai"])
     confidence_threshold: Optional[float] = Field(None, description="Ngưỡng tin cậy OOD", example=0.65)
     title: Optional[str] = Field(None, example="Quy tắc phân loại Nhựa tái chế")
     handling_action: Optional[str] = Field(None, example="Bỏ vào thùng chuyên biệt")
@@ -570,12 +570,24 @@ def update_rules(req: RuleUpdateRequest):
     if req.category:
         rules_map = data.setdefault("rules", {})
         cat_key = req.category.strip().lower()
+        normalized_instructions = None
+        if req.instructions is not None:
+            if isinstance(req.instructions, str):
+                normalized_instructions = [
+                    segment.strip()
+                    for chunk in req.instructions.replace("\r\n", "\n").split("|")
+                    for segment in chunk.split("\n")
+                    if segment.strip()
+                ]
+            else:
+                normalized_instructions = [str(x).strip() for x in req.instructions if str(x).strip()]
+
         target_rule = rules_map.get(cat_key)
         if target_rule is None:
             target_rule = {
                 "display_name": req.title or cat_key,
                 "bin_color_name": req.bin_color_name or "Cam",
-                "instructions": req.instructions or ["Phân loại đúng quy chuẩn EcoLink."],
+                "instructions": normalized_instructions or ["Phân loại đúng quy chuẩn EcoLink."],
                 "handling_action": req.handling_action or "Bàn giao cho đối tác thu mua EcoLink.",
                 "hazard_warning": req.hazard_warning or "",
                 "is_active": True if req.is_active is None else req.is_active,
@@ -584,8 +596,8 @@ def update_rules(req: RuleUpdateRequest):
         else:
             if req.bin_color_name:
                 target_rule["bin_color_name"] = req.bin_color_name
-            if req.instructions:
-                target_rule["instructions"] = req.instructions
+            if normalized_instructions:
+                target_rule["instructions"] = normalized_instructions
             if req.title:
                 target_rule["display_name"] = req.title
             if req.handling_action:
