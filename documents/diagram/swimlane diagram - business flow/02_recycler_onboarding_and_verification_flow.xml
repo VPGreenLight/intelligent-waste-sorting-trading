@@ -3,7 +3,7 @@
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
     <mxCell id="l1" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="USER / RECYCLER" vertex="1">
-      <mxGeometry height="1480" width="350" x="40" y="40" as="geometry" />
+      <mxGeometry height="1560" width="350" x="40" y="40" as="geometry" />
     </mxCell>
     <mxCell id="u0" parent="l1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=2;fontSize=16;" value="" vertex="1">
       <mxGeometry height="30" width="30" x="160" y="55" as="geometry" />
@@ -53,17 +53,17 @@
     <mxCell id="u5" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Receive approval notification" vertex="1">
       <mxGeometry height="55" width="260" x="45" y="1140" as="geometry" />
     </mxCell>
-    <mxCell id="u6" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Configure accepted waste categories &amp;amp; buying price list" vertex="1">
-      <mxGeometry height="55" width="260" x="45" y="1230" as="geometry" />
+    <mxCell id="u6" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Configure buying price list, schedule &amp;amp; request Online activation" vertex="1">
+      <mxGeometry height="65" width="260" x="45" y="1225" as="geometry" />
     </mxCell>
     <mxCell id="e_u5_u6" edge="1" parent="l1" source="u5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="u6" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="u7" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Start receiving waste handover requests" vertex="1">
-      <mxGeometry height="55" width="260" x="45" y="1320" as="geometry" />
+      <mxGeometry height="55" width="260" x="45" y="1380" as="geometry" />
     </mxCell>
     <mxCell id="end_success_grp" connectable="0" parent="l1" style="group;fontSize=16;" value="" vertex="1">
-      <mxGeometry height="30" width="30" x="160" y="1410" as="geometry" />
+      <mxGeometry height="30" width="30" x="160" y="1475" as="geometry" />
     </mxCell>
     <mxCell id="end_success_out" parent="end_success_grp" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=#000000;strokeWidth=2;fontSize=16;" value="" vertex="1">
       <mxGeometry height="30" width="30" as="geometry" />
@@ -75,7 +75,7 @@
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="l2" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="ECOLINK SYSTEM" vertex="1">
-      <mxGeometry height="1480" width="400" x="390" y="40" as="geometry" />
+      <mxGeometry height="1560" width="400" x="390" y="40" as="geometry" />
     </mxCell>
     <mxCell id="s2" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Display data validation error" vertex="1">
       <mxGeometry height="50" width="220" x="90" y="122" as="geometry" />
@@ -95,20 +95,32 @@
     <mxCell id="s4" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update status to Rejected" vertex="1">
       <mxGeometry height="55" width="280" x="60" y="700" as="geometry" />
     </mxCell>
-    <mxCell id="s5" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update status to Verified" vertex="1">
+    <mxCell id="s5" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update status to Verified &amp;amp; seed initial prices" vertex="1">
       <mxGeometry height="55" width="280" x="60" y="950" as="geometry" />
     </mxCell>
     <mxCell id="s6" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Upgrade account role to RECYCLER" vertex="1">
-      <mxGeometry height="55" width="280" x="60" y="1045" as="geometry" />
+      <mxGeometry height="55" width="280" x="60" y="1030" as="geometry" />
     </mxCell>
     <mxCell id="e_s5_s6" edge="1" parent="l2" source="s5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s6" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
+    <mxCell id="s9" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Display missing configuration error" vertex="1">
+      <mxGeometry height="50" width="260" x="70" y="1115" as="geometry" />
+    </mxCell>
+    <mxCell id="s8" parent="l2" style="rhombus;whiteSpace=wrap;html=1;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Eligible for activation?&lt;br&gt;(Verified + Prices + GPS)" vertex="1">
+      <mxGeometry height="90" width="240" x="80" y="1215" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s8_s9" edge="1" parent="l2" source="s8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s9" value="No">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
     <mxCell id="s7" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Activate depot visibility on map (Online)" vertex="1">
-      <mxGeometry height="55" width="280" x="60" y="1230" as="geometry" />
+      <mxGeometry height="55" width="280" x="60" y="1350" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s8_s7" edge="1" parent="l2" source="s8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s7" value="Yes">
+      <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="l3" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="ECO-STAFF" vertex="1">
-      <mxGeometry height="1480" width="370" x="790" y="40" as="geometry" />
+      <mxGeometry height="1560" width="370" x="790" y="40" as="geometry" />
     </mxCell>
     <mxCell id="st1" parent="l3" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="View pending applications list" vertex="1">
       <mxGeometry height="55" width="260" x="55" y="340" as="geometry" />
@@ -144,7 +156,7 @@
       </mxGeometry>
     </mxCell>
     <mxCell id="l4" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="EMAIL SERVICE" vertex="1">
-      <mxGeometry height="1480" width="320" x="1160" y="40" as="geometry" />
+      <mxGeometry height="1560" width="320" x="1160" y="40" as="geometry" />
     </mxCell>
     <mxCell id="m1" parent="l4" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Send rejection notification email" vertex="1">
       <mxGeometry height="55" width="240" x="40" y="785" as="geometry" />
@@ -191,13 +203,21 @@
         </Array>
       </mxGeometry>
     </mxCell>
-    <mxCell id="e_u6_s7" edge="1" parent="1" source="u6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s7" value="">
+    <mxCell id="e_u6_s8" edge="1" parent="1" source="u6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s8" value="">
       <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s9_u6" edge="1" parent="1" source="s9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;curved=0;" target="u6" value="">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="420" y="1140" />
+          <mxPoint x="420" y="1245" />
+        </Array>
+      </mxGeometry>
     </mxCell>
     <mxCell id="e_s7_u7" edge="1" parent="1" source="s7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;curved=0;" target="u7" value="">
       <mxGeometry relative="1" as="geometry">
         <Array as="points">
-          <mxPoint x="590" y="1387" />
+          <mxPoint x="590" y="1408" />
         </Array>
       </mxGeometry>
     </mxCell>

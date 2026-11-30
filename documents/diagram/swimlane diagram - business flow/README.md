@@ -23,34 +23,35 @@ Thư mục này quản lý toàn bộ các sơ đồ Swimlane Activity Diagram b
 | Mã sơ đồ | File Draw.io XML (`.xml`) | Tên luồng nghiệp vụ chuẩn hóa | Tác nhân tham gia (Swimlanes) |
 | :---: | :--- | :--- | :--- |
 | **BF-00** | [`00_macro_e2e_business_value_chain.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/00_macro_e2e_business_value_chain.xml) | **Chuỗi Giá Trị Nghiệp Vụ Tổng Thể Khép Kín (Macro E2E)** | Citizen, Recycler, Core System, AI Service, Staff, MLOps |
-| **BF-01** | [`01_user_registration_and_onboarding_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/01_user_registration_and_onboarding_flow.xml) | **Đăng ký Tài khoản Công dân & Welcome Onboarding** | Guest / Citizen, EcoLink System, Gmail SMTP Service |
-| **BF-02** | [`02_recycler_registration_and_depot_setup_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/02_recycler_registration_and_depot_setup_flow.xml) | **Đăng ký, Kiểm duyệt & Cấu hình Kho bãi Recycler** | Recycler Candidate, EcoLink System, Staff, External Mail |
-| **BF-03** | [`03_ai_waste_classification_and_sorting_guide_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/03_ai_waste_classification_and_sorting_guide_flow.xml) | **Phân loại Rác Hai Giai đoạn & Hướng dẫn Phân loại** | User / Citizen, EcoLink Core System, FastAPI AI Service |
-| **BF-04** | [`04_recycler_matching_negotiation_and_handover_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/04_recycler_matching_negotiation_and_handover_flow.xml) | **Tìm kiếm Cơ sở Thu mua & Bàn giao Phế liệu QR** | User, EcoLink System, Recycler, Eco-Staff |
-| **BF-05** | [`05_gamification_green_points_and_reward_redemption_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/05_gamification_green_points_and_reward_redemption_flow.xml) | **Tích lũy Eco Point (Điểm danh & Ads) và Đổi Quà Cửa Hàng** | User, EcoLink System |
+| **BF-01** | [`01_user_registration_and_onboarding_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/01_user_registration_and_onboarding_flow.xml) | **Đăng ký Tài khoản Công dân & Welcome Onboarding** | Guest, EcoLink System, Google OAuth 2.0 |
+| **BF-02** | [`02_recycler_onboarding_and_verification_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/02_recycler_onboarding_and_verification_flow.xml) | **Đăng ký, Kiểm duyệt KYB & Kích hoạt Kho bãi Recycler** | User / Recycler, EcoLink System, Eco-Staff, Email Service |
+| **BF-03** | [`03_ai_waste_classification_and_sorting_guide_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/03_ai_waste_classification_and_sorting_guide_flow.xml) | **Phân loại Rác Hai Giai đoạn YOLO26, Cổng Tài trợ & Hướng dẫn** | User, EcoLink System, AI Service |
+| **BF-04** | [`04_recycler_matching_negotiation_and_handover_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/04_recycler_matching_negotiation_and_handover_flow.xml) | **Tìm kiếm Cơ sở Thu mua, Thương lượng & Biên nhận Điện tử** | User, EcoLink System, Recycler, Eco-Staff |
+| **BF-05** | [`05_gamification_green_points_and_reward_redemption_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/05_gamification_green_points_and_reward_redemption_flow.xml) | **Tích lũy Eco Point (Điểm danh & Ads), Cây Ảo và Đổi Quà** | User, EcoLink System |
 | **BF-06** | [`06_ai_active_learning_and_batch_retraining_flow.xml`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/documents/diagram/swimlane%20diagram%20-%20business%20flow/06_ai_active_learning_and_batch_retraining_flow.xml) | **Chu trình Bán Tự Động Thu Thập Phản Hồi & Cập Nhật Mô Hình AI** | User, EcoLink System, Eco-Staff, AI Service |
 
 ---
 
 ## 🎯 2. ĐỊNH HƯỚNG NGHIỆP VỤ THỰC TẾ & CHUẨN HÓA HỆ THỐNG
 
-### 2.1. Tách biệt Luồng Kết Nối Thu Mua (BF-04) và Không cộng Eco Point từ Giao dịch
+### 2.1. Tách biệt Luồng Kết Nối Thu Mua (BF-04) và Cơ chế Thưởng Cây Ảo
 * **Tách riêng hoàn toàn với phân loại rác:** Người dùng chủ động xác nhận thông tin rác, chọn bán kính tìm kiếm lân cận trên bản đồ, không lấy danh mục rác tự động từ phân loại AI.
-* **Hoàn thành giao dịch chỉ log lịch sử:** Hệ thống ghi nhận khối lượng thu gom và lưu vết giao dịch (`Audit Log`). **Không cộng điểm Eco Point** tại bước này nhằm tránh gian lận khối lượng và giữ đúng mô hình kinh tế phế liệu (người bán nhận tiền mặt/chuyển khoản từ bên thu mua).
+* **Hoàn thành giao dịch chỉ log lịch sử & thưởng phân bón Cây Ảo:** Hệ thống ghi nhận khối lượng thu gom, hỗ trợ xác nhận biên nhận kèm ảnh cân thực tế (tự động hoàn tất sau 48h nếu không khiếu nại), lưu `Audit Log`, **không cộng điểm Eco Point** từ giao dịch thu mua mà thưởng **`+2` túi phân bón Cây Ảo**.
 
-### 2.2. Cơ chế Kiếm Điểm Eco Point và Đổi Quà Cửa Hàng (BF-05)
+### 2.2. Cơ chế Kiếm Điểm Eco Point, Cây Ảo và Đổi Quà Cửa Hàng (BF-05)
 * **Kênh kiếm Eco Point hợp lệ:**
   1. *Điểm danh hàng ngày (Daily Check-in):* Điểm thưởng mỗi ngày kèm chuỗi ngày liên tiếp (`Streak Bonus`).
-  2. *Xem video quảng cáo (Watch Ads):* Có giới hạn số lượt xem tối đa trong ngày (`Daily Ad Limit`) để kiểm soát lạm phát điểm.
+  2. *Xem video quảng cáo tài trợ (Watch Ads):* Xem tối thiểu 10 giây, tối đa 3 lượt/ngày (`+15 điểm/lượt`), tuân thủ trần điểm phi giao dịch trong ngày. (Lưu ý: Luồng quét ảnh AI `BF-03` áp dụng cổng tài trợ 5 giây từ lượt thứ 4/ngày nhưng **không cộng Điểm Xanh**; người dùng gói VIP `IsAdFree` được bỏ qua hoàn toàn).
+* **Chăm sóc & Thu hoạch Cây Ảo (Virtual Tree Care):** Suy giảm độ ẩm `-2%/giờ`, nhân `1.4x EXP` ở vùng độ ẩm tối ưu `60–90%`, thu hoạch nhận thưởng và mở khóa thẻ `Eco Fact`.
 * **Đổi quà / Voucher Cửa hàng:** Kiểm tra nguyên tử (`Atomic Check`) số dư Eco Point và số lượng tồn kho quà tặng, trừ điểm và sinh mã voucher điện tử lưu vào ví người dùng.
 
 ### 2.3. Chu trình Cập nhật Mô hình AI Bán Tự Động (BF-06)
-* **Tách biệt xử lý ngoại tuyến:** Quá trình huấn luyện mô hình sâu (Fine-tuning YOLO/PyTorch trên GPU server) diễn ra ngoại tuyến ngoài hệ thống phần mềm EcoLink.
+* **Tách biệt xử lý ngoại tuyến:** Quá trình huấn luyện mô hình sâu (Fine-tuning YOLO26/PyTorch trên GPU server) diễn ra ngoại tuyến ngoài hệ thống phần mềm EcoLink.
 * **Các luồng chạy trực tiếp trong hệ thống EcoLink:**
-  1. *Thu thập phản hồi:* Người dùng báo sai kết quả phân loại, hệ thống lưu vào hàng đợi.
+  1. *Thu thập phản hồi & Mẫu OOD:* Người dùng báo sai kết quả phân loại hoặc hệ thống tự đưa mẫu OOD vào hàng đợi.
   2. *Kiểm duyệt & Gán nhãn:* Staff lọc ảnh rác, loại bỏ ảnh mờ/spam, gán nhãn chuẩn hóa lưu vào kho dữ liệu.
-  3. *Xuất dataset:* Staff yêu cầu xuất gói dữ liệu huấn luyện (dạng chuẩn COCO/YOLO) và tải về máy.
-  4. *Upload & Hot-reload:* Sau khi huấn luyện ngoại tuyến hoàn tất, Staff upload model mới lên hệ thống; hệ thống xác thực tệp (checksum, định dạng) và gửi tín hiệu Hot-reload nạp model mới vào RAM của AI Service mà không cần khởi động lại dịch vụ.
+  3. *Xuất dataset:* Staff đóng gói tập dữ liệu `Sticky Split 70/20/10` (chuẩn YOLO/ImageFolder `.zip`) và tải về huấn luyện ngoại tuyến.
+  4. *Đồng bộ trọng số & Hot-reload:* Sau khi huấn luyện ngoại tuyến hoàn tất, Staff/Admin đồng bộ file trọng số `.pt` đã xác thực vào thư mục `models/` và gọi API `POST /api/v1/models/reload` để nạp nóng vào RAM của AI Service mà không cần khởi động lại dịch vụ.
 
 ---
 

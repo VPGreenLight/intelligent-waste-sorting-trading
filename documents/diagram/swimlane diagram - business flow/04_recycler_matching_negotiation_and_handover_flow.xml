@@ -55,7 +55,7 @@
         </Array>
       </mxGeometry>
     </mxCell>
-    <mxCell id="u21" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Scan QR code on digital receipt" vertex="1">
+    <mxCell id="u21" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Review digital receipt &amp;amp; scale proof photo" vertex="1">
       <mxGeometry height="50" width="280" x="40" y="1510" as="geometry" />
     </mxCell>
     <mxCell id="u22" parent="l1" style="rhombus;whiteSpace=wrap;html=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Receipt details&lt;br&gt;accurate?" vertex="1">
@@ -109,13 +109,25 @@
     <mxCell id="e4" edge="1" parent="l2" source="s1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s2" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="s3" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Return matched depots list" vertex="1">
-      <mxGeometry height="50" width="260" x="65" y="530" as="geometry" />
+    <mxCell id="s2_no" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=14;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Return fallback sorting guide &amp;amp; radius suggestion" vertex="1">
+      <mxGeometry height="50" width="260" x="65" y="480" as="geometry" />
     </mxCell>
-    <mxCell id="e12" edge="1" parent="l2" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s3" value="Yes">
+    <mxCell id="e_s2_no" edge="1" parent="l2" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s2_no" value="No">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="s4" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Save handover request" vertex="1">
+    <mxCell id="s3" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Return matched depots list" vertex="1">
+      <mxGeometry height="50" width="260" x="65" y="560" as="geometry" />
+    </mxCell>
+    <mxCell id="e12" edge="1" parent="l2" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;curved=0;" target="s3" value="Yes">
+      <mxGeometry relative="1" x="-0.5" as="geometry">
+        <mxPoint as="offset" />
+        <Array as="points">
+          <mxPoint x="360" y="420" />
+          <mxPoint x="360" y="585" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="s4" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Save handover request (24h auto-expiry timer)" vertex="1">
       <mxGeometry height="50" width="260" x="65" y="730" as="geometry" />
     </mxCell>
     <mxCell id="s5" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Send notification to recycler" vertex="1">
@@ -130,10 +142,10 @@
     <mxCell id="s8" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update status to Accepted &amp;amp; confirm schedule" vertex="1">
       <mxGeometry height="50" width="260" x="60" y="1090" as="geometry" />
     </mxCell>
-    <mxCell id="s9" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Generate digital receipt with QR code" vertex="1">
+    <mxCell id="s9" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Generate digital receipt with scale proof photo" vertex="1">
       <mxGeometry height="50" width="260" x="60" y="1410" as="geometry" />
     </mxCell>
-    <mxCell id="s10" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Display QR code" vertex="1">
+    <mxCell id="s10" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Send receipt for confirmation (48h auto-complete timer)" vertex="1">
       <mxGeometry height="50" width="260" x="60" y="1510" as="geometry" />
     </mxCell>
     <mxCell id="e31" edge="1" parent="l2" source="s9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s10" value="">
@@ -145,8 +157,8 @@
     <mxCell id="s12" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update status to Completed" vertex="1">
       <mxGeometry height="50" width="220" x="80" y="1820" as="geometry" />
     </mxCell>
-    <mxCell id="s13" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Record collected waste weight" vertex="1">
-      <mxGeometry height="50" width="260" x="60" y="1990" as="geometry" />
+    <mxCell id="s13" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Record collected waste weight &amp;amp; award +2 fertilizer packs" vertex="1">
+      <mxGeometry height="55" width="260" x="60" y="1990" as="geometry" />
     </mxCell>
     <mxCell id="e42" edge="1" parent="l2" source="s12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s13" value="">
       <mxGeometry relative="1" as="geometry" />
@@ -242,6 +254,14 @@
     </mxCell>
     <mxCell id="e13" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="u12" value="">
       <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s2no_u2" edge="1" parent="1" source="s2_no" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;curved=0;" target="u2" value="">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="430" y="545" />
+          <mxPoint x="430" y="265" />
+        </Array>
+      </mxGeometry>
     </mxCell>
     <mxCell id="e16" edge="1" parent="1" source="u14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s4" value="">
       <mxGeometry relative="1" as="geometry" />

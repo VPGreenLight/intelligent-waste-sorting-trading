@@ -3,12 +3,12 @@
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
     <mxCell id="l1" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="USER" vertex="1">
-      <mxGeometry height="1960" width="380" x="40" y="40" as="geometry" />
+      <mxGeometry height="2180" width="380" x="40" y="40" as="geometry" />
     </mxCell>
     <mxCell id="u0" parent="l1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=2;fontSize=16;" value="" vertex="1">
       <mxGeometry height="30" width="30" x="175" y="55" as="geometry" />
     </mxCell>
-    <mxCell id="u1" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Open Eco Point &amp;amp; Reward Store" vertex="1">
+    <mxCell id="u1" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Open Gamification, Virtual Tree &amp;amp; Reward Store" vertex="1">
       <mxGeometry height="50" width="280" x="50" y="120" as="geometry" />
     </mxCell>
     <mxCell id="e_u0_u1" edge="1" parent="l1" source="u0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="u1" value="">
@@ -104,8 +104,35 @@
     <mxCell id="e_u8_end" edge="1" parent="l1" source="u8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="end_u8_out" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
+    <mxCell id="u9" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Water / fertilize or harvest Virtual Tree" vertex="1">
+      <mxGeometry height="50" width="280" x="50" y="1920" as="geometry" />
+    </mxCell>
+    <mxCell id="e_u2_u9" edge="1" parent="l1" source="u2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;curved=0;" target="u9" value="Virtual Tree Care">
+      <mxGeometry relative="1" x="-0.88" y="-10" as="geometry">
+        <mxPoint as="offset" />
+        <Array as="points">
+          <mxPoint x="2" y="250" />
+          <mxPoint x="2" y="1945" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="u10" parent="l1" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="View updated Virtual Tree level &amp;amp; Eco Fact card" vertex="1">
+      <mxGeometry height="50" width="280" x="50" y="2010" as="geometry" />
+    </mxCell>
+    <mxCell id="end_u10_grp" connectable="0" parent="l1" style="group;fontSize=16;" value="" vertex="1">
+      <mxGeometry height="30" width="30" x="175" y="2095" as="geometry" />
+    </mxCell>
+    <mxCell id="end_u10_out" parent="end_u10_grp" style="ellipse;shape=doubleEllipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=16;" value="" vertex="1">
+      <mxGeometry height="30" width="30" as="geometry" />
+    </mxCell>
+    <mxCell id="end_u10_in" parent="end_u10_grp" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=2;fontSize=16;" value="" vertex="1">
+      <mxGeometry height="20" width="20" x="5" y="5" as="geometry" />
+    </mxCell>
+    <mxCell id="e_u10_end" edge="1" parent="l1" source="u10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="end_u10_out" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
     <mxCell id="l2" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=40;horizontal=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=16;fontFamily=Helvetica;fontColor=#000000;swimlaneLine=1;" value="ECOLINK SYSTEM" vertex="1">
-      <mxGeometry height="1960" width="420" x="420" y="40" as="geometry" />
+      <mxGeometry height="2180" width="420" x="420" y="40" as="geometry" />
     </mxCell>
     <mxCell id="s1" parent="l2" style="rhombus;whiteSpace=wrap;html=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Already checked in&lt;br&gt;today?" vertex="1">
       <mxGeometry height="80" width="220" x="100" y="325" as="geometry" />
@@ -146,7 +173,7 @@
     <mxCell id="e_s3_s4" edge="1" parent="l2" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s4" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="s5" parent="l2" style="rhombus;whiteSpace=wrap;html=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Daily ad watch&lt;br&gt;limit reached?" vertex="1">
+    <mxCell id="s5" parent="l2" style="rhombus;whiteSpace=wrap;html=1;fontSize=15;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Daily ad watch limit&lt;br&gt;(3/day) reached?" vertex="1">
       <mxGeometry height="80" width="220" x="100" y="805" as="geometry" />
     </mxCell>
     <mxCell id="s6" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Notify daily watch limit reached" vertex="1">
@@ -179,8 +206,8 @@
         </Array>
       </mxGeometry>
     </mxCell>
-    <mxCell id="s8" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Record ad view &amp;amp; add Eco Points" vertex="1">
-      <mxGeometry height="50" width="280" x="70" y="1140" as="geometry" />
+    <mxCell id="s8" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=14;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Verify &amp;ge;10s watch, record view &amp;amp; add +15 Eco Points (within cap)" vertex="1">
+      <mxGeometry height="55" width="280" x="70" y="1138" as="geometry" />
     </mxCell>
     <mxCell id="s9" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update Eco Point balance" vertex="1">
       <mxGeometry height="50" width="280" x="70" y="1220" as="geometry" />
@@ -227,6 +254,9 @@
     <mxCell id="e_s12_s13" edge="1" parent="l2" source="s12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s13" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
+    <mxCell id="s14" parent="l2" style="rounded=0;whiteSpace=wrap;html=1;arcSize=14;fontSize=14;fontFamily=Helvetica;strokeWidth=1.5;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="Update hydration (-2%/h) &amp;amp; growth EXP (1.4x optimal) or harvest &amp;amp; unlock Eco Fact" vertex="1">
+      <mxGeometry height="60" width="280" x="70" y="1915" as="geometry" />
+    </mxCell>
     <mxCell id="e_u3_s1" edge="1" parent="1" source="u3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s1" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
@@ -249,6 +279,12 @@
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="e_s13_u7" edge="1" parent="1" source="s13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="u7" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_u9_s14" edge="1" parent="1" source="u9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="s14" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s14_u10" edge="1" parent="1" source="s14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=16;fontColor=#000000;strokeColor=#000000;strokeWidth=1.5;" target="u10" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
   </root>
