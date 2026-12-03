@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Xunit;
 
-namespace Ecolink.UnitTests.Seed;
+namespace Ecolink.UnitTests.Module15_Governance;
 
 [Trait("Module", "DemoDataSeeder")]
 public class DemoDataSeederUnitTests

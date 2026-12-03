@@ -2,9 +2,9 @@ using Ecolink.Application.Dtos;
 using Ecolink.Application.Validators;
 using FluentAssertions;
 using Xunit;
-using static Ecolink.UnitTests.Validators.ValidatorAssert;
+using static Ecolink.UnitTests.Common.ValidatorAssert;
 
-namespace Ecolink.UnitTests.Validators;
+namespace Ecolink.UnitTests.Module01_Auth;
 
 [Trait("Layer", "Unit")]
 [Trait("Area", "Validators")]

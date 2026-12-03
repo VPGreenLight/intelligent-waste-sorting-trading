@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Ecolink.UnitTests.Validators;
+namespace Ecolink.UnitTests.Common;
 
 /// <summary>Helper dùng chung cho các test validator (không phụ thuộc DB).</summary>
 internal static class ValidatorAssert
