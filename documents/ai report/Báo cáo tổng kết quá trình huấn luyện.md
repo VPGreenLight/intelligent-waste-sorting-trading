@@ -1,5 +1,8 @@
 # Báo Cáo Kỹ Thuật: Fine-Tune Full Unified YOLO26 (Stage-1 Detect 640px + Stage-2 12c -> 10 Danh Mục EcoLink)
 
+> **Phiên bản:** `v3.1` | **Cập nhật lần cuối:** `2026-12-04` | **Tài liệu cùng bộ:** [`ai_workflow_and_retraining_specification.md`](./ai_workflow_and_retraining_specification.md) · [`ai_models_dataset_backend_and_retraining_evidence.md`](./ai_models_dataset_backend_and_retraining_evidence.md)  
+> **Đặc tả API liên quan:** [`03_module_ai_waste_classification_api.md`](../api%20contact/03_module_ai_waste_classification_api.md) · [`11_module_ai_misclassification_feedback_dataset_curation_api.md`](../api%20contact/11_module_ai_misclassification_feedback_dataset_curation_api.md)
+
 Hệ thống **EcoLink** đã hoàn thiện nâng cấp đồng bộ **cả 2 giai đoạn YOLO26**:
 - **Stage-1 Detector (`yolo26n_waste_detect.pt`, `5.19 MB`, `2.58M` params, `640x640` End-to-End NMS-Free):** Đạt **`90.78% mAP@0.5`**, **`83.27% mAP@0.5:0.95`**, **`Precision 84.71%`**, **`Recall 85.28%`** (vượt chuẩn đồ án $\ge 88\%$ mAP@0.5), thay thế hoàn toàn checkpoint nặng `48.84 MB` cũ và giảm độ trễ Two-Stage trên CPU xuống chỉ còn **`144.93 – 309.78 ms`**.
 - **Stage-2 Classifier (`YOLO26s-cls`, `256x256`, `5.46M` params):** Fine-tune trên **Garbage Classification (12 classes)** bằng Kaggle GPU Tesla T4 (`7,708` ảnh train / `1,542` ảnh val đạt **`97.10%`**, tập **`1,045` ảnh test mù độc lập** đạt **`96.17%` (12 lớp)** và **`96.65%` (gộp 6 nhóm)**).
@@ -76,7 +79,21 @@ graph TD
 
 - **True Batch Inference:** `ModelManager` cắt ảnh theo **Square Context Crop** (cạnh `<= 288px` trước khi đệm viền vuông) truyền thẳng vào `clf(crops, imgsz=256, verbose=False)` kết hợp `yolo26n_waste_detect.pt` ở **`640x640`**, giúp giữ độ trễ CPU ổn định ở **`144.93 – 309.78 ms`**.
 - **Tối ưu & An toàn nhận diện:** Bảo vệ **Backlit PET Guard** (`det_conf >= 0.72` + COCO `bottle`), **False-Hazard Battery Guard**, **Ruled-Paper vs Clothes Guard** (tránh ghi đè giấy vở kẻ ngang sang vải), **Full-Bleed OOD Filter** (loại khung nhiễu tràn màn hình `>= 88%` bị Stage-2 bác bỏ), và hệ số giảm nhiễu **`0.55x`** khi `detected_count == 0`.
+- **Kiểm soát đầu vào & Danh mục `Inactive` (Bổ sung `11/28–12/01`):**
+  - **Giới hạn dung lượng ảnh `10 MB`:** Thực thi đồng bộ ở cả Core Backend ([`WasteScanController.cs`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.Backend/Ecolink.WebApi/Controllers/WasteScanController.cs): `MaxScanImageBytes = 10 * 1024 * 1024`, `[RequestSizeLimit(12 MB)]`, trả `400 MSG-CLS-04`) lẫn FastAPI ([`app.py`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.AiService/app.py): `MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024` trên `/api/v1/classify` và `/api/v1/detect`).
+  - **Lọc danh mục `Inactive` 2 lớp:** Tại FastAPI, `POST /api/v1/classify` kiểm tra cờ `is_active` trong `rules.json` (nếu `is_active === false` thì đánh dấu `is_ood = true`); tại Core Backend, từng vật thể trong `detectedObjects` được đối chiếu với `MasterWasteCategory` đang `Active` — nếu vật thể chính bị tắt, hệ thống tự fallback sang vật thể `Active` có độ tin cậy cao nhất ($\ge 0.60$) hoặc ép về OOD (`MSG-CLS-02`, `sortingGuide = null`), và chỉ lưu `AiScanHistory` **sau bước lọc này** để đồng bộ dữ liệu lịch sử & phản hồi.
+  - **Đồng bộ Rule Engine (`PUT /api/v1/rules`):** `RuleUpdateRequest` hỗ trợ trường `is_active?: bool` và nhận `instructions` linh hoạt dưới cả dạng mảng (`List[str]`) lẫn chuỗi phân tách theo `|` hoặc `\n`.
 - **Unified Schema:** Tương thích 100% với `Ecolink.Backend` (`AiVisionHttpClient.cs`, `WasteScanController.cs`) và `ecolink-web` (`wasteScanApi.ts`, `Scanner.tsx`).
+
+---
+
+## 3.1. Vòng Lặp Dữ Liệu Active Learning & Quản Trị Dataset (`M-13` / `FE-15`)
+
+Bên cạnh suy luận hai giai đoạn, toàn bộ hạ tầng thu thập dữ liệu để huấn luyện lại (**Retrain Loop**) đã được tích hợp hoàn chỉnh:
+- **Thu thập tự động & Báo sai:** Các phiên quét đạt ngưỡng OOD (`< 60%`) tự động tạo ứng viên `LowConfidenceAuto` trong `ai_dataset_items` (`SHA-256` chống trùng), kết hợp báo cáo sai từ người dân (`POST /api/v1/waste-scan/feedback`).
+- **Thẩm định & Đóng gói `70/20/10` (`Staff [REVIEW_AI]` & `[CURATE_DATASET]`):** Nhân viên duyệt/gán nhãn 10 lớp YOLO (`AiCategoryNormalizer.YoloClassOrder` `0..9`) kèm bounding box `[0, 1]`, sau đó đóng gói phiên bản qua `POST /api/v1/staff/ai-datasets/versions` (**Sticky Stratified Split `70% Train / 20% Val / 10% Test`**), đồng bộ `POST /api/v1/datasets/curate` tạo `manifest.json` và xuất `.zip` (`yolo` / `imagefolder`) cho [`train.py`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/train.py).
+- **Nạp nóng trọng số (`POST /api/v1/models/reload`):** Sau khi huấn luyện lại và đặt checkpoint vào [`src/Ecolink.AiService/models/`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.AiService/models), Admin/Dev gọi `POST /api/v1/models/reload` để làm mới cache RAM của `ModelManager` mà không cần khởi động lại service.
+- **Kho trọng số hiện có trên [`src/Ecolink.AiService/models/`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.AiService/models):** `yolo26n_waste_detect.pt` (`5.19 MB`), `yolo26s_waste_cls.pt` (`10.54 MB`), `yolo26n_waste_cls.pt` (`3.05 MB`), `yolo26n.pt` (`5.29 MB`), `yolov8n_waste_detect.pt` (`48.84 MB` legacy fallback), `efficientnet_b0_best.pth` (`15.60 MB`), `mobilenet_v3_best.pth` (`5.94 MB`), `best.pt` (`2.84 MB` legacy fallback).
 
 ---
 
