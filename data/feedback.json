@@ -2,6 +2,376 @@
   {
     "id": 201,
     "predicted_label": "plastic",
+    "user_reported_label": "glass",
+    "confidence_score": 0.72,
+    "note": "Automated test: AI misclassified the item",
+    "image_url": "https://example.com/test.jpg",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:03:03"
+  },
+  {
+    "id": 201,
+    "predicted_label": "unknown",
+    "user_reported_label": "paper",
+    "confidence_score": 0.0,
+    "note": "",
+    "image_url": "local://unlinked-feedback",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:03:02"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "cardboard",
+    "confidence_score": 0.5275,
+    "note": "Automated test: classify then feedback flow",
+    "image_url": "local://unlinked-feedback",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:03:01"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "metal",
+    "confidence_score": 0.7086,
+    "note": "Auto seed verified sample for metal",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/4f79a85fcc694416bc3c0b424289fdd4.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:46"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "metal",
+    "confidence_score": 0.8363,
+    "note": "Auto seed verified sample for metal",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e4e70a36321e40f3958415976f9024c4.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:46"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "metal",
+    "confidence_score": 0.3201,
+    "note": "Auto seed verified sample for metal",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/aad1f337fb424eb091ec77e48ca3c21a.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:45"
+  },
+  {
+    "id": 201,
+    "predicted_label": "plastic",
+    "user_reported_label": "metal",
+    "confidence_score": 0.2326,
+    "note": "Auto seed verified sample for metal",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/9b3e476c5ff24a488bae67cadecdde57.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:44"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.251,
+    "note": "Auto seed verified sample for paper",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e6bbd3d262b24f9fa78eb60935b5b563.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:44"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.2295,
+    "note": "Auto seed verified sample for paper",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/a7fafa53ac0b4cce9a50ae7d568970d7.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:43"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.8095,
+    "note": "Auto seed verified sample for paper",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/3e9bf9de8ed74301b06260a43849224f.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:42"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.2317,
+    "note": "Auto seed verified sample for paper",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/f4cfe7d3a5ef449eb69df619f2b32524.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:42"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.2132,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e6e41ff9277843f3a5f8355bf8bcdb82.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:41"
+  },
+  {
+    "id": 201,
+    "predicted_label": "plastic",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.2362,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/2ed1a5825ee64964b50ceb634bdc63b1.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:40"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.4326,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/27cf14aacf03409eb8a382d83aae34af.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:40"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.6832,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/49f982dfbd0c4311a343a1a98818de23.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:39"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.5877,
+    "note": "Túi giấy kraft bị nhầm thành carton",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/0de5639c814a48f9a53db166098702dc.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:38"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "glass",
+    "confidence_score": 0.2206,
+    "note": "Auto seed verified sample for glass",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/0d7919b13f39429681bde479ee19a585.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:37"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.2655,
+    "note": "Chai nhựa bị lóa sáng nên nhận diện sai",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/8a3faee62b9d4c47b6295a9cdba8489f.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:35"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "metal",
+    "confidence_score": 0.2303,
+    "note": "Báo cáo riêng của Citizen A",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/00efb4ab9f194546bc482e264336adf3.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:33"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "cardboard",
+    "confidence_score": 0.4456,
+    "note": "",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/c581a0844bc44e07b3797d4c0ebc6e53.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:32"
+  },
+  {
+    "id": 201,
+    "predicted_label": "plastic",
+    "user_reported_label": "cardboard",
+    "confidence_score": 0.2834,
+    "note": "",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/8039f9b52ce64ce8afded715e677fc3c.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:31"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "cardboard",
+    "confidence_score": 0.4405,
+    "note": "",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/8923ebd1a4ef4eff86abff62b9072a6b.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:30"
+  },
+  {
+    "id": 201,
+    "predicted_label": "paper",
+    "user_reported_label": "paper",
+    "confidence_score": 0.3652,
+    "note": "Báo cáo lần 1",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/5745266a660b4da882deb728c87d53b8.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:30"
+  },
+  {
+    "id": 201,
+    "predicted_label": "glass",
+    "user_reported_label": "metal",
+    "confidence_score": 0.2331,
+    "note": "Lon thiếc cần vẽ bbox",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/60563e0112034a5390f55e43959e6295.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:29"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.6344,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/c882fe5db77e4818abfd9df9fb3edd9a.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:28"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.6808,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e0477c88382a4aa19e5349bb309a0ba5.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:27"
+  },
+  {
+    "id": 201,
+    "predicted_label": "battery",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.5638,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/52b0980271144e538817dd507b3053c4.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:26"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.1947,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/19a2f7808c6c4235868d37406e1276b2.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:26"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.2696,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/2a6a4f14985046dabff6f637fc669e99.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:25"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.7086,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e41c0724112f4f4b9356fb7005885df6.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:24"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.3406,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/8ca5a8739a8547149ef902e3151488fe.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:24"
+  },
+  {
+    "id": 201,
+    "predicted_label": "paper",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.2737,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/e5e7c3dc58a643a0b3bbd1eb9db5b977.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:23"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.269,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/de3c09eadf8a4d5581e5ae4a345141e0.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:22"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.294,
+    "note": "Auto seed verified sample for plastic",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/7a65b3cbef044592a027f0545f703c6b.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:22"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.3216,
+    "note": "Auto seed verified sample for paper",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/2790e06043704ca89cf9a4a8eece265e.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:21"
+  },
+  {
+    "id": 201,
+    "predicted_label": "battery",
+    "user_reported_label": "plastic",
+    "confidence_score": 0.6528,
+    "note": "Thử gửi ảnh mờ",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/ca01f515d4084d6fae29a7733d00f5c3.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:20"
+  },
+  {
+    "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "metal",
+    "confidence_score": 0.311,
+    "note": "Auto seed verified sample for metal",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/5216ff2ee71b41fb820fb0c6c9e95c80.png",
+    "status": "pending_verification",
+    "created_at": "2026-12-04 12:01:18"
+  },
+  {
+    "id": 201,
+    "predicted_label": "plastic",
     "user_reported_label": "plastic",
     "confidence_score": 0.8889,
     "note": "",
@@ -1628,375 +1998,5 @@
     "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/984dc64ae0e04c399bc45d378c71bbed.png",
     "status": "pending_verification",
     "created_at": "2026-11-25 11:19:58"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "glass",
-    "confidence_score": 0.2206,
-    "note": "Auto seed verified sample for glass",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/1baedc04e2da48fd83efdf43ade87f6f.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:56"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2655,
-    "note": "Chai nhựa bị lóa sáng nên nhận diện sai",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/c506ff269b964bf7b48a5c83459769de.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:54"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "metal",
-    "confidence_score": 0.2303,
-    "note": "Báo cáo riêng của Citizen A",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/9cdd197417454e4487102986a30eb7c1.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:50"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "cardboard",
-    "confidence_score": 0.4456,
-    "note": "",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/f386d11a9fa14f2b8d4298aa02101007.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:48"
-  },
-  {
-    "id": 201,
-    "predicted_label": "plastic",
-    "user_reported_label": "cardboard",
-    "confidence_score": 0.2834,
-    "note": "",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/b844096939e543a0bebc1cb76d13a241.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:47"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "cardboard",
-    "confidence_score": 0.4405,
-    "note": "",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/9aaf671c001a42fc8c5b0c1067fa4c67.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:46"
-  },
-  {
-    "id": 201,
-    "predicted_label": "paper",
-    "user_reported_label": "paper",
-    "confidence_score": 0.3652,
-    "note": "Báo cáo lần 1",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/f7361ff316ce4b64a9824629ed0e1d43.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:44"
-  },
-  {
-    "id": 201,
-    "predicted_label": "glass",
-    "user_reported_label": "metal",
-    "confidence_score": 0.2331,
-    "note": "Lon thiếc cần vẽ bbox",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/e824528250a644ef9fee69ddeb2cf6f9.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:43"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.6344,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/c980acb7d4754e7ca7d85f504ecd8ae7.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:41"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.6808,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/a04fb897c7a9439ca0d83e3a911ff9eb.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:40"
-  },
-  {
-    "id": 201,
-    "predicted_label": "battery",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.5638,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/93b28bdf1769410fab6df7ff66ebdd08.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:39"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.1947,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/14398e3a485946228eaa0702e945e382.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:37"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2696,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/62ee5bd932ef4231a7b765dcc7449a92.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:36"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.7086,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/1561c8debef94a359bfc47563bc223ed.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:35"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.3406,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/38f880ab29944951a849ca67a8fba1f4.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:33"
-  },
-  {
-    "id": 201,
-    "predicted_label": "paper",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2737,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/dffc0cedbc824c61a4a8ff0e9b31743f.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:32"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.269,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/c60c956506eb4df4955a1f6ae05f23c6.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:31"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.294,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/fbda407c40bf4e45a0e9f8b968094791.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:30"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.3216,
-    "note": "Auto seed verified sample for paper",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/ec7846636a52463f81408e8ecef3ff6d.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:29"
-  },
-  {
-    "id": 201,
-    "predicted_label": "battery",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.6528,
-    "note": "Thử gửi ảnh mờ",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/541ba1f408fc45029178dd9819549dce.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:27"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "metal",
-    "confidence_score": 0.311,
-    "note": "Auto seed verified sample for metal",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/c10780dd4aa24f2fb9cf68b93e43e68d.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:25"
-  },
-  {
-    "id": 201,
-    "predicted_label": "plastic",
-    "user_reported_label": "glass",
-    "confidence_score": 0.72,
-    "note": "Automated test: AI misclassified the item",
-    "image_url": "https://example.com/test.jpg",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:17:07"
-  },
-  {
-    "id": 201,
-    "predicted_label": "unknown",
-    "user_reported_label": "paper",
-    "confidence_score": 0.0,
-    "note": "",
-    "image_url": "local://unlinked-feedback",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:17:05"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "cardboard",
-    "confidence_score": 0.5275,
-    "note": "Automated test: classify then feedback flow",
-    "image_url": "local://unlinked-feedback",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:17:04"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "metal",
-    "confidence_score": 0.7086,
-    "note": "Auto seed verified sample for metal",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/9a73a773c2ff480dac4de108970c0770.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:14"
-  },
-  {
-    "id": 200,
-    "predicted_label": "cardboard",
-    "user_reported_label": "metal",
-    "confidence_score": 0.8363,
-    "note": "Auto seed verified sample for metal",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/c7f47bed6ae54927a877ef7b79f2a293.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:13"
-  },
-  {
-    "id": 199,
-    "predicted_label": "cardboard",
-    "user_reported_label": "metal",
-    "confidence_score": 0.3201,
-    "note": "Auto seed verified sample for metal",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/b12df89803284afabaac8b8c3d1704e2.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:11"
-  },
-  {
-    "id": 198,
-    "predicted_label": "plastic",
-    "user_reported_label": "metal",
-    "confidence_score": 0.2326,
-    "note": "Auto seed verified sample for metal",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/9838444d4bd34220a07185633cf7c07a.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:10"
-  },
-  {
-    "id": 197,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.251,
-    "note": "Auto seed verified sample for paper",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/de5517f16c8f4914a0b5e1ec888616a0.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:09"
-  },
-  {
-    "id": 196,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.2295,
-    "note": "Auto seed verified sample for paper",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/bf143271d4b842d7ab498ea4a30ad735.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:07"
-  },
-  {
-    "id": 195,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.8095,
-    "note": "Auto seed verified sample for paper",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/f4cfc7c81da54e9db8fe974ac514f51d.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:06"
-  },
-  {
-    "id": 194,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.2317,
-    "note": "Auto seed verified sample for paper",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/1383cc18e797412db75724f5c0b283d4.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:05"
-  },
-  {
-    "id": 193,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2132,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/2744a1005c7f4573809e6d55eed3f49c.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:04"
-  },
-  {
-    "id": 192,
-    "predicted_label": "plastic",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.2362,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/7f386c234eac456faa011c3c2b970e15.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:02"
-  },
-  {
-    "id": 191,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.4326,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/250b0317488f497e9050fa5d3ca24c60.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:18:01"
-  },
-  {
-    "id": 190,
-    "predicted_label": "cardboard",
-    "user_reported_label": "plastic",
-    "confidence_score": 0.6832,
-    "note": "Auto seed verified sample for plastic",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/9bf92b48e6ec45149094ee760dbfad80.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:17:58"
-  },
-  {
-    "id": 189,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.5877,
-    "note": "Túi giấy kraft bị nhầm thành carton",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/e589c62a9cb64a6aac1326987d4ac826.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-24 19:17:56"
   }
 ]

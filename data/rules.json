@@ -321,6 +321,18 @@
       "handling_action": "Bàn giao cho đối tác thu mua EcoLink.",
       "hazard_warning": "",
       "is_active": false
+    },
+    "qa_cat_23bf00": {
+      "display_name": "qa_cat_23bf00",
+      "bin_color_name": "Xanh Lam",
+      "instructions": [
+        "1. Làm sạch.",
+        "Phân tách riêng.",
+        "Đưa về trạm thu gom."
+      ],
+      "handling_action": "Bàn giao cho đối tác thu mua EcoLink.",
+      "hazard_warning": "",
+      "is_active": false
     }
   },
   "confidence_threshold": 0.6
