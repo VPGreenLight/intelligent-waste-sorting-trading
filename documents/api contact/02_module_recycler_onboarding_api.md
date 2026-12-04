@@ -17,9 +17,9 @@
 | 1 | `015` | `POST` | `/api/v1/recycler-applications/upload-document` | Public (`[AllowAnonymous]`) | `U-17` | Tải tệp Giấy phép kinh doanh, 5 ảnh mặt tiền kho bãi hoặc ảnh CCCD 2 mặt lên **Cloudflare R2 Object Storage** (hỗ trợ cả form đăng ký công khai `/join-recycler` lẫn người dân nâng cấp). | `MSG-GEN-01` |
 | 2 | `016` | `POST` | `/api/v1/recycler-applications` | `[Authorize]` (`Citizen`) | `U-17` | Nộp mới hoặc nộp lại hồ sơ đăng ký nâng cấp từ `Citizen` lên `Recycler` kèm tọa độ GPS PostGIS (`SRID 4326`). | `MSG-MTH-03`, `MSG-MTH-04`, `MSG-GEN-01`, `MSG-AUTH-04` |
 | 3 | `017` | `GET` | `/api/v1/recycler-applications/me` | `[Authorize]` (`Citizen`/`Recycler`) | `U-17` | Xem trạng thái hồ sơ đăng ký nâng cấp của chính mình (`Pending`, `Verified`, `Rejected` kèm lý do). | `MSG-GEN-01`, `MSG-NOT-FOUND` |
-| 4 | `018` | `GET` | `/api/v1/recycler-applications` | `[Authorize(Roles = "Staff,Admin")]` | `S-04` | Lấy danh sách phân trang các hồ sơ đăng ký `Recycler` (lọc theo `status`, `keyword`, sắp xếp ưu tiên đơn nộp trước FIFO). | `200 OK` |
-| 5 | `019` | `GET` | `/api/v1/recycler-applications/{userId:guid}` | `[Authorize(Roles = "Staff,Admin")]` | `S-04` | Xem chi tiết hồ sơ, giấy phép pháp lý, ảnh cơ sở và tọa độ GPS của một ứng viên cụ thể. | `200 OK`, `MSG-NOT-FOUND` |
-| 6 | `020` | `PUT` | `/api/v1/recycler-applications/{userId:guid}/verification` | `[Authorize(Roles = "Staff,Admin")]` | `S-04` | Phê duyệt (`Approve` $\rightarrow$ nâng `User.Role = Recycler`) hoặc Từ chối (`Reject` bắt buộc kèm lý do `BR-MTH-02`). | `MSG-MTH-04`, `MSG-MTH-05`, `MSG-GEN-01` |
+| 4 | `018` | `GET` | `/api/v1/recycler-applications` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Lấy danh sách phân trang các hồ sơ đăng ký `Recycler` (lọc theo `status`, `keyword`, sắp xếp ưu tiên đơn nộp trước FIFO). | `200 OK`, `403 Forbidden` |
+| 5 | `019` | `GET` | `/api/v1/recycler-applications/{userId:guid}` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Xem chi tiết hồ sơ, giấy phép pháp lý, ảnh cơ sở và tọa độ GPS của một ứng viên cụ thể. | `200 OK`, `403 Forbidden`, `MSG-NOT-FOUND` |
+| 6 | `020` | `PUT` | `/api/v1/recycler-applications/{userId:guid}/verification` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Phê duyệt (`Approve` $\rightarrow$ nâng `User.Role = Recycler`) hoặc Từ chối (`Reject` bắt buộc kèm lý do `BR-MTH-02`). | `MSG-MTH-04`, `MSG-MTH-05`, `MSG-GEN-01`, `403 Forbidden` |
 
 ---
 
@@ -253,7 +253,7 @@ Trả về `ApiResponse<RecyclerApplicationDetailDto>` (cấu trúc giống mụ
 ### 3.4. [Staff/Admin] Lấy Danh sách Hồ sơ Đăng ký Recycler (`GET /api/v1/recycler-applications`)
 
 * **Mô tả:** Phục vụ Use Case `S-04`, cho phép `Staff` và `Admin` truy vấn danh sách các hồ sơ đăng ký `Recycler` có phân trang, lọc theo trạng thái thẩm định (`Pending`, `Verified`, `Rejected`) và tìm kiếm từ khóa. Mặc định sắp xếp tăng dần theo thời gian nộp (`sortOrder = "asc"`) để ưu tiên duyệt đơn nộp trước (FIFO).
-* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]`
+* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]` kết hợp `[HasPermission(StaffPermissions.VerifyRecycler)]` (`"VERIFY_RECYCLER"` — `Admin` có toàn quyền mặc định; tài khoản `Staff` bắt buộc phải được cấp quyền `VERIFY_RECYCLER`, nếu thiếu sẽ trả `403 Forbidden`).
 
 #### a. Request Parameters (Query String – `RecyclerApplicationFilterRequest`)
 
@@ -329,14 +329,14 @@ Authorization: Bearer <staff_or_admin_jwt_token>
 |:---:|:---|:---|
 | **`200 OK`** | Truy vấn danh sách thành công | `ApiResponse<PagedResult<RecyclerApplicationDetailDto>>` |
 | **`401 Unauthorized`** | Chưa đăng nhập | — |
-| **`403 Forbidden`** | Tài khoản đăng nhập có vai trò `Citizen` hoặc `Recycler` (không phải `Staff` / `Admin`) | — |
+| **`403 Forbidden`** | Tài khoản không có vai trò `Staff` / `Admin`, hoặc tài khoản `Staff` chưa được cấp quyền `VERIFY_RECYCLER` | — |
 
 ---
 
 ### 3.5. [Staff/Admin] Xem Chi tiết Một Hồ sơ theo `userId` (`GET /api/v1/recycler-applications/{userId:guid}`)
 
 * **Mô tả:** Cho phép `Staff` / `Admin` xem toàn bộ thông tin chi tiết, phân loại đối tác (`recyclerType`), chứng từ pháp lý (`legalPermitUrl` với `Facility`), ảnh CCCD 2 mặt (`identityCardFrontUrl`, `identityCardBackUrl` với `Individual`), bộ 5 ảnh kho bãi (`businessPhotoUrls`) và tọa độ GPS của một hồ sơ cụ thể để đối chiếu trước khi ra quyết định thẩm định.
-* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]`
+* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]` kết hợp `[HasPermission(StaffPermissions.VerifyRecycler)]` (`"VERIFY_RECYCLER"` — `Admin` có toàn quyền mặc định; tài khoản `Staff` bắt buộc phải được cấp quyền `VERIFY_RECYCLER`, nếu thiếu sẽ trả `403 Forbidden`).
 
 #### a. Request Parameters
 
@@ -350,7 +350,7 @@ Authorization: Bearer <staff_or_admin_jwt_token>
 |:---:|:---:|:---|:---|
 | **`200 OK`** | `null` | Tìm thấy hồ sơ theo `userId` | Trả về `RecyclerApplicationDetailDto` trong `data`. |
 | **`404 Not Found`** | `MSG-NOT-FOUND` | Không tồn tại hồ sơ `RecyclerProfile` ứng với `userId` | `"Không tìm thấy hồ sơ đăng ký cơ sở thu gom cho người dùng '{userId}'."` |
-| **`403 Forbidden`** | — | Người gọi không có quyền `Staff` hoặc `Admin` | — |
+| **`403 Forbidden`** | — | Người gọi không phải `Staff`/`Admin` hoặc tài khoản `Staff` thiếu quyền `VERIFY_RECYCLER` | — |
 
 ---
 
@@ -367,7 +367,7 @@ Authorization: Bearer <staff_or_admin_jwt_token>
     2. Chuyển `RecyclerProfile.VerificationStatus = Rejected`, `ActiveStatus = Hidden`, lưu `RejectionReason`.
     3. Giữ nguyên `User.Role = Citizen` để người dùng có thể chỉnh sửa và nộp lại qua `POST /api/v1/recycler-applications`.
     4. Gửi email thông báo kèm lý do từ chối tới ứng viên.
-* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]`
+* **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]` kết hợp `[HasPermission(StaffPermissions.VerifyRecycler)]` (`"VERIFY_RECYCLER"` — `Admin` có toàn quyền mặc định; tài khoản `Staff` bắt buộc phải được cấp quyền `VERIFY_RECYCLER`, nếu thiếu sẽ trả `403 Forbidden`).
 
 #### a. Request Parameters
 
@@ -463,5 +463,5 @@ Authorization: Bearer <staff_or_admin_jwt_token>
 | **`400 Bad Request`** | `MSG-MTH-05` | `BR-MTH-02` | `isApproved == false` nhưng `rejectionReason` để trống hoặc ngắn hơn 10 ký tự | `"Dữ liệu thẩm định không hợp lệ."` *(kèm lỗi `"Khi từ chối hồ sơ, bắt buộc phải ghi rõ lý do từ chối (BR-MTH-02)."`) * |
 | **`400 Bad Request`** | `MSG-GEN-01` | — | Hồ sơ hiện tại không ở trạng thái `Pending` (đã `Verified` hoặc `Rejected` trước đó) | `"Chỉ có thể thẩm định hồ sơ đang ở trạng thái Chờ duyệt (Pending). Trạng thái hiện tại: {status}."` |
 | **`404 Not Found`** | `MSG-NOT-FOUND` | — | Không tìm thấy hồ sơ ứng với `userId` | `"Không tìm thấy hồ sơ đăng ký cơ sở thu gom cho người dùng '{userId}'."` |
-| **`403 Forbidden`** | — | `BR-ADM-02` | Tài khoản gọi API không có vai trò `Staff` hoặc `Admin` | — |
+| **`403 Forbidden`** | — | `BR-ADM-02` | Tài khoản gọi API không phải `Staff`/`Admin` hoặc tài khoản `Staff` thiếu quyền `VERIFY_RECYCLER` | — |
 

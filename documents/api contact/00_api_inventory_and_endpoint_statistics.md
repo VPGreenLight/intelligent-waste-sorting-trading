@@ -2,8 +2,8 @@
 ## (FULL-SCOPE API INVENTORY, FORECAST & STATISTICAL DASHBOARD)
 
 **Dự án:** EcoLink – Intelligent Waste Sorting & Trading Platform (`SEP490_G141`)  
-**Phiên bản tài liệu:** `v2.7.0` (Đồng bộ 100% mã nguồn thực tế: **`218` Canonical Endpoints** [`202` Core `.NET 10` + `16` Python `FastAPI`], **`252` Route Bindings** bao gồm **`34` backward-compatibility aliases**; bổ sung `UploadProof` ở `M-07`, `17` canonical actions Gamification & Virtual Tree Care ở `M-10`, `5` canonical actions Blog Workflow ở `M-14`, `6` APIs `PlatformPoliciesController` ở `M-15`, toàn bộ `16` APIs AI Service chuẩn **YOLO26 Two-Stage 10 danh mục rác**, và cập nhật đầy đủ phân quyền thực tế `[Authorize]` / `[AllowAnonymous]` / `[HasPermission]`)  
-**Thời điểm cập nhật:** 23/11/2026  
+**Phiên bản tài liệu:** `v2.8.0` (Đồng bộ 100% mã nguồn thực tế: **`222` Canonical Endpoints** [`206` Core `.NET 10` + `16` Python `FastAPI`], **`257` Route Bindings** bao gồm **`35` backward-compatibility aliases**; cập nhật `M-02` 2-loại hình KYB & `[HasPermission(VERIFY_RECYCLER)]`, `M-03`/`AIS` giới hạn ảnh `10 MB` & lọc danh mục `Inactive`, `M-07`/`M-09` tặng `+2` túi phân bón Cây ảo (`0` Điểm Xanh), `M-09` `[Authorize]` bắt buộc, `GET /api/v1/gamification/gifts` `[AllowAnonymous]`, và `+4` APIs mới tại `M-10`: `Eco-Ads` [`STT 219–220`], `Blog Reading Claim` [`STT 221` + `1` alias], `Admin Grant Points` [`STT 222`])  
+**Thời điểm cập nhật:** 04/12/2026  
 **Công nghệ Backend:** ASP.NET Core 10 WebApi (Clean Architecture, Npgsql PostGIS, SignalR WebSocket, `37` Controller classes trong `35` tệp `.cs`)  
 **Công nghệ AI Service:** Python 3.11 FastAPI (`YOLO26` Unified Two-Stage End-to-End: `yolo26_detect`, `yolo26s_cls`, `yolo26n_cls` + benchmark `mobilenet_v3`, `efficientnet_b0` — `10` danh mục rác chuẩn)  
 **Tình trạng tài liệu:** **Tài liệu quy hoạch & đối chiếu tổng thể (Master API Inventory)** – Dùng làm nguồn dữ liệu chuẩn để đồng bộ bảng tính `Report_API List_SEP490_G141` trên Google Drive (`Dashboard` & `API Inventory`).
@@ -12,34 +12,34 @@
 
 ## 1. BẢNG TỔNG HỢP SỐ LƯỢNG API TOÀN DỰ ÁN (EXECUTIVE SUMMARY DASHBOARD)
 
-Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_Software Requirement Specification_SEP490_G141`)**, hệ sinh thái **EcoLink** có tổng quy mô **`218` Canonical Endpoints** (đạt độ phủ triển khai **`100.0%`**, `0` Planned), tương ứng **`252` Route Bindings** khi tính kèm **`34` tuyến đường tương thích ngược (aliases)** tại `M-10` (`19` aliases) và `M-14` (`15` aliases):
+Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_Software Requirement Specification_SEP490_G141`)**, hệ sinh thái **EcoLink** có tổng quy mô **`222` Canonical Endpoints** (đạt độ phủ triển khai **`100.0%`**, `0` Planned), tương ứng **`257` Route Bindings** khi tính kèm **`35` tuyến đường tương thích ngược (aliases)** tại `M-10` (`20` aliases) và `M-14` (`15` aliases):
 
-* **Tổng quy mô toàn hệ thống (Full Project Scope – `218` Canonical Endpoints / `252` Route Bindings):**
-  * **`202` Endpoints thuộc Core Backend (`Ecolink.WebApi` - .NET 10):** gồm **`199` Controller REST Actions** (trên `37` Controller classes trong `35` tệp `.cs`; tổng `233` `[Http*]` route bindings gồm `199` canonical + `34` aliases) + **`1` Minimal API** (`GET /health`) + **`2` SignalR WebSocket Hubs** (`/hubs/negotiation-chat`, `/hubs/notifications`) = `202` Canonical Endpoints (`236` tổng route bindings).
+* **Tổng quy mô toàn hệ thống (Full Project Scope – `222` Canonical Endpoints / `257` Route Bindings):**
+  * **`206` Endpoints thuộc Core Backend (`Ecolink.WebApi` - .NET 10):** gồm **`203` Controller Canonical Actions** (trên `37` Controller classes / `204` C# `[Http*]` action methods trong `35` tệp `.cs`; tổng `238` `[Http*]` route bindings gồm `203` canonical + `35` aliases) + **`1` Minimal API** (`GET /health`) + **`2` SignalR WebSocket Hubs** (`/hubs/negotiation-chat`, `/hubs/notifications`) = `206` Canonical Endpoints (`241` tổng route bindings).
   * **`16` REST Endpoints thuộc Dedicated AI Vision Service (`src/Ecolink.AiService/app.py` - Python FastAPI):** gồm `GET /`, `GET /health` và `14` endpoints `/api/v1/*` phục vụ mô hình **YOLO26** (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `mobilenet_v3`, `efficientnet_b0`), mẫu kiểm thử, Rule Engine, phản hồi sai, đóng gói tập dữ liệu `70/20/10` và nạp nóng trọng số.
 * **Tiến độ triển khai thực tế trên nhánh hiện tại:**
-  * **Đã triển khai (`218` Endpoints – đạt `100.0%`):** gồm `200` Core REST APIs + `2` SignalR WebSocket Hubs + `16` AI FastAPI APIs (`100%`).
+  * **Đã triển khai (`222` Endpoints – đạt `100.0%`):** gồm `204` Core REST APIs + `2` SignalR WebSocket Hubs + `16` AI FastAPI APIs (`100%`).
   * **Dự kiến bổ sung (`0` Endpoints – `0.0%`):** toàn bộ 15 phân hệ nghiệp vụ từ `M-01` đến `M-15`, `SYS` và `AIS` đã hoàn tất 100%.
 
 ```text
 +--------------------------------------------------------------------------------------------------------+
 |                         TỔNG QUY MÔ API TOÀN HỆ THỐNG ECOLINK (FULL SRS SCOPE)                         |
-|                                        218 CANONICAL ENDPOINTS                                         |
-|                             (252 Route Bindings incl. 34 Compatibility Aliases)                        |
-|                        [ Đã triển khai: 218 (100.0%)  |  Dự kiến bổ sung: 0 (0.0%) ]                   |
+|                                        222 CANONICAL ENDPOINTS                                         |
+|                             (257 Route Bindings incl. 35 Compatibility Aliases)                        |
+|                        [ Đã triển khai: 222 (100.0%)  |  Dự kiến bổ sung: 0 (0.0%) ]                   |
 +---------------------------------------------------+----------------------------------------------------+
-|       Core .NET 10 WebApi: 202 Endpoints          |       Dedicated AI Service: 16 Endpoints           |
-| (199 Controller + 1 Minimal REST + 2 SignalR WS)  |               (FastAPI Python 3.11)              |
-|     [ 236 Bindings incl. 34 Aliases | Planned: 0 ]|             [ 16 REST | Planned: 0 ]             |
+|       Core .NET 10 WebApi: 206 Endpoints          |       Dedicated AI Service: 16 Endpoints           |
+| (203 Controller + 1 Minimal REST + 2 SignalR WS)  |               (FastAPI Python 3.11)              |
+|     [ 241 Bindings incl. 35 Aliases | Planned: 0 ]|             [ 16 REST | Planned: 0 ]             |
 +---------------------------------------------------+----------------------------------------------------+
 ```
 
 ### Bảng chỉ số KPI đầu trang cho Sheet `API Inventory` & `Dashboard` (Google Drive)
 
-| Chỉ số KPI trên Google Sheet | Hiện trạng Code (`v2.7.0`) | Dự kiến mở rộng (Planned) | Tổng quy mô Toàn dự án (`v2.7.0`) |
+| Chỉ số KPI trên Google Sheet | Hiện trạng Code (`v2.8.0`) | Dự kiến mở rộng (Planned) | Tổng quy mô Toàn dự án (`v2.8.0`) |
 |:---|:---:|:---:|:---:|
-| **Tổng Endpoint (Canonical)** | 218 | 0 | **218** |
-| **Core .NET 10** *(REST + WS)* | 202 | 0 | **202** |
+| **Tổng Endpoint (Canonical)** | 222 | 0 | **222** |
+| **Core .NET 10** *(REST + WS)* | 206 | 0 | **206** |
 | **AI FastAPI** | 16 | 0 | **16** |
 | **WebSocket (SignalR Hub)** | 2 | 0 | **2** |
 
@@ -49,47 +49,47 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 | Mã Modul | Mã SRS | Tên Module / Phân hệ nghiệp vụ | Controller / Service phụ trách | Đã code | Dự kiến | REST | WS | Tổng API | Tỷ trọng | Tiến độ |
 |:---:|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **M-01** | `FE-01..02` | **Authentication & Account** | `AuthController` | 14 | 0 | 14 | 0 | **14** | 6.4% | 100.0% |
-| **M-02** | `FE-04` | **Recycler Onboarding & Verification** | `RecyclerApplicationsController` | 6 | 0 | 6 | 0 | **6** | 2.8% | 100.0% |
+| **M-01** | `FE-01..02` | **Authentication & Account** | `AuthController` | 14 | 0 | 14 | 0 | **14** | 6.3% | 100.0% |
+| **M-02** | `FE-04` | **Recycler Onboarding & Verification** | `RecyclerApplicationsController` | 6 | 0 | 6 | 0 | **6** | 2.7% | 100.0% |
 | **M-03** | `FE-03` | **AI Waste Classification & Rule Engine** | `WasteScanController` (7), `WasteCategoryController` (4) | 11 | 0 | 11 | 0 | **11** | 5.0% | 100.0% |
 | **M-04** | `FE-05` | **Recycler Profile, Pricing & Availability** | `RecyclerController` | 9 | 0 | 9 | 0 | **9** | 4.1% | 100.0% |
 | **M-05** | `FE-06` | **Location-Based Recycler Discovery** | `RecyclersDiscoveryController` (2), `GeocodingController` (1), `TradeController` (1) | 4 | 0 | 4 | 0 | **4** | 1.8% | 100.0% |
-| **M-06** | `FE-07` | **Handover Request Management** | `HandoverRequestController` (5), `RecyclerHandoverController` (5) | 10 | 0 | 10 | 0 | **10** | 4.6% | 100.0% |
+| **M-06** | `FE-07` | **Handover Request Management** | `HandoverRequestController` (5), `RecyclerHandoverController` (5) | 10 | 0 | 10 | 0 | **10** | 4.5% | 100.0% |
 | **M-07** | `FE-09` | **Handover Completion, Receipt & History** | `RecyclerReceiptController` (4), `RecyclerTransactionController` (1), `HandoverReceiptController` (3), `TransactionHistoryController` (1) | 9 | 0 | 9 | 0 | **9** | 4.1% | 100.0% |
-| **M-08** | `FE-08` | **In-App Real-Time Negotiation Chatbox** | `NegotiationChatController` (7), `NegotiationChatHub` (1) | 8 | 0 | 7 | 1 | **8** | 3.7% | 100.0% |
+| **M-08** | `FE-08` | **In-App Real-Time Negotiation Chatbox** | `NegotiationChatController` (7), `NegotiationChatHub` (1) | 8 | 0 | 7 | 1 | **8** | 3.6% | 100.0% |
 | **M-09** | `FE-07/09` | **Direct Trade Orders & QR Confirmation** | `TradeController` | 5 | 0 | 5 | 0 | **5** | 2.3% | 100.0% |
-| **M-10** | `FE-13` | **Gamification, Virtual Tree & Rewards** | `GamificationController` (3), `UserGamificationController` (8), `PointsAndRewardsController` (8), `StaffGamificationController` (17), `AdminGamificationController` (8) | 44 | 0 | 44 | 0 | **44** | 20.2% | 100.0% |
-| **M-11** | `FE-10` | **Rating, Review & Complaint Resolution** | `ReviewsController` (5), `ComplaintsController` (3), `StaffComplaintsController` (4) | 12 | 0 | 12 | 0 | **12** | 5.5% | 100.0% |
-| **M-12** | `FE-14` | **In-System Service Packages & VietQR** | `ServicePaymentController` (6), `ServicePackagesController` (6), `AdminReconciliationController` (3) | 15 | 0 | 15 | 0 | **15** | 6.9% | 100.0% |
-| **M-13** | `FE-15` | **AI Misclassification & Dataset Curation** | `WasteScanController` (1), `StaffAiFeedbackController` (6), `StaffDatasetCurationController` (3) | 10 | 0 | 10 | 0 | **10** | 4.6% | 100.0% |
-| **M-14** | `FE-16` | **Blog & Content Management** | `PublicBlogController` (2), `StaffBlogController` (8), `AdminBlogController` (5) | 15 | 0 | 15 | 0 | **15** | 6.9% | 100.0% |
-| **M-15** | `FE-17..18` | **Account, Staff, Governance, Policies & Analytics** | `AdminAnalyticsController` (4), `StaffAccountsController` (4), `AdminStaffController` (7), `StaffAttendanceController` (4), `NotificationsController` (3), `NotificationHub` (1), `PlatformPoliciesController` (6) | 29 | 0 | 28 | 1 | **29** | 13.3% | 100.0% |
+| **M-10** | `FE-13` | **Gamification, Virtual Tree & Rewards** | `GamificationController` (3), `UserGamificationController` (10), `PointsAndRewardsController` (9 canonical / 10 actions), `StaffGamificationController` (17), `AdminGamificationController` (9) | 48 | 0 | 48 | 0 | **48** | 21.6% | 100.0% |
+| **M-11** | `FE-10` | **Rating, Review & Complaint Resolution** | `ReviewsController` (5), `ComplaintsController` (3), `StaffComplaintsController` (4) | 12 | 0 | 12 | 0 | **12** | 5.4% | 100.0% |
+| **M-12** | `FE-14` | **In-System Service Packages & VietQR** | `ServicePaymentController` (6), `ServicePackagesController` (6), `AdminReconciliationController` (3) | 15 | 0 | 15 | 0 | **15** | 6.8% | 100.0% |
+| **M-13** | `FE-15` | **AI Misclassification & Dataset Curation** | `WasteScanController` (1), `StaffAiFeedbackController` (6), `StaffDatasetCurationController` (3) | 10 | 0 | 10 | 0 | **10** | 4.5% | 100.0% |
+| **M-14** | `FE-16` | **Blog & Content Management** | `PublicBlogController` (2), `StaffBlogController` (8), `AdminBlogController` (5) | 15 | 0 | 15 | 0 | **15** | 6.8% | 100.0% |
+| **M-15** | `FE-17..18` | **Account, Staff, Governance, Policies & Analytics** | `AdminAnalyticsController` (4), `StaffAccountsController` (4), `AdminStaffController` (7), `StaffAttendanceController` (4), `NotificationsController` (3), `NotificationHub` (1), `PlatformPoliciesController` (6) | 29 | 0 | 28 | 1 | **29** | 13.1% | 100.0% |
 | **SYS** | `INFRA` | **System Infrastructure & Health** | Minimal API (`Program.cs`) | 1 | 0 | 1 | 0 | **1** | 0.5% | 100.0% |
-| **AIS** | `FE-03/15` | **Dedicated AI Vision Service (Python)** | FastAPI (`src/Ecolink.AiService/app.py`) | 16 | 0 | 16 | 0 | **16** | 7.3% | 100.0% |
-| **TỔNG** | **ALL SRS** | **TOÀN BỘ HỆ THỐNG ECOLINK** | **Core .NET 10 (202) + FastAPI Python (16)** | **218** | **0** | **216** | **2** | **218** | **100.0%** | **100.0%** |
+| **AIS** | `FE-03/15` | **Dedicated AI Vision Service (Python)** | FastAPI (`src/Ecolink.AiService/app.py`) | 16 | 0 | 16 | 0 | **16** | 7.2% | 100.0% |
+| **TỔNG** | **ALL SRS** | **TOÀN BỘ HỆ THỐNG ECOLINK** | **Core .NET 10 (206) + FastAPI Python (16)** | **222** | **0** | **220** | **2** | **222** | **100.0%** | **100.0%** |
 
 ---
 
 ### 1.2. Thống kê số lượng theo Phương thức (HTTP Methods & Protocols)
 
 ```text
-  [GET]     ############################################ (96) - 44.0%
-  [POST]    ################################## (74) - 33.9%
-  [PUT]     ########## (22) - 10.1%
-  [PATCH]   ######### (19) - 8.7%
+  [GET]     ############################################ (97) - 43.7%
+  [POST]    ################################### (77) - 34.7%
+  [PUT]     ########## (22) - 9.9%
+  [PATCH]   ######### (19) - 8.6%
   [DELETE]  ## (5) - 2.3%
   [WS]      # (2) - 0.9%
 ```
 
 | Phương thức HTTP / Giao thức | Ý nghĩa sử dụng chính trong dự án | Đã triển khai | Dự kiến bổ sung | Tổng quy mô | Tỷ lệ (%) |
 |:---|:---|:---:|:---:|:---:|:---:|
-| **GET** | Truy vấn danh sách, tìm kiếm PostGIS, đọc hồ sơ/khiếu nại/chính sách, KPI Dashboard, Audit Log, xuất báo cáo CSV/XLSX/ZIP, FastAPI models/samples/rules/stats | 96 | 0 | **96** | 44.0% |
-| **POST** | Đăng ký/đăng nhập, quét rác AI, tạo đơn thu gom, upload ảnh cân/bằng chứng/quà/blog, biên nhận, điểm danh, chăm sóc/thu hoạch cây, đổi quà, khiếu nại, VietQR, đóng gói Dataset | 74 | 0 | **74** | 33.9% |
-| **PUT** | Cập nhật toàn phần hồ sơ, bảng giá, cấu hình Gamification, chu kỳ BXH, chính sách nền tảng, gán nhãn ảnh chuẩn, phân quyền RBAC Staff, cập nhật luật FastAPI | 22 | 0 | **22** | 10.1% |
-| **PATCH** | Chuyển trạng thái nghiệp vụ tức thời: duyệt khiếu nại, duyệt blog, kích hoạt chu kỳ, khóa tài khoản, đối soát giao dịch, bật/tắt danh mục/quà/chính sách | 19 | 0 | **19** | 8.7% |
+| **GET** | Truy vấn danh sách, tìm kiếm PostGIS, đọc hồ sơ/khiếu nại/chính sách, trạng thái Eco-Ads, KPI Dashboard, Audit Log, xuất báo cáo CSV/XLSX/ZIP, FastAPI models/samples/rules/stats | 97 | 0 | **97** | 43.7% |
+| **POST** | Đăng ký/đăng nhập, quét rác AI, tạo đơn thu gom, upload ảnh cân/bằng chứng/quà/blog, biên nhận, điểm danh, Eco-Ads, đọc Blog nhận điểm, cấp điểm Admin, chăm sóc/thu hoạch cây, đổi quà, khiếu nại, VietQR, đóng gói Dataset | 77 | 0 | **77** | 34.7% |
+| **PUT** | Cập nhật toàn phần hồ sơ, bảng giá, cấu hình Gamification, chu kỳ BXH, chính sách nền tảng, gán nhãn ảnh chuẩn, phân quyền RBAC Staff, cập nhật luật FastAPI | 22 | 0 | **22** | 9.9% |
+| **PATCH** | Chuyển trạng thái nghiệp vụ tức thời: duyệt khiếu nại, duyệt blog, kích hoạt chu kỳ, khóa tài khoản, đối soát giao dịch, bật/tắt danh mục/quà/chính sách | 19 | 0 | **19** | 8.6% |
 | **DELETE** | Xóa đánh giá của chính tác giả (`BR-RVW-03`), xóa thẻ Eco Fact nháp, xóa bài Blog nháp, xóa mục điều khoản nền tảng, vô hiệu hóa mềm tài khoản | 5 | 0 | **5** | 2.3% |
 | **WebSocket (`WS`)** | Kết nối SignalR song công thời gian thực cho phòng Chat thương lượng giá và kênh Đẩy thông báo hệ thống | 2 | 0 | **2** | 0.9% |
-| **Tổng cộng** | | **218** | **0** | **218** | **100.0%** |
+| **Tổng cộng** | | **222** | **0** | **222** | **100.0%** |
 
 ---
 
@@ -99,20 +99,20 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 | Nhóm RBAC chuẩn | Đối tượng được phép truy cập | Đã triển khai | Dự kiến bổ sung | Tổng API | Tỷ lệ (%) | Ví dụ nghiệp vụ tiêu biểu |
 |:---|:---|:---:|:---:|:---:|:---:|:---|
-| **Public / Guest** | Mọi người dùng (kể cả chưa đăng nhập, Webhook Gateway & Internal AI) | 41 | 0 | **41** | 18.8% | Đăng ký/đăng nhập, upload tài liệu KYB công khai, tìm vựa GPS, bảng xếp hạng, đọc Blog, chính sách `/terms`, xem Review vựa, Webhook VietQR, 16 endpoint FastAPI |
-| **Citizen (User)** | Người dân đã xác thực tài khoản (`Role = User / Citizen`) | 22 | 0 | **22** | 10.1% | Nộp đơn mở vựa, lịch sử quét AI cá nhân, đặt lịch thu gom, xác nhận/khiếu nại biên nhận, nuôi/chăm sóc/thu hoạch Cây Ảo, mở Eco Fact, gửi/xóa đánh giá sao, lịch sử báo cáo AI sai |
-| **Recycler (Collector)** | Đối tác cơ sở thu gom đã được xác minh (`Role = Recycler / Collector`) | 20 | 0 | **20** | 9.2% | Hồ sơ vựa, cấu hình bảng giá thu mua, lịch mở cửa, nhận/từ chối/hủy đơn, upload ảnh cân & phát hành biên nhận điện tử, chốt điều khoản chat |
-| **Staff / Admin** | Nhân viên vận hành (`Staff`) và Quản trị viên hệ thống (`Admin`) | 90 | 0 | **90** | 41.3% | Duyệt vựa, xử lý khiếu nại, kho quà & Eco Fact (`17` APIs), gán nhãn & đóng gói Dataset AI, biên tập/duyệt/thu hồi Blog (`13` APIs), cấu hình Gamification & chu kỳ BXH (`8` APIs), đối soát VietQR, chính sách nền tảng, KPI & RBAC |
-| **Authenticated (All)** | Nhiều vai trò đã đăng nhập (`Citizen / Recycler` hoặc mọi User hợp lệ `[Authorize]`) | 45 | 0 | **45** | 20.6% | Hồ sơ cá nhân, quét phân loại ảnh AI & gửi báo sai, chat thương lượng, điểm danh Streak, ví điểm & đổi quà, gửi khiếu nại, mua gói dịch vụ VietQR, nhận thông báo REST & WS |
-| **Tổng cộng** | | **218** | **0** | **218** | **100.0%** | |
+| **Public / Guest** | Mọi người dùng (kể cả chưa đăng nhập, Webhook Gateway & Internal AI) | 42 | 0 | **42** | 18.9% | Đăng ký/đăng nhập, upload tài liệu KYB công khai, tìm vựa GPS, bảng xếp hạng, danh mục quà công khai (`/gamification/gifts`), đọc Blog, chính sách `/terms`, xem Review vựa, Webhook VietQR, 16 endpoint FastAPI |
+| **Citizen (User)** | Người dân đã xác thực tài khoản (`Role = User / Citizen`) | 22 | 0 | **22** | 9.9% | Nộp đơn mở vựa, lịch sử quét AI cá nhân, đặt lịch thu gom, xác nhận/khiếu nại biên nhận, nuôi/chăm sóc/thu hoạch Cây Ảo, mở Eco Fact, gửi/xóa đánh giá sao, lịch sử báo cáo AI sai |
+| **Recycler (Collector)** | Đối tác cơ sở thu gom đã được xác minh (`Role = Recycler / Collector`) | 20 | 0 | **20** | 9.0% | Hồ sơ vựa, cấu hình bảng giá thu mua, lịch mở cửa, nhận/từ chối/hủy đơn, upload ảnh cân & phát hành biên nhận điện tử, chốt điều khoản chat |
+| **Staff / Admin** | Nhân viên vận hành (`Staff`) và Quản trị viên hệ thống (`Admin`) | 91 | 0 | **91** | 41.0% | Duyệt vựa (`[VERIFY_RECYCLER]`), xử lý khiếu nại, kho quà & Eco Fact (`17` APIs), gán nhãn & đóng gói Dataset AI, biên tập/duyệt/thu hồi Blog (`13` APIs), cấu hình Gamification, chu kỳ BXH & cấp điểm thủ công (`9` APIs), đối soát VietQR, chính sách nền tảng, KPI & RBAC |
+| **Authenticated (All)** | Nhiều vai trò đã đăng nhập (`Citizen / Recycler` hoặc mọi User hợp lệ `[Authorize]`) | 47 | 0 | **47** | 21.2% | Hồ sơ cá nhân, quét phân loại ảnh AI & gửi báo sai, chat thương lượng, điểm danh Streak, Eco-Ads, đọc Blog nhận điểm, ví điểm & đổi quà, gửi khiếu nại, mua gói dịch vụ VietQR, nhận thông báo REST & WS |
+| **Tổng cộng** | | **222** | **0** | **222** | **100.0%** | |
 
-#### B. Phân rã chi tiết nội bộ nhóm Quản trị & Vận hành (`Staff / Admin` – `90 APIs`)
+#### B. Phân rã chi tiết nội bộ nhóm Quản trị & Vận hành (`Staff / Admin` – `91 APIs`)
 
 | Phân tầng quyền nội bộ | Số lượng API | Phạm vi Use Case phụ trách |
 |:---|:---:|:---|
-| **Staff & Admin (Vận hành chung)** | **46** | Duyệt hồ sơ mở vựa (`S-04`, `3` APIs), phân xử khiếu nại & kiểm duyệt đánh giá (`S-05`, `U-10`, `4` APIs `[HANDLE_COMPLAINT]`), quản lý Eco Fact & kho quà trả thưởng (`S-09`, `S-10`, `17` APIs `[MANAGE_INVENTORY]`), duyệt ảnh AI sai & đóng gói Dataset (`S-01..S-03`, `9` APIs `[REVIEW_AI]`/`[CURATE_DATASET]`), soạn thảo & thu hồi Blog (`S-08`, `8` APIs `[MANAGE_BLOG]`), tra cứu & khóa tài khoản vi phạm (`S-06`, `S-07`, `4` APIs `[MANAGE_ACCOUNTS]`), xem danh sách quản trị điều khoản nền tảng (`1` API `Roles = Admin,Staff`). |
+| **Staff & Admin (Vận hành chung)** | **46** | Duyệt hồ sơ mở vựa (`S-04`, `3` APIs `[VERIFY_RECYCLER]`), phân xử khiếu nại & kiểm duyệt đánh giá (`S-05`, `U-10`, `4` APIs `[HANDLE_COMPLAINT]`), quản lý Eco Fact & kho quà trả thưởng (`S-09`, `S-10`, `17` APIs `[MANAGE_INVENTORY]`), duyệt ảnh AI sai & đóng gói Dataset (`S-01..S-03`, `9` APIs `[REVIEW_AI]`/`[CURATE_DATASET]`), soạn thảo & thu hồi Blog (`S-08`, `8` APIs `[MANAGE_BLOG]`), tra cứu & khóa tài khoản vi phạm (`S-06`, `S-07`, `4` APIs `[MANAGE_ACCOUNTS]`), xem danh sách quản trị điều khoản nền tảng (`1` API `Roles = Admin,Staff`). |
 | **Staff (Chấm công ca trực)** | **3** | Điểm danh vào ca, kết thúc ca trực và xem bảng công cá nhân của Nhân viên (`S-11`, `Roles = Staff,Admin`, tách biệt ví điểm theo `BR-GAM-08`/`BR-GAM-09`). |
-| **Admin Only (Quản trị cấp cao)** | **41** | Cấu hình danh mục rác & Rule Engine (`A-05`, `A-06`, `5` APIs), cấu hình tham số Gamification, khôi phục mặc định & quản lý chu kỳ đua Top (`A-07`, `A-08`, `8` APIs), duyệt/từ chối xuất bản Blog (`A-09`, `5` APIs), cấu hình phí gói dịch vụ & đối soát dòng tiền VietQR (`A-10`, `A-11`, `7` APIs), quản trị chính sách nền tảng (`4` APIs), Dashboard KPI, xuất báo cáo, Audit Log, chấm công toàn đội ngũ, quản lý tài khoản & phân quyền RBAC cho Staff (`A-01..A-04`, `12` APIs). |
+| **Admin Only (Quản trị cấp cao)** | **42** | Cấu hình danh mục rác & Rule Engine (`A-05`, `A-06`, `5` APIs), cấu hình tham số Gamification, khôi phục mặc định, quản lý chu kỳ đua Top & cấp điểm điều chỉnh thủ công (`A-07`, `A-08`, `9` APIs), duyệt/từ chối xuất bản Blog (`A-09`, `5` APIs), cấu hình phí gói dịch vụ & đối soát dòng tiền VietQR (`A-10`, `A-11`, `7` APIs), quản trị chính sách nền tảng (`4` APIs), Dashboard KPI, xuất báo cáo, Audit Log, chấm công toàn đội ngũ, quản lý tài khoản & phân quyền RBAC cho Staff (`A-01..A-04`, `12` APIs). |
 
 ---
 
@@ -124,7 +124,7 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 | **AI Waste Scan, Catalog & Rule Engine** | `U-01`, `U-02`, `U-03`, `U-04` *(gửi báo lỗi)*, `A-05`, `A-06` | `M-03`, `AIS` | `021` → `031`, `203` → `218` | **27** |
 | **Recycler Operations & Geo Discovery** | `R-01`, `R-02`, `U-05` | `M-04`, `M-05` | `032` → `044` | **13** |
 | **Handover, Negotiation Chat & Receipt** | `U-06`, `U-07`, `U-08`, `U-09`, `U-12`, `R-03`, `R-04`, `R-05`, `R-06` | `M-06` → `M-09` | `045` → `076` | **32** |
-| **1. Gamification & Rewards (`FE-13`)** | `U-13`, `U-14`, `U-15`, `S-09`, `S-10`, `A-07`, `A-08` | `M-10` | `077` → `120` | **44** |
+| **1. Gamification & Rewards (`FE-13`)** | `U-13`, `U-14`, `U-15`, `S-09`, `S-10`, `A-07`, `A-08` | `M-10` | `077` → `120`, `219` → `222` | **48** |
 | **2. Rating, Review & Complaint (`FE-10`)** | `U-10`, `U-11`, `S-05` | `M-11` | `121` → `132` | **12** |
 | **3. In-System Service Packages (`FE-14`)** | `U-16`, `R-07`, `A-10`, `A-11` | `M-12` | `133` → `147` | **15** |
 | **4. AI Feedback & Dataset Curation (`FE-15`)** | `U-04` *(theo dõi)*, `S-01`, `S-02`, `S-03` | `M-13` *(+ `AIS`)* | `148` → `157` | **10** |
@@ -133,10 +133,10 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 ---
 
-## 2. DANH MỤC CHI TIẾT 100% CÁC API ENDPOINTS TOÀN DỰ ÁN (`218` CANONICAL ENDPOINTS)
+## 2. DANH MỤC CHI TIẾT 100% CÁC API ENDPOINTS TOÀN DỰ ÁN (`222` CANONICAL ENDPOINTS)
 
 > **Hướng dẫn đồng bộ sang Google Sheet (`Report_API List_SEP490_G141`):**  
-> Các bảng dưới đây chuẩn hóa đồng nhất 9 cột: `STT` | `Mã Modul` | `Phương thức` | `Tuyến đường Endpoint (Route)` | `Phân quyền (RBAC)` | `Action / Function` | `Mô tả chức năng & Use Case nghiệp vụ` | `Nhóm RBAC` | `Trạng thái` để sao chép trực tiếp vào tab `API Inventory` (dòng `5` → `222`). Các tuyến đường tương thích ngược (`34` aliases tại `M-10` và `M-14`) được chú thích trực tiếp ngay trong cột `Tuyến đường Endpoint (Route)`.
+> Các bảng dưới đây chuẩn hóa đồng nhất 9 cột: `STT` | `Mã Modul` | `Phương thức` | `Tuyến đường Endpoint (Route)` | `Phân quyền (RBAC)` | `Action / Function` | `Mô tả chức năng & Use Case nghiệp vụ` | `Nhóm RBAC` | `Trạng thái` để sao chép trực tiếp vào tab `API Inventory` (dòng `5` → `226`). Các tuyến đường tương thích ngược (`35` aliases tại `M-10` và `M-14`) được chú thích trực tiếp ngay trong cột `Tuyến đường Endpoint (Route)`. Các mã `219–222` thuộc `M-10` được đánh số tiếp nối để giữ nguyên ổn định toàn bộ `STT 001–218` đã tham chiếu chéo.
 
 ---
 
@@ -169,12 +169,12 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 | STT | Mã Modul | Phương thức | Tuyến đường Endpoint (Route) | Phân quyền (RBAC) | Action / Function | Mô tả chức năng & Use Case nghiệp vụ | Nhóm RBAC | Trạng thái |
 |:---:|:---:|:---:|:---|:---|:---|:---|:---|:---:|
-| **015** | `M-02` | `POST` | `/api/v1/recycler-applications/upload-document` | Public (`AllowAnonymous`) | `UploadDocument` | Tải giấy phép kinh doanh / chứng từ môi trường / ảnh mặt tiền cơ sở lên Cloudflare R2 (hỗ trợ cả form đăng ký `/join-recycler` và người dân nâng cấp) (`U-17`). | Public / Guest | Đã triển khai |
-| **016** | `M-02` | `POST` | `/api/v1/recycler-applications` | Authenticated (Citizen) | `ApplyForUpgrade` | Nộp hồ sơ đăng ký mở cơ sở thu mua: tên vựa, địa chỉ, tọa độ GPS (PostGIS Point), danh sách chứng từ (`U-17`). | Citizen (User) | Đã triển khai |
+| **015** | `M-02` | `POST` | `/api/v1/recycler-applications/upload-document` | Public (`AllowAnonymous`) | `UploadDocument` | Tải giấy phép kinh doanh (`permit`), 5 ảnh mặt tiền kho bãi (`facility-photo`) hoặc ảnh CCCD 2 mặt (`cccd-front`, `cccd-back`) lên Cloudflare R2 (hỗ trợ cả form `/join-recycler` và người dân nâng cấp) (`U-17`). | Public / Guest | Đã triển khai |
+| **016** | `M-02` | `POST` | `/api/v1/recycler-applications` | Authenticated (Citizen) | `ApplyForUpgrade` | Nộp hồ sơ đăng ký mở cơ sở thu mua: chọn loại hình `Facility`/`Individual`, tên vựa, địa chỉ, tọa độ GPS (PostGIS Point), danh sách chứng từ (`U-17`). | Citizen (User) | Đã triển khai |
 | **017** | `M-02` | `GET` | `/api/v1/recycler-applications/me` | Authenticated | `GetMyApplication` | Người nộp đơn theo dõi tiến độ thẩm định hồ sơ (`Pending`, `Verified`, `Rejected`) và ghi chú phản hồi (`U-17`). | Authenticated (All) | Đã triển khai |
-| **018** | `M-02` | `GET` | `/api/v1/recycler-applications` | Staff / Admin | `GetApplications` | Nhân viên vận hành lấy danh sách đơn đăng ký mở cơ sở cần thẩm định có lọc trạng thái và phân trang (`S-04`). | Staff / Admin | Đã triển khai |
-| **019** | `M-02` | `GET` | `/api/v1/recycler-applications/{userId:guid}` | Staff / Admin | `GetApplicationDetail` | Xem chi tiết hồ sơ đăng ký của một cơ sở kèm ảnh chụp giấy phép và vị trí bản đồ (`S-04`). | Staff / Admin | Đã triển khai |
-| **020** | `M-02` | `PUT` | `/api/v1/recycler-applications/{userId:guid}/verification` | Staff / Admin | `VerifyApplication` | Phê duyệt (`Verified` – nâng cấp vai trò thành `Recycler`) hoặc Từ chối (`Rejected` kèm lý do bắt buộc) (`S-04`). | Staff / Admin | Đã triển khai |
+| **018** | `M-02` | `GET` | `/api/v1/recycler-applications` | Staff [`VERIFY_RECYCLER`] / Admin | `GetApplications` | Nhân viên vận hành lấy danh sách đơn đăng ký mở cơ sở cần thẩm định có lọc trạng thái và phân trang (`S-04`). | Staff / Admin | Đã triển khai |
+| **019** | `M-02` | `GET` | `/api/v1/recycler-applications/{userId:guid}` | Staff [`VERIFY_RECYCLER`] / Admin | `GetApplicationDetail` | Xem chi tiết hồ sơ đăng ký của một cơ sở kèm ảnh chụp giấy phép/CCCD và vị trí bản đồ (`S-04`). | Staff / Admin | Đã triển khai |
+| **020** | `M-02` | `PUT` | `/api/v1/recycler-applications/{userId:guid}/verification` | Staff [`VERIFY_RECYCLER`] / Admin | `VerifyApplication` | Phê duyệt (`Verified` – nâng cấp vai trò thành `Recycler`) hoặc Từ chối (`Rejected` kèm lý do bắt buộc) (`S-04`). | Staff / Admin | Đã triển khai |
 
 ---
 
@@ -184,7 +184,7 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 | STT | Mã Modul | Phương thức | Tuyến đường Endpoint (Route) | Phân quyền (RBAC) | Action / Function | Mô tả chức năng & Use Case nghiệp vụ | Nhóm RBAC | Trạng thái |
 |:---:|:---:|:---:|:---|:---|:---|:---|:---|:---:|
-| **021** | `M-03` | `POST` | `/api/v1/waste-scan/classify` | Authenticated | `ClassifyImage` | Gửi ảnh rác lên Backend gọi **YOLO26** (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `mobilenet_v3`, `efficientnet_b0`), kiểm tra OOD `< 60%`, lưu vết `SHA-256` & trả về nhãn (10 nhóm) kèm hướng dẫn xử lý (`U-01`, `U-02`, `U-03`). | Authenticated (All) | Đã triển khai |
+| **021** | `M-03` | `POST` | `/api/v1/waste-scan/classify` | Authenticated | `ClassifyImage` | Gửi ảnh rác (tối đa `10 MB`) lên Backend gọi **YOLO26** (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `mobilenet_v3`, `efficientnet_b0`), lọc danh mục `Inactive`, kiểm tra OOD `< 60%`, lưu vết `SHA-256` & trả về nhãn (10 nhóm) kèm hướng dẫn xử lý (`U-01`, `U-02`, `U-03`). | Authenticated (All) | Đã triển khai |
 | **022** | `M-03` | `GET` | `/api/v1/waste-scan/models` | Public (`AllowAnonymous`) | `GetAvailableModels` | Lấy danh sách các mô hình thị giác máy tính đang sẵn sàng (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `efficientnet_b0`, `mobilenet_v3`) và 10 lớp rác hỗ trợ (`U-01`). | Public / Guest | Đã triển khai |
 | **023** | `M-03` | `GET` | `/api/v1/waste-scan/rules` | Public (`AllowAnonymous`) | `GetAllRules` | Tra cứu toàn bộ tập luật phân loại rác của Rule Engine (`ApiResponse<T>`; Admin có thể truyền `detailed=true&includeDraft=true`) (`U-03`, `A-06`). | Public / Guest | Đã triển khai |
 | **024** | `M-03` | `POST` | `/api/v1/waste-scan/feedback` | Authenticated | `SubmitFeedback` | Người dùng gửi báo cáo phản hồi và gợi ý nhãn đúng khi AI nhận diện sai ảnh rác (`U-04`, `BR-CLS-05`). | Authenticated (All) | Đã triển khai |
@@ -260,9 +260,9 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 | **058** | `M-07` | `GET` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt` | Recycler | `Get` | Cơ sở xem lại chi tiết biên nhận điện tử đã phát hành cho đơn thu gom (`R-06`). | Recycler (Collector) | Đã triển khai |
 | **059** | `M-07` | `GET` | `/api/v1/recycler/transactions` | Recycler | `GetHistory` | Cơ sở tra cứu lịch sử toàn bộ giao dịch thu mua đã hoàn tất, tổng sản lượng và tổng chi phí (`R-06`, `U-12`). | Recycler (Collector) | Đã triển khai |
 | **060** | `M-07` | `GET` | `/api/v1/handover-requests/{requestId:guid}/receipt` | Citizen (User) | `Get` | Người dân kiểm tra biên nhận điện tử do vựa gửi: khối lượng thực tế, đơn giá, thành tiền và ảnh bằng chứng cân (`U-09`). | Citizen (User) | Đã triển khai |
-| **061** | `M-07` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | Citizen (User) | `Confirm` | Người dân xác nhận đã nhận đủ tiền, chốt trạng thái `Completed` nguyên tử, đồng bộ `TradeOrder` và cộng điểm Mầm Xanh (`U-09`). | Citizen (User) | Đã triển khai |
+| **061** | `M-07` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | Citizen (User) | `Confirm` | Người dân xác nhận đã nhận đủ tiền, chốt trạng thái `Completed` nguyên tử, đồng bộ `TradeOrder`, ghi nhận `TotalRecycledKg` và tặng `+2` túi phân bón Cây ảo (`0` Điểm Xanh – `U-09`). | Citizen (User) | Đã triển khai |
 | **062** | `M-07` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/dispute` | Citizen (User) | `Dispute` | Người dân báo sai lệch biên nhận kèm bằng chứng, chuyển đơn sang trạng thái tranh chấp `Disputed` chờ Staff phân xử (`U-09`, `U-11`). | Citizen (User) | Đã triển khai |
-| **063** | `M-07` | `GET` | `/api/v1/transactions` | Citizen (User) | `GetHistory` | Người dân xem lịch sử bán phế liệu cá nhân: tổng tiền thu được, khối lượng tái chế và điểm thưởng tích lũy (`U-12`). | Citizen (User) | Đã triển khai |
+| **063** | `M-07` | `GET` | `/api/v1/transactions` | Citizen (User) | `GetHistory` | Người dân xem lịch sử bán phế liệu cá nhân: tổng tiền thu được và tổng khối lượng tái chế (`pointsAwarded = 0`, `U-12`). | Citizen (User) | Đã triển khai |
 
 ---
 
@@ -289,19 +289,19 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 
 | STT | Mã Modul | Phương thức | Tuyến đường Endpoint (Route) | Phân quyền (RBAC) | Action / Function | Mô tả chức năng & Use Case nghiệp vụ | Nhóm RBAC | Trạng thái |
 |:---:|:---:|:---:|:---|:---|:---|:---|:---|:---:|
-| **072** | `M-09` | `GET` | `/api/v1/trade/orders` | Authenticated | `GetOrders` | Tra cứu danh sách đơn giao dịch & luồng chat hỏi giá (`isInquiryOnly`), trả kèm `lastMessagePreview`, `lastMessageSenderId`, `lastMessageSenderRole`, `lastMessageAt`, `unreadCount` (`U-06`, `R-03`). | Authenticated (All) | Đã triển khai |
-| **073** | `M-09` | `POST` | `/api/v1/trade/orders` | Citizen (User) | `CreateOrder` | Khởi tạo đơn giao dịch hoặc tạo/tái sử dụng đơn nháp hỏi giá (`isInquiryDraft=true` → `isInquiryOnly=true`), đồng bộ `HandoverRequest` & kiểm tra hạn 30 ngày (`U-06`, `U-08`). | Citizen (User) | Đã triển khai |
-| **074** | `M-09` | `PATCH` | `/api/v1/trade/orders/{orderId:guid}/status` | Authenticated | `UpdateOrderStatus` | Cập nhật trạng thái luồng xử lý đơn giao dịch (`Accepted`, `Rejected`, `Cancelled`, `Scheduled`, `Completed`) và phát tín hiệu `OrderChatUpdated`. | Authenticated (All) | Đã triển khai |
-| **075** | `M-09` | `PATCH` | `/api/v1/trade/orders/{orderId:guid}/time-slot` | Authenticated | `UpdateOrderTimeSlot` | Thay đổi khung thời gian hẹn bàn giao (`[today .. +30d]`) giữa Người dân và Cơ sở thu gom (`U-06`, `R-03`). | Authenticated (All) | Đã triển khai |
-| **076** | `M-09` | `POST` | `/api/v1/trade/receipts/confirm-qr` | Authenticated | `ConfirmReceipt` | Quét mã QR bảo mật trên biên nhận điện tử để xác nhận hoàn tất giao dịch trực tiếp tại điểm cân (`U-09`, `R-06`). | Authenticated (All) | Đã triển khai |
+| **072** | `M-09` | `GET` | `/api/v1/trade/orders` | Authenticated (`[Authorize]`) | `GetOrders` | Tra cứu danh sách đơn giao dịch & luồng chat hỏi giá (`isInquiryOnly`; chỉ `Admin`/`Staff` truyền được `userId?`), trả kèm `lastMessagePreview`, `lastMessageSenderId`, `lastMessageSenderRole`, `lastMessageAt`, `unreadCount` (`U-06`, `R-03`). | Authenticated (All) | Đã triển khai |
+| **073** | `M-09` | `POST` | `/api/v1/trade/orders` | Authenticated (`[Authorize]`) | `CreateOrder` | Khởi tạo đơn giao dịch hoặc tạo/tái sử dụng đơn nháp hỏi giá (`isInquiryDraft=true` → `isInquiryOnly=true`), đồng bộ `HandoverRequest` & kiểm tra hạn 30 ngày (`U-06`, `U-08`). | Citizen (User) | Đã triển khai |
+| **074** | `M-09` | `PATCH` | `/api/v1/trade/orders/{orderId:guid}/status` | Authenticated (`[Authorize]`) | `UpdateOrderStatus` | Cập nhật trạng thái luồng xử lý đơn giao dịch (`Accepted`, `Rejected`, `Cancelled`, `Scheduled`, `Completed`) và phát tín hiệu `OrderChatUpdated`. | Authenticated (All) | Đã triển khai |
+| **075** | `M-09` | `PATCH` | `/api/v1/trade/orders/{orderId:guid}/time-slot` | Authenticated (`[Authorize]`) | `UpdateOrderTimeSlot` | Thay đổi khung thời gian hẹn bàn giao (`[today .. +30d]`) giữa Người dân và Cơ sở thu gom (`U-06`, `R-03`). | Authenticated (All) | Đã triển khai |
+| **076** | `M-09` | `POST` | `/api/v1/trade/receipts/confirm-qr` | Authenticated (`[Authorize]`) | `ConfirmReceipt` | Quét mã QR bảo mật trên biên nhận điện tử để xác nhận hoàn tất giao dịch trực tiếp tại điểm cân (`pointsAwarded = 0`, đồng bộ `TotalRecycledKg` – `U-09`, `R-06`). | Authenticated (All) | Đã triển khai |
 
 ---
 
 ### PHÂN HỆ 10 (`M-10` / `FE-13`): GAMIFICATION, CÂY ẢO & ĐỔI QUÀ THƯỞNG (GAMIFICATION & REWARDS MODULE)
 * **Tài liệu đặc tả chi tiết:** [`13_module_gamification_and_rewards_api.md`](./13_module_gamification_and_rewards_api.md)
 * **Use Cases bao phủ:** `U-13` (Daily Check-in), `U-14` (Redeem Points for Gifts), `U-15` (Virtual Tree Care & Upgrade), `S-09` (Manage Eco Fact Content), `S-10` (Manage Gift Inventory), `A-07` (Manage Gamification Config), `A-08` (Configure Leaderboard Cycles)
-* **Controllers:** `GamificationController` (`3`), `UserGamificationController` (`8`), `PointsAndRewardsController` (`8`), `StaffGamificationController` (`17`), `AdminGamificationController` (`8`)
-* **Quy mô:** `44` Canonical APIs (`63` Route Bindings gồm `19` aliases tương thích ngược) — `44` Đã triển khai, `0` Dự kiến
+* **Controllers:** `GamificationController` (`3`), `UserGamificationController` (`10`), `PointsAndRewardsController` (`9` Canonical / `10` C# actions), `StaffGamificationController` (`17`), `AdminGamificationController` (`9`)
+* **Quy mô:** `48` Canonical APIs (`68` Route Bindings gồm `20` aliases tương thích ngược) — `48` Đã triển khai, `0` Dự kiến
 
 | STT | Mã Modul | Phương thức | Tuyến đường Endpoint (Route) | Phân quyền (RBAC) | Action / Function | Mô tả chức năng & Use Case nghiệp vụ | Nhóm RBAC | Trạng thái |
 |:---:|:---:|:---:|:---|:---|:---|:---|:---|:---:|
@@ -318,7 +318,7 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 | **087** | `M-10` | `GET` | `/api/v1/gamification/eco-facts/{id:guid}` *(Alias: `GET /api/v1/eco-facts/{id:guid}`)* | Citizen (User) | `Fact` | Xem chi tiết một thẻ kiến thức `Eco Fact` đã mở khóa theo `id` (`U-15`, `BR-GAM-08`). | Citizen (User) | Đã triển khai |
 | **088** | `M-10` | `GET` | `/api/v1/gamification/points/wallet` *(Alias: `GET /api/v1/points/wallet`)* | Citizen / Recycler | `Wallet` | Xem số dư ví điểm Mầm Xanh hiện tại, tổng điểm đã kiếm và tổng điểm đã chi tiêu (`U-14`). | Authenticated (All) | Đã triển khai |
 | **089** | `M-10` | `GET` | `/api/v1/gamification/points/ledger` *(Alias: `GET /api/v1/points/transactions`)* | Citizen / Recycler | `Transactions` | Tra cứu sổ cái lịch sử biến động điểm Mầm Xanh (`point_transactions`), lọc theo ngày và `actionType` (`U-13`, `U-14`, `U-15`). | Authenticated (All) | Đã triển khai |
-| **090** | `M-10` | `GET` | `/api/v1/gamification/gifts` *(Alias: `GET /api/v1/gifts`)* | Citizen / Recycler | `Gifts` | Duyệt kho quà tặng đang mở đổi thưởng (`Physical` / `Voucher`), sắp xếp và tìm kiếm (`U-14`). | Authenticated (All) | Đã triển khai |
+| **090** | `M-10` | `GET` | `/api/v1/gamification/gifts` *(Alias `Authorize`: `GET /api/v1/gifts`)* | Public (`AllowAnonymous`) | `PublicGifts` / `Gifts` | Duyệt kho quà tặng đang mở đổi thưởng (`Physical` / `Voucher`), sắp xếp và tìm kiếm (`U-14`). | Public / Guest | Đã triển khai |
 | **091** | `M-10` | `GET` | `/api/v1/gamification/gifts/{id:guid}` *(Alias: `GET /api/v1/gifts/{id:guid}`)* | Citizen / Recycler | `Gift` | Xem thông tin chi tiết một vật phẩm quà tặng trong cửa hàng đổi thưởng (`U-14`). | Authenticated (All) | Đã triển khai |
 | **092** | `M-10` | `POST` | `/api/v1/gifts/{id:guid}/redeem` | Citizen / Recycler | `Redeem` | Đổi quà trực tiếp qua `giftId` trên route (trừ tồn kho + trừ ví điểm nguyên tử trong `1` transaction `BR-GAM-03/04`) (`U-14`). | Authenticated (All) | Đã triển khai |
 | **093** | `M-10` | `POST` | `/api/v1/gamification/redemptions` | Citizen / Recycler | `RedeemFromBody` | Đổi điểm Mầm Xanh lấy E-Voucher hoặc quà hiện vật nhận `giftId` từ request body (`U-14`, `BR-GAM-03/04`). | Authenticated (All) | Đã triển khai |
@@ -349,6 +349,10 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 | **118** | `M-10` | `PUT` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}` | Admin | `UpdateCycle` | Quản trị viên cập nhật tên, thời gian, cơ cấu thưởng của một chu kỳ Bảng xếp hạng chưa chốt (`A-08`, `BR-ADM-05`). | Staff / Admin | Đã triển khai |
 | **119** | `M-10` | `PATCH` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/activate` *(Alias: `POST /api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/activate`)* | Admin | `ActivateCycle` | Chuyển chu kỳ Bảng xếp hạng đang kích hoạt (chỉ duy nhất 1 chu kỳ bật tại một thời điểm) (`A-08`, `BR-GAM-07`). | Staff / Admin | Đã triển khai |
 | **120** | `M-10` | `POST` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/finalize` | Admin | `FinalizeCycle` | Chốt bảng tổng sắp cuối kỳ thi đua (`Finalized`) và tự động cộng điểm thưởng vinh danh cho Top 3 kèm ghi `AuditLog` (`A-08`, `BR-GAM-07`). | Staff / Admin | Đã triển khai |
+| **219** | `M-10` | `GET` | `/api/v1/gamification/ads/status` | Citizen / Recycler | `AdRewardStatus` | Kiểm tra trạng thái xem video chiến dịch tài trợ xanh trong ngày (`3 lượt/ngày`, `15đ/lượt`, kèm cờ `isAdFree` của gói VIP) (`U-13`, `BR-GAM-02`). | Authenticated (All) | Đã triển khai |
+| **220** | `M-10` | `POST` | `/api/v1/gamification/ads/claim` | Citizen / Recycler | `ClaimAdReward` | Nhận `+15` Điểm Xanh sau khi xem đủ `>= 10s` video tài trợ xanh (tối đa `3 lượt/ngày`, kẹp trần `BR-GAM-02`, idempotent) (`U-13`). | Authenticated (All) | Đã triển khai |
+| **221** | `M-10` | `POST` | `/api/v1/points/blog-reading-claim` *(Alias: `POST /api/v1/gamification/points/blog-reading-claim`)* | Citizen / Recycler | `ClaimBlogReading` | Cộng `+10` Điểm Xanh idempotent theo `userId + slug` khi hoàn thành đọc bài viết Blog EcoLink (kẹp trần `BR-GAM-02`) (`G-01`, `U-13`). | Authenticated (All) | Đã triển khai |
+| **222** | `M-10` | `POST` | `/api/v1/admin/gamification/points/grant` | Admin | `GrantPoints` | Quản trị viên cấp Điểm Xanh điều chỉnh thủ công (`PointActionType.Adjustment`) cho tài khoản chỉ định và ghi `AuditLog` `ADMIN_POINTS_GRANT` (`A-07`). | Staff / Admin | Đã triển khai |
 
 ---
 
@@ -507,13 +511,13 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 | **204** | `AIS` | `GET` | `/health` | Public (Internal) | `health_check` | Kiểm tra tình trạng sức khỏe dịch vụ AI, phần cứng CUDA/CPU, danh sách model sẵn sàng và ngưỡng OOD (`SYS`). | Public / Guest | Đã triển khai |
 | **205** | `AIS` | `GET` | `/api/v1/models` | Public (Internal) | `list_models` | Danh sách 5 mô hình AI (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `efficientnet_b0`, `mobilenet_v3`) và 10 lớp rác chuẩn EcoLink (`U-01`). | Public / Guest | Đã triển khai |
 | **206** | `AIS` | `GET` | `/api/v1/models/{model_id}` | Public (Internal) | `get_model_details` | Lấy thông số kỹ thuật, cấu trúc mạng, file trọng số và chỉ số benchmark của mô hình cụ thể (hỗ trợ alias `yolov8_detect`, `yolov8n`) (`U-01`). | Public / Guest | Đã triển khai |
-| **207** | `AIS` | `POST` | `/api/v1/classify` | Public (Internal) | `classify_waste_image` | Suy luận phân loại đa vật thể Two-Stage (`yolo26_detect` + `yolo26s_cls`/`yolo26n_cls`), kiểm tra ngưỡng OOD `0.60`, trả 10 xác suất & `sorting_rule` (`U-01`, `U-02`). | Public / Guest | Đã triển khai |
-| **208** | `AIS` | `POST` | `/api/v1/detect` | Public (Internal) | `detect_waste_objects` | Định vị từng món rác bằng Object Detection (`yolo26_detect`), trả về tọa độ `bbox`, đếm số lượng theo nhóm và ảnh Base64 đã vẽ khung (`U-01`). | Public / Guest | Đã triển khai |
+| **207** | `AIS` | `POST` | `/api/v1/classify` | Public (Internal) | `classify_waste_image` | Suy luận phân loại đa vật thể Two-Stage (`yolo26_detect` + `yolo26s_cls`/`yolo26n_cls`), giới hạn ảnh `<= 10 MB`, kiểm tra ngưỡng OOD `0.60` & cờ `is_active`, trả 10 xác suất & `sorting_rule` (`U-01`, `U-02`). | Public / Guest | Đã triển khai |
+| **208** | `AIS` | `POST` | `/api/v1/detect` | Public (Internal) | `detect_waste_objects` | Định vị từng món rác bằng Object Detection (`yolo26_detect`), giới hạn ảnh `<= 10 MB`, trả về tọa độ `bbox`, đếm số lượng theo nhóm và ảnh Base64 đã vẽ khung (`U-01`). | Public / Guest | Đã triển khai |
 | **209** | `AIS` | `POST` | `/api/v1/classify/batch` | Public (Internal) | `classify_waste_batch` | Phân loại rác theo lô nhiều ảnh (`Batch Classification`, mặc định `yolo26n_cls`) để kiểm thử hiệu năng và độ chính xác (`U-01`). | Public / Guest | Đã triển khai |
 | **210** | `AIS` | `GET` | `/api/v1/samples` | Public (Internal) | `get_sample_images_list` | Liệt kê danh sách ảnh mẫu trong tập validation theo từng danh mục rác kèm đường dẫn tải về phục vụ kiểm thử (`U-01`). | Public / Guest | Đã triển khai |
 | **211** | `AIS` | `GET` | `/api/v1/samples/{category}/{filename}` | Public (Internal) | `download_sample_image` | Xem hoặc tải về file ảnh mẫu cụ thể theo `category` và `filename` để dùng trong Postman/Swagger (`U-01`). | Public / Guest | Đã triển khai |
 | **212** | `AIS` | `GET` | `/api/v1/rules` | Public (Internal) | `get_all_rules` | Lấy toàn bộ cơ sở tri thức quy tắc phân loại rác tĩnh (`rules.json`) và `confidence_threshold` từ AI Service (`U-03`, `A-06`). | Public / Guest | Đã triển khai |
-| **213** | `AIS` | `PUT` | `/api/v1/rules` | Public (Internal) | `update_rules` | Đồng bộ hoặc cập nhật ngưỡng tin cậy OOD và quy tắc hướng dẫn phân loại (Upsert theo danh mục) từ Core Backend sang AI Service (`A-06`). | Public / Guest | Đã triển khai |
+| **213** | `AIS` | `PUT` | `/api/v1/rules` | Public (Internal) | `update_rules` | Đồng bộ hoặc cập nhật ngưỡng tin cậy OOD và quy tắc hướng dẫn phân loại (`is_active`, `instructions` `list/str`, Upsert theo danh mục) từ Core Backend sang AI Service (`A-06`). | Public / Guest | Đã triển khai |
 | **214** | `AIS` | `POST` | `/api/v1/feedback` | Public (Internal) | `submit_misclassification_feedback` | Tiếp nhận mẫu ảnh và nhãn gợi ý khi mô hình nhận diện nhầm để lưu vào `feedback.json` chờ kiểm duyệt (`U-04`). | Public / Guest | Đã triển khai |
 | **215** | `AIS` | `GET` | `/api/v1/feedback` | Public (Internal) | `get_all_feedback_logs` | Truy xuất danh sách các phản hồi nhận diện sai đang lưu trên AI Service (`S-01`). | Public / Guest | Đã triển khai |
 | **216** | `AIS` | `POST` | `/api/v1/datasets/curate` | Public (Internal) | `curate_dataset_version` | Tiếp nhận phiên bản tập dữ liệu chuẩn hóa `Train/Val/Test` từ Core Backend, kiểm định chống rò rỉ `SHA-256` (`BR-CLS-07`) và ghi `manifest.json` (`S-03`). | Public / Guest | Đã triển khai |
@@ -525,16 +529,16 @@ Tính trên **toàn bộ phạm vi mã nguồn và đặc tả SRS (`Report-3_So
 ## 3. HƯỚNG DẪN ĐỒNG BỘ GOOGLE SHEET (`Report_API List_SEP490_G141`) & DUY TRÌ TÀI LIỆU
 
 ### 3.1. Công thức tự động hóa cho Google Sheet trên Drive
-Khi cập nhật tệp **`Report_API List_SEP490_G141`** gồm 2 sheet `Dashboard` và `API Inventory` (dữ liệu trong `API Inventory` bắt đầu từ dòng `5` đến dòng `222`, với các cột: `A = STT`, `B = Mã Modul`, `C = Phân hệ / Module`, `D = Phương thức`, `E = Route`, `F = Phân quyền`, `G = Action`, `H = Mô tả`, `I = Nhóm RBAC`, `J = Trạng thái`):
+Khi cập nhật tệp **`Report_API List_SEP490_G141`** gồm 2 sheet `Dashboard` và `API Inventory` (dữ liệu trong `API Inventory` bắt đầu từ dòng `5` đến dòng `226`, với các cột: `A = STT`, `B = Mã Modul`, `C = Phân hệ / Module`, `D = Phương thức`, `E = Route`, `F = Phân quyền`, `G = Action`, `H = Mô tả`, `I = Nhóm RBAC`, `J = Trạng thái`):
 
-* **Ô Tổng Endpoint (`E2`):** `=COUNTA('API Inventory'!A5:A222)` → Kết quả: **`218`**
-* **Ô Core .NET 10 (`F2`):** `=COUNTIF('API Inventory'!B5:B222, "<>AIS")` → Kết quả: **`202`**
-* **Ô AI FastAPI (`G2`):** `=COUNTIF('API Inventory'!B5:B222, "AIS")` → Kết quả: **`16`**
-* **Ô WebSocket (`H2`):** `=COUNTIF('API Inventory'!D5:D222, "WS")` → Kết quả: **`2`**
+* **Ô Tổng Endpoint (`E2`):** `=COUNTA('API Inventory'!A5:A226)` → Kết quả: **`222`**
+* **Ô Core .NET 10 (`F2`):** `=COUNTIF('API Inventory'!B5:B226, "<>AIS")` → Kết quả: **`206`**
+* **Ô AI FastAPI (`G2`):** `=COUNTIF('API Inventory'!B5:B226, "AIS")` → Kết quả: **`16`**
+* **Ô WebSocket (`H2`):** `=COUNTIF('API Inventory'!D5:D226, "WS")` → Kết quả: **`2`**
 * **Đếm số API Đã triển khai theo từng Module (trên Sheet `Dashboard`):**
-  `=COUNTIFS('API Inventory'!$B$5:$B$222, A5, 'API Inventory'!$J$5:$J$222, "Đã triển khai")`
+  `=COUNTIFS('API Inventory'!$B$5:$B$226, A5, 'API Inventory'!$J$5:$J$226, "Đã triển khai")`
 * **Đếm số API Dự kiến theo từng Module (trên Sheet `Dashboard`):**
-  `=COUNTIFS('API Inventory'!$B$5:$B$222, A5, 'API Inventory'!$J$5:$J$222, "Dự kiến")`
+  `=COUNTIFS('API Inventory'!$B$5:$B$226, A5, 'API Inventory'!$J$5:$J$226, "Dự kiến")`
 
 ### 3.2. Quy trình 4 bước kiểm tra & duy trì tài liệu khi cập nhật mã nguồn
 1. **Bước 1 – Triển khai Controller & XML Swagger Doc:** Giữ nguyên đường dẫn Route chuẩn (hoặc bổ sung alias tương thích ngược), gắn đầy đủ `[Authorize]` / `[AllowAnonymous]` / `[HasPermission(...)]` và `[ProducesResponseType]`.

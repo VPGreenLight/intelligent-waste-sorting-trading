@@ -2,7 +2,7 @@
 ## PHÂN HỆ M-10 / FE-13: GAMIFICATION, CÂY ẢO & ĐỔI QUÀ THƯỞNG (`GAMIFICATION & REWARDS`)
 
 * **Dự án:** EcoLink – Intelligent Waste Sorting & Trading Platform (`SEP490_G141`)
-* **Phiên bản tài liệu:** `v2.7.0` (Cập nhật đồng bộ với mã nguồn `Ecolink.WebApi` / `.NET 10` & PostgreSQL 16)
+* **Phiên bản tài liệu:** `v2.8.0` (Cập nhật đồng bộ ngày `04/12/2026` với mã nguồn `Ecolink.WebApi` / `.NET 10` & PostgreSQL 16)
 * **Use Cases bao phủ:**
   * `U-13`: Daily Check-in (*Điểm danh hàng ngày theo múi giờ ICT UTC+7, chuỗi Streak & kẹp trần phi giao dịch*)
   * `U-14`: Redeem Points for Gifts (*Đổi quà nguyên tử trừ tồn kho + trừ ví điểm, E-Voucher sinh mã & hạn dùng, quà hiện vật giao nhận*)
@@ -11,8 +11,8 @@
   * `S-10`: Manage Gift Inventory (*Staff `[MANAGE_INVENTORY]` upload ảnh quà, nhập kho `restock`, nhập hàng loạt mã E-Voucher, đóng/mở đổi quà & xử lý Fulfill / Cancel hoàn điểm*)
   * `A-07`: Manage Gamification Config (*Admin cấu hình / reset tỷ lệ điểm/kg, trần ngày, thông số Streak & bảng cấp Cây Ảo*)
   * `A-08`: Configure Leaderboard Cycles (*Admin quản lý, sửa, kích hoạt chu kỳ bảng xếp hạng Tuần/Tháng/Quý & chốt trao thưởng Top 3*)
-* **Controllers liên quan:** `GamificationController` (`3`), `UserGamificationController` (`8`), `PointsAndRewardsController` (`8`), `StaffGamificationController` (`17`), `AdminGamificationController` (`8`)
-* **Phạm vi Endpoint:** `44` Canonical REST APIs (`STT 077` – `STT 120`, tổng `63` route bindings gồm `19` compatibility aliases) trong [`00_api_inventory_and_endpoint_statistics.md`](./00_api_inventory_and_endpoint_statistics.md)
+* **Controllers liên quan:** `GamificationController` (`3`), `UserGamificationController` (`10`), `PointsAndRewardsController` (`9` Canonical / `10` C# actions), `StaffGamificationController` (`17`), `AdminGamificationController` (`9`)
+* **Phạm vi Endpoint:** `48` Canonical REST APIs (`STT 077` – `STT 120` & `STT 219` – `STT 222`, tổng `68` route bindings gồm `20` compatibility aliases) trong [`00_api_inventory_and_endpoint_statistics.md`](./00_api_inventory_and_endpoint_statistics.md)
 * **Tiêu chuẩn phản hồi:** Chuẩn hóa theo `ApiResponse<T>` trong [`00_api_overview_and_response_contract.md`](./00_api_overview_and_response_contract.md) (`camelCase`, trạng thái chuỗi).
 
 ---
@@ -22,10 +22,11 @@
 ### 1.1. Nguyên tắc Kiến trúc Cốt lõi (`BR-GAM-01` – `BR-GAM-09`)
 
 1. **Sổ cái Idempotent & Số dư Không Âm (`BR-GAM-01`, `BR-GAM-03`):**
-   * Mỗi người dùng có `1` ví duy nhất `user_point_wallets` (`user_id` unique) và sổ cái bất biến `point_transactions` gắn ràng buộc `ux_point_transactions_idem` chống cộng/trừ trùng (`HANDOVER:{receiptId}:USER`, `CHECKIN:{userId}:{date}`, `REDEEM:{redemptionId}`, `TREE:{userId}:L{level}`, `TREE_HARVEST:{userId}:{harvestNo}`, `LEADERBOARD:{cycleId}:RANK:{rank}:{userId}`, `REFUND:{redemptionId}`).
+   * Mỗi người dùng có `1` ví duy nhất `user_point_wallets` (`user_id` unique) và sổ cái bất biến `point_transactions` gắn ràng buộc `ux_point_transactions_idem` chống cộng/trừ trùng (`CHECKIN:{userId}:{date}`, `AD_REWARD:{userId}:{date}:{slot}`, `BLOG_READ:{userId:N}:{slug}`, `REDEEM:{redemptionId}`, `TREE:{userId}:L{level}`, `TREE_HARVEST:{userId}:{harvestNo}`, `LEADERBOARD:{cycleId}:RANK:{rank}:{userId}`, `ADMIN_GRANT:{guid}`, `REFUND:{redemptionId}`).
+   * **Quy tắc phần thưởng bàn giao (`PointsPerKg = 0`):** Hoàn tất biên nhận thu gom phế liệu **không cộng Điểm Xanh** vào ví điểm (`PointsAwarded = 0`), mà ghi nhận `TotalRecycledKg` và tặng **`+2` túi phân bón Cây ảo** (`TreeCareShared.AwardHandoverFertilizerAsync`, idempotent theo `receipt.Id`). Nguồn tích Điểm Xanh đến từ Điểm danh hàng ngày, Video Tài trợ Xanh (`Eco-Ads`), Đọc hết bài Blog, Thu hoạch Cây ảo, Thưởng BXH và Admin cấp thủ công.
    * Mọi thao tác trừ điểm trong `PointsService.TryDebitAsync` dùng cập nhật có điều kiện `WHERE current_balance >= points` trong PostgreSQL transaction.
 2. **Múi giờ ICT (UTC+7) & Trần Phi Giao dịch (`BR-GAM-02`, `BR-GAM-09`):**
-   * `GamTime.Today()` quy đổi ngày check-in và giới hạn chăm cây theo UTC+7. Điểm cộng từ `DailyCheckin` và `VirtualTreeHarvest` bị kẹp theo phần còn lại của `DailyNonTransactionCap`; nếu dư địa bằng `0`, hệ thống ném `BusinessRuleException("BR-GAM-02", "MSG-GAM-05")`.
+   * `GamTime.Today()` quy đổi ngày check-in, lượt xem Eco-Ads và giới hạn chăm cây theo UTC+7. Điểm cộng từ `DailyCheckin` (Check-in, `SponsoredAd`, `BlogReading`) và `VirtualTreeHarvest` bị kẹp theo phần còn lại của `DailyNonTransactionCap`; nếu dư địa bằng `0`, check-in / Eco-Ads / harvest trả `BusinessRuleException("BR-GAM-02", "MSG-GAM-05")` (riêng đọc Blog trả `pointsAwarded = 0`).
 3. **Đổi quà Nguyên tử (`BR-GAM-04`, `BR-GAM-05`):**
    * `GiftService.RedeemAsync` gộp trừ tồn kho có điều kiện (`status == 'ACTIVE' AND stock_quantity >= qty`), tạo `GiftRedemption`, và trừ ví điểm `TryDebitAsync` trong cùng `1` DB Transaction. Thất bại ở bước nào sẽ rollback toàn bộ bước còn lại.
 4. **Phân quyền Hạt mịn & Tách biệt Vai trò (`BR-GAM-07`, `BR-GAM-08`, `BR-ADM-02`):**
@@ -33,7 +34,7 @@
    * **Chỉ `Citizen` (`User`):** được nuôi/thu hoạch Cây Ảo (`U-15`) và mở khóa Eco Fact (`BR-GAM-08`).
    * **Staff quản trị kho quà & Eco Fact (`S-09`, `S-10`):** bắt buộc qua `[HasPermission(StaffPermissions.ManageInventory)]` (hoặc `Admin`).
 
-### 1.2. Bảng Quy chiếu Nhanh Toàn bộ `44` Canonical Endpoints (`STT 077` – `STT 120`, `63` Bindings)
+### 1.2. Bảng Quy chiếu Nhanh Toàn bộ `48` Canonical Endpoints (`STT 077` – `STT 120`, `219` – `222`, `68` Bindings)
 
 | STT | Phương thức | Tuyến đường Chuẩn (`Canonical Route`) | Alias Route Tương thích | Controller / Action | Phân quyền (`RBAC`) |
 |:---:|:---:|:---|:---|:---|:---|
@@ -50,7 +51,7 @@
 | **087** | `GET` | `/api/v1/gamification/eco-facts/{id:guid}` | `GET /api/v1/eco-facts/{id:guid}` | `UserGamificationController.Fact` | `User,Citizen` (`403` Recycler) |
 | **088** | `GET` | `/api/v1/gamification/points/wallet` | `GET /api/v1/points/wallet` | `PointsAndRewardsController.Wallet` | `User,Citizen,Recycler,Collector` |
 | **089** | `GET` | `/api/v1/gamification/points/ledger` | `GET /api/v1/points/transactions` | `PointsAndRewardsController.Transactions` | `User,Citizen,Recycler,Collector` |
-| **090** | `GET` | `/api/v1/gamification/gifts` | `GET /api/v1/gifts` | `PointsAndRewardsController.Gifts` | `User,Citizen,Recycler,Collector` |
+| **090** | `GET` | `/api/v1/gamification/gifts` | `GET /api/v1/gifts` *(yêu cầu đăng nhập `Citizen / Recycler`)* | `PointsAndRewardsController.PublicGifts` *(Alias: `Gifts`)* | `AllowAnonymous` *(Public Catalog)* |
 | **091** | `GET` | `/api/v1/gamification/gifts/{id:guid}` | `GET /api/v1/gifts/{id:guid}` | `PointsAndRewardsController.Gift` | `User,Citizen,Recycler,Collector` |
 | **092** | `POST` | `/api/v1/gifts/{id:guid}/redeem` | — | `PointsAndRewardsController.Redeem` | `User,Citizen,Recycler,Collector` |
 | **093** | `POST` | `/api/v1/gamification/redemptions` | — | `PointsAndRewardsController.RedeemFromBody` | `User,Citizen,Recycler,Collector` |
@@ -81,10 +82,14 @@
 | **118** | `PUT` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}` | — | `AdminGamificationController.UpdateCycle` | `Admin` |
 | **119** | `PATCH` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/activate` | `POST .../leaderboard-cycles/{cycleId:guid}/activate` | `AdminGamificationController.ActivateCycle` | `Admin` |
 | **120** | `POST` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/finalize` | — | `AdminGamificationController.FinalizeCycle` | `Admin` |
+| **219** | `GET` | `/api/v1/gamification/ads/status` | — | `UserGamificationController.AdRewardStatus` | `User,Citizen,Recycler,Collector` |
+| **220** | `POST` | `/api/v1/gamification/ads/claim` | — | `UserGamificationController.ClaimAdReward` | `User,Citizen,Recycler,Collector` |
+| **221** | `POST` | `/api/v1/points/blog-reading-claim` | `POST /api/v1/gamification/points/blog-reading-claim` | `PointsAndRewardsController.ClaimBlogReading` | `User,Citizen,Recycler,Collector` |
+| **222** | `POST` | `/api/v1/admin/gamification/points/grant` | — | `AdminGamificationController.GrantPoints` | `Admin` |
 
 ---
 
-## 2. ĐẶC TẢ CHI TIẾT CÁC ENDPOINTS (`STT 077` – `STT 120`)
+## 2. ĐẶC TẢ CHI TIẾT CÁC ENDPOINTS (`STT 077` – `STT 120`, `219` – `222`)
 
 ### 2.1. Nhóm Hồ sơ Sống Xanh, Bảng xếp hạng & Điểm danh (`U-13` — `STT 077–081`)
 
@@ -110,7 +115,7 @@
 * **Response `200 OK`:** `WalletDto` cho `/wallet`, hoặc `GamPagedResult<PointTransactionDto>` cho `/ledger`.
 
 #### `[STT 090]` – `[STT 095]` Cửa hàng quà & Đổi thưởng nguyên tử
-* **Catalog (`090–091`):** `GET /api/v1/gamification/gifts` (`?type=Physical|Voucher&sort=points_asc|points_desc|newest&search=`) và `GET /api/v1/gamification/gifts/{id:guid}`.
+* **Catalog (`090–091`):** `GET /api/v1/gamification/gifts` (**Public `[AllowAnonymous]`** — cho phép khách vãng lai xem danh mục quà; alias `GET /api/v1/gifts` yêu cầu đăng nhập; query `?type=Physical|Voucher&sort=points_asc|points_desc|newest&search=`) và `GET /api/v1/gamification/gifts/{id:guid}`.
 * **`POST /api/v1/gamification/redemptions` (`093`) / `POST /api/v1/gifts/{id:guid}/redeem` (`092`):**
   ```json
   {
@@ -155,6 +160,55 @@
   * `PUT /leaderboard-cycles/{cycleId:guid}` (`118` — sửa chu kỳ chưa `Finalized`).
   * `PATCH|POST /leaderboard-cycles/{cycleId:guid}/activate` (`119` — chuyển chu kỳ đang áp dụng, đảm bảo partial unique index `uq_leaderboard_cycles_single_active`).
   * `POST /leaderboard-cycles/{cycleId:guid}/finalize` (`120` — trao điểm `LeaderboardBonus` idempotent cho Top 1/2/3, lưu `winnersSnapshotJson`, đặt `Finalized` & ghi `AuditLog`).
+
+### 2.6. Nhóm Thưởng Video Tài trợ Xanh (`Eco-Ads`), Đọc Blog & Admin Cấp Điểm (`STT 219–222`)
+
+#### `[STT 219]` `GET /api/v1/gamification/ads/status` (`UserGamificationController.AdRewardStatus`)
+* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]`
+* **Mô tả:** Trả về trạng thái xem video chiến dịch tài trợ xanh trong ngày (ICT UTC+7), hạn mức tối đa **`3 lượt / ngày`** (`DailyAdWatchLimit = 3`), mức thưởng **`15` Điểm Xanh / lượt** (`AdWatchRewardPoints = 15`), phần trần phi giao dịch còn lại và cờ gói dịch vụ `isAdFree` / `currentTier`.
+* **Response `200 OK` (`AdRewardStatusDto`):**
+  ```json
+  {
+    "watchedToday": 1,
+    "dailyLimit": 3,
+    "remainingViews": 2,
+    "pointsPerView": 15,
+    "nextRewardPreview": 15,
+    "dailyCapRemaining": 85,
+    "walletBalance": 240,
+    "isAdFree": false,
+    "currentTier": "Basic"
+  }
+  ```
+
+#### `[STT 220]` `POST /api/v1/gamification/ads/claim` (`UserGamificationController.ClaimAdReward`)
+* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]`
+* **Request Body (`ClaimAdRewardRequest?` – Tùy chọn `EmptyBodyBehavior.Allow`):**
+  * `campaignId` (`string?`, tối đa `100` ký tự)
+  * `campaignTitle` (`string?`, tối đa `200` ký tự)
+  * `watchedSeconds` (`int`, `0..600`, mặc định `10` — bắt buộc `>= 10` giây `MinAdWatchSeconds`)
+* **Quy tắc & Idempotency:** Kiểm tra `watchedSeconds >= 10`, chưa vượt `3 lượt / ngày` (`SourceType == "SponsoredAd"` trong ngày ICT) và `dailyCapRemaining > 0`; cộng `min(15, dailyCapRemaining)` Điểm Xanh với `idempotencyKey = "AD_REWARD:{userId}:{yyyy-MM-dd}:{slot}"`.
+* **Responses:**
+  * `200 OK` (`MSG-GAM-08`): `AdRewardClaimResultDto { pointsAwarded, watchedToday, dailyLimit, remainingViews, limitedByDailyCap, walletBalance }`.
+  * `400 Bad Request`: `MSG-GEN-01` nếu `watchedSeconds < 10`; `MSG-GAM-05` (`BR-GAM-02`) nếu hết `3 lượt / ngày` hoặc đã chạm trần điểm phi giao dịch trong ngày.
+
+#### `[STT 221]` `POST /api/v1/points/blog-reading-claim` *(Alias: `POST /api/v1/gamification/points/blog-reading-claim`)*
+* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]` (`PointsAndRewardsController.ClaimBlogReading`)
+* **Request Body (`BlogReadingClaimDto`):** `{ "slug": "phan-loai-nhua-pet", "title": "..." }` (`title` tùy chọn).
+* **Mô tả & Idempotency:** Cộng **`+10` Điểm Xanh** (`blogRewardPoints = 10`, kẹp theo `dailyCapRemaining` trong ngày theo `BR-GAM-02`) một lần duy nhất cho mỗi bài viết (`idempotencyKey = "BLOG_READ:{userId:N}:{slug}"`, `SourceType = "BlogReading"`). Nếu đã nhận điểm cho `slug` này trước đó hoặc đã hết trần ngày, trả về `pointsAwarded = 0` và số dư ví hiện tại.
+* **Response `200 OK` (`BlogReadingClaimResultDto`):** `{ "pointsAwarded": 10, "walletBalance": 250 }`.
+
+#### `[STT 222]` `POST /api/v1/admin/gamification/points/grant` (`AdminGamificationController.GrantPoints`)
+* **Phân quyền:** `[Authorize(Roles = "Admin")]`
+* **Request Body (`AdminGrantPointsRequest`):**
+  * `userId` (`Guid`, bắt buộc, khác `Guid.Empty`)
+  * `points` (`long`, bắt buộc, `> 0`)
+  * `description` (`string?`, mặc định `"Cấp điểm điều chỉnh hệ thống"`)
+* **Mô tả:** Admin cấp Điểm Xanh điều chỉnh thủ công (`PointActionType.Adjustment`, `SourceType = "AdminGrant"`, `idempotencyKey = "ADMIN_GRANT:{guid}"`) cho tài khoản chỉ định và tự động ghi Audit Log `ADMIN_POINTS_GRANT` (`IAuditLogService`).
+* **Responses:**
+  * `200 OK` (`MSG-GAM-01`): `ApiResponse<WalletDto>` với số dư mới sau khi cấp.
+  * `400 Bad Request` (`MSG-AUTH-02`): Thiếu `userId` hoặc `points <= 0`.
+  * `503 Service Unavailable` (`MSG-GEN-01`): Nếu dịch vụ ví điểm chưa khả dụng.
 
 ---
 

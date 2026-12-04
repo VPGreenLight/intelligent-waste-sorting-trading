@@ -39,13 +39,13 @@ Phân hệ Phân loại rác thông minh của EcoLink bao gồm 2 tầng API ph
 | `204` | `GET` | `/health` | Internal / Infra | Kiểm tra trạng thái sức khỏe, phần cứng `CUDA/CPU`, danh sách model sẵn sàng và ngưỡng OOD. |
 | `205` | `GET` | `/api/v1/models` | Public (Internal) | Danh sách 5 mô hình AI (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `efficientnet_b0`, `mobilenet_v3`) và 10 lớp rác chuẩn (`CLASS_NAMES`). |
 | `206` | `GET` | `/api/v1/models/{model_id}` | Public (Internal) | Thông số kỹ thuật, kiến trúc mạng và benchmark của mô hình (hỗ trợ alias `yolov8_detect`, `yolov8n`). |
-| `207` | `POST` | `/api/v1/classify` | Core Backend / Test | Suy luận phân loại đa vật thể Two-Stage (`yolo26_detect` + `yolo26s_cls`), kiểm tra ngưỡng OOD `0.60`, trả `detected_objects` & `sorting_rule`. |
-| `208` | `POST` | `/api/v1/detect` | Core Backend / Test | Khoanh vùng Bounding Box từng món rác bằng `yolo26_detect` (ngưỡng mặc định `0.20`), đếm số lượng và trả ảnh Base64 đã vẽ khung. |
+| `207` | `POST` | `/api/v1/classify` | Core Backend / Test | Suy luận phân loại đa vật thể Two-Stage (`yolo26_detect` + `yolo26s_cls`), giới hạn ảnh `<= 10 MB`, kiểm tra ngưỡng OOD `0.60` & cờ `is_active` của quy tắc, trả `detected_objects` & `sorting_rule`. |
+| `208` | `POST` | `/api/v1/detect` | Core Backend / Test | Khoanh vùng Bounding Box từng món rác bằng `yolo26_detect` (giới hạn ảnh `<= 10 MB`, ngưỡng mặc định `0.20`), đếm số lượng và trả ảnh Base64 đã vẽ khung. |
 | `209` | `POST` | `/api/v1/classify/batch` | Benchmark / Staff | Phân loại hàng loạt nhiều file ảnh cùng lúc (mặc định `yolo26n_cls`) để đo hiệu năng (`avg_inference_time_ms`). |
 | `210` | `GET` | `/api/v1/samples` | Dev / QA | Liệt kê ảnh mẫu validation theo từng danh mục kèm `download_url`. |
 | `211` | `GET` | `/api/v1/samples/{category}/{filename}` | Dev / QA | Tải về file ảnh mẫu cụ thể phục vụ kiểm thử Swagger/Postman. |
 | `212` | `GET` | `/api/v1/rules` | Public (Internal) | Đọc toàn bộ quy tắc phân loại tĩnh (`rules.json`) và `confidence_threshold`. |
-| `213` | `PUT` | `/api/v1/rules` | Core Backend (`A-06`) | Đồng bộ/Upsert ngưỡng `confidence_threshold` và quy tắc hướng dẫn (`title`, `bin_color_name`, `instructions`, `handling_action`, `hazard_warning`). |
+| `213` | `PUT` | `/api/v1/rules` | Core Backend (`A-06`) | Đồng bộ/Upsert ngưỡng `confidence_threshold` và quy tắc hướng dẫn (`title`, `bin_color_name`, `instructions` [`string[]` hoặc `string` phân tách `|` / `\n`], `handling_action`, `hazard_warning`, `is_active`). |
 | `214` | `POST` | `/api/v1/feedback` | Core Backend (`U-04`) | Tiếp nhận mẫu phản hồi nhận diện sai lưu vào `feedback.json`. |
 | `215` | `GET` | `/api/v1/feedback` | Internal / Staff | Truy xuất danh sách log phản hồi sai trên AI Service. |
 | `216` | `POST` | `/api/v1/datasets/curate` | Core Backend (`S-03`) | Đóng gói tập dữ liệu `Train/Val/Test` kèm kiểm tra chống rò rỉ `SHA-256` (`BR-CLS-07`) và xuất `manifest.json`. |
@@ -60,20 +60,24 @@ Phân hệ Phân loại rác thông minh của EcoLink bao gồm 2 tầng API ph
 
 ### 2.1. Nhận diện rác qua ảnh & Tra cứu Hướng dẫn Phân loại (`POST /api/v1/waste-scan/classify`)
 
-* **Phân quyền:** `[Authorize]` *(yêu cầu JWT Bearer Token hoặc HttpOnly Cookie `accessToken` để ghi nhận `UserId` vào `WasteScanHistory` và bảng xếp hạng).*
+* **Phân quyền & Giới hạn Request:** `[Authorize]` *(yêu cầu JWT Bearer Token hoặc HttpOnly Cookie `accessToken` để ghi nhận `UserId` vào `WasteScanHistory` và bảng xếp hạng)*. Áp dụng `[RequestSizeLimit(12 * 1024 * 1024)]` ở tầng web server và kiểm tra chặt dung lượng file ảnh tối đa **`10 MB`** (`MaxScanImageBytes = 10 * 1024 * 1024`).
 * **Mô tả:** Endpoint trung tâm của chức năng Quét rác AI:
-  1. Kiểm tra file ảnh đính kèm và định dạng đuôi file (`.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp` – `BR-CLS-01`).
+  1. Kiểm tra file ảnh đính kèm (`file.Length > 0`, `file.Length <= 10 MB` — vượt ngưỡng trả `400 Bad Request` mã `MSG-CLS-04`) và định dạng đuôi file (`.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp` – `BR-CLS-01`).
   2. Kiểm tra mã mô hình yêu cầu (`yolo26_detect`, `yolo26s_cls`, `yolo26n_cls`, `yolo26s`, `yolo26n`, `yolo26`, `yolov8_detect`, `mobilenet_v3`, `efficientnet_b0`, `yolov8n`).
   3. Gửi luồng ảnh (`Stream`) sang AI Vision Service để suy luận Two-Stage YOLO26.
-  4. Kiểm tra cờ `isOutOfDistribution` hoặc `topPrediction.confidence < confidenceThreshold` (`0.60`):
-     * Nếu độ tin cậy `< 60%` (`BR-CLS-03`): Trả về cảnh báo không chắc chắn (`MSG-CLS-02`) và đặt `sortingGuide = null` để yêu cầu người dùng chụp lại hoặc chọn thủ công.
-     * Nếu độ tin cậy $\ge 60\%$ (`BR-CLS-02`, `BR-SRT-01`): Tự động tra cứu `WasteRuleEngineService` theo 10 `categoryCode` chuẩn (`battery`, `biological`, `cardboard`, `clothes`, `glass`, `metal`, `paper`, `plastic`, `shoes`, `trash`) để trả về màu thùng rác tiêu chuẩn, các bước sơ chế làm sạch, hành động gợi ý và cảnh báo an toàn (đặc biệt với nhóm không nhận thu mua thương mại như `battery`, `biological`, `trash`).
+  4. **Lọc danh mục `Inactive` & kiểm tra ngưỡng Out-of-Distribution (`confidenceThreshold = 0.60`):**
+     * Gắn `sortingGuide` cho từng vật thể trong `detectedObjects` qua `IWasteRuleEngineService.GetSortingGuideAsync`. Nếu một vật thể thuộc danh mục đã bị tắt (`Inactive`), backend đặt `sortingGuide = null`, `isPrimary = false`, `label = "unknown"`, `displayName = "Loại rác chưa hỗ trợ phân loại"`.
+     * Nếu vật thể chính (`topPrediction`) thuộc danh mục `Inactive`, hệ thống tự động fallback chọn vật thể `Active` có `confidence >= confidenceThreshold` cao nhất trong `detectedObjects` làm `TopPrediction` & `IsPrimary = true` (đẩy lên đầu danh sách). Nếu không còn vật thể `Active` hợp lệ nào, hệ thống ép `isOutOfDistribution = true`, `categorySummary = {}`, `topPrediction.label = "unknown"`, `sortingGuide = null` và trả về `200 OK` kèm mã `MSG-CLS-02`.
+     * Chỉ tính lại `categorySummary` và `detectedCount` trên các vật thể `Active` đạt `confidence >= confidenceThreshold`.
+  5. **Lưu vết lịch sử quét (`AiScanHistory`):** Chỉ thực hiện ghi nhận `RecordScanHistoryAsync` **sau bước kiểm tra OOD và lọc danh mục `Inactive`** nhằm bảo đảm trạng thái OOD, nhãn lưu lịch sử, quyền gửi feedback và điều kiện thưởng phân bón luôn nhất quán với kết quả trả về cho Client.
+     * Nếu độ tin cậy `< 60%` hoặc OOD (`BR-CLS-03`): Trả về `MSG-CLS-02` với `sortingGuide = null`.
+     * Nếu hợp lệ & độ tin cậy $\ge 60\%$ (`BR-CLS-02`, `BR-SRT-01`): Trả về `MSG-CLS-01` cùng `sortingGuide` (màu thùng rác tiêu chuẩn, các bước sơ chế làm sạch, hành động gợi ý và cảnh báo an toàn).
 
 #### a. Request Parameters (`multipart/form-data`)
 
 | Tên tham số | Vị trí | Kiểu dữ liệu | Bắt buộc | Giá trị hợp lệ / Mặc định | Mô tả |
 |:---|:---:|:---:|:---:|:---|:---|
-| `file` | Form-Data | `IFormFile` | **Có** | `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp` | Tệp hình ảnh vật phẩm rác cần nhận diện. |
+| `file` | Form-Data | `IFormFile` | **Có** | `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`<br>Dung lượng: `> 0 bytes` và `<= 10 MB` (`10,485,760 bytes`) | Tệp hình ảnh vật phẩm rác cần nhận diện. |
 | `model` | Form-Data | `string?` | Không | Mặc định: `"yolo26_detect"`<br>Hỗ trợ: `"yolo26_detect"`, `"yolo26s_cls"`, `"yolo26n_cls"`, `"efficientnet_b0"`, `"mobilenet_v3"` *(cùng alias `yolo26s`, `yolo26n`, `yolo26`, `yolov8_detect`, `yolov8n`)* | Mã mô hình AI muốn sử dụng để phân tích. |
 
 #### b. Response Parameters (`ApiResponse<WasteScanResponseDto>`)
@@ -207,6 +211,7 @@ Phân hệ Phân loại rác thông minh của EcoLink bao gồm 2 tầng API ph
 | **`200 OK`** | `MSG-CLS-01` | `MSG-CLS-03` (`BR-CLS-02`) | Phân loại thành công với độ tin cậy $\ge 60\%$ | `"Nhận diện thành công loại rác: {DisplayName} với độ tin cậy {Confidence}% (Mô hình: {model})."` |
 | **`200 OK`** | `MSG-CLS-02` | `MSG-CLS-04` (`BR-CLS-03`) | Ảnh thuộc diện OOD hoặc độ tin cậy `< 60%` | `"Hệ thống không nhận diện chắc chắn (> 60%) hoặc vật thể không thuộc nhóm rác hỗ trợ. Vui lòng chụp lại hình ảnh ở góc rõ hơn."` |
 | **`400 Bad Request`** | `MSG-CLS-04` | `BR-CLS-01` | Không đính kèm `file` hoặc `file.Length == 0` | `"Vui lòng tải lên file ảnh hợp lệ."` |
+| **`400 Bad Request`** | `MSG-CLS-04` | `BR-CLS-01` | Dung lượng file vượt quá `10 MB` (`10,485,760 bytes`) | `"Kích thước ảnh tải lên vượt quá giới hạn tối đa 10 MB."` |
 | **`400 Bad Request`** | `MSG-CLS-05` | `MSG-CLS-01` (`BR-CLS-01`) | Đuôi file không thuộc `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp` | `"Tập tin tải lên phải là hình ảnh hợp lệ (.jpg, .jpeg, .png, .webp)."` |
 | **`400 Bad Request`** | `MSG-CLS-06` | — | Tham số `model` không nằm trong danh sách mô hình hỗ trợ | `"Mô hình '{model}' không tồn tại. Danh sách mô hình hỗ trợ: yolo26_detect, yolo26s_cls, yolo26n_cls, yolo26s, yolo26n, yolo26, yolov8_detect, mobilenet_v3, efficientnet_b0, yolov8n."` |
 | **`400 Bad Request`** | `MSG-CLS-03` | `MSG-CLS-05` | AI Vision Service không phản hồi hoặc ảnh bị hỏng byte | `"Không thể phân tích hình ảnh từ AI Vision Service."` |
@@ -352,12 +357,13 @@ Không có tham số đầu vào.
 ### 3.1. Khoanh vùng Vật thể Rác bằng Object Detection (`POST /api/v1/detect`)
 
 * **Mô tả:** Sử dụng mô hình **YOLO26 Object Detection (`yolo26_detect`)** để tự động định vị tọa độ khung chữ nhật (`bbox: [x1, y1, x2, y2]`) của từng món rác trong một bức ảnh có nhiều vật thể, chấm điểm ưu tiên tâm khung ngắm (`center_score` / `is_primary`), thống kê số lượng từng loại theo 10 danh mục chuẩn và trả về ảnh đã vẽ khung Bounding Box dưới dạng chuỗi `Base64 Data URL`.
+* **Kiểm tra đầu vào (`MAX_IMAGE_SIZE_BYTES = 10 MB`):** Cả `POST /api/v1/classify` và `POST /api/v1/detect` tại AI Vision Microservice đều từ chối file rỗng hoặc vượt quá `10 MB` với HTTP `400 Bad Request` (`"Kích thước ảnh tải lên vượt quá giới hạn tối đa 10 MB."`). Ngoài ra, `POST /api/v1/classify` kiểm tra thuộc tính `is_active` trong `rules.json`: nếu danh mục dự đoán có `is_active === false`, AI Service đánh dấu `is_ood = true` và `rule_info = null`.
 
 #### a. Request Parameters (`multipart/form-data`)
 
 | Tên tham số | Vị trí | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 |:---|:---:|:---:|:---:|:---:|:---|
-| `file` | Form-Data | `UploadFile` | **Có** | — | Tệp ảnh chứa một hoặc nhiều món rác (`.jpg`, `.png`, `.webp`). |
+| `file` | Form-Data | `UploadFile` | **Có** | — | Tệp ảnh chứa một hoặc nhiều món rác (`.jpg`, `.png`, `.webp`, tối đa `10 MB`). |
 | `confidence_threshold` | Form-Data | `float` | Không | `0.20` | Ngưỡng độ tự tin tối thiểu để vẽ khung phát hiện vật thể (`0.0 - 1.0`). |
 
 #### b. Response Parameters (`WasteDetectionResponse`)
@@ -462,11 +468,12 @@ Không có tham số đầu vào.
 |:---|:---:|:---:|:---|
 | `category` | `string?` | Không | Mã danh mục rác cần sửa (VD: `"plastic"`, `"battery"`). |
 | `bin_color_name` | `string?` | Không | Tên màu thùng rác mới. |
-| `instructions` | `string[]?` | Không | Danh sách các bước hướng dẫn sơ chế mới. |
+| `instructions` | `string[] \| string?` | Không | Danh sách các bước hướng dẫn sơ chế mới (`List[str]`), hoặc chuỗi `str` phân tách theo dấu `|` hoặc xuống dòng `\n` (AI Service tự động chuẩn hóa thành mảng). |
 | `confidence_threshold` | `float?` | Không | Ngưỡng OOD mới (VD: `0.65`). |
 | `title` | `string?` | Không | Tiêu đề quy tắc phân loại (đồng bộ từ Core Backend `PATCH .../publish`). |
 | `handling_action` | `string?` | Không | Hành động gợi ý xử lý / tái chế. |
 | `hazard_warning` | `string?` | Không | Cảnh báo an toàn lao động hoặc xử lý chất thải nguy hại. |
+| `is_active` | `boolean?` | Không | Trạng thái kích hoạt của quy tắc phân loại (`true`/`false`); khi `false`, `/api/v1/classify` coi nhóm rác này là OOD. |
 
 #### b. Ví dụ Response (`200 OK`):
 ```json

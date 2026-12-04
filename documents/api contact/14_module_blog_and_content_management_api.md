@@ -2,7 +2,7 @@
 ## PHÂN HỆ M-14 / FE-16: QUẢN TRỊ BÀI VIẾT BLOG & NỘI DUNG TRUYỀN THÔNG (`BLOG & CONTENT MANAGEMENT`)
 
 * **Dự án:** EcoLink – Intelligent Waste Sorting & Trading Platform (`SEP490_G141`)
-* **Phiên bản tài liệu:** `v2.7.0` (Cập nhật đồng bộ với mã nguồn `Ecolink.WebApi` / `.NET 10` & PostgreSQL 16 + Cloudflare R2)
+* **Phiên bản tài liệu:** `v2.8.0` (Cập nhật đồng bộ ngày `04/12/2026` với mã nguồn `Ecolink.WebApi` / `.NET 10` & PostgreSQL 16 + Cloudflare R2)
 * **Use Cases bao phủ:**
   * `G-01`: Browse Public Eco Blogs (*Khách / Người dân xem danh sách bài đã xuất bản, lọc theo từ khóa hoặc tag và đọc theo slug*)
   * `S-08`: Create Blog Post (*Staff `[MANAGE_BLOG]` tải ảnh Cloudflare R2, xem bài viết, soạn bản nháp, sửa, xóa nháp, nộp duyệt & thu hồi bài*)
@@ -59,6 +59,7 @@
 #### `[STT 159]` `GET /api/v1/blogs/{slug}`
 * **Response `200 OK` (`PublicBlogPostDto`):** `id`, `title`, `slug`, `summary`, `content`, `coverImageUrl`, `tags`, `authorName`, `publishedAt` (ẩn hoàn toàn các trường kiểm duyệt nội bộ như `rejectionReason`, `status`).
 * **Response `404 Not Found`:** Nếu slug không tồn tại hoặc bài viết chưa `Approved` (`Draft` / `Pending_Approval`).
+* **Liên kết Gamification (`STT 221`):** Sau khi người dùng đã đăng nhập đọc hoàn tất bài viết trên trang công khai, Frontend gọi `POST /api/v1/points/blog-reading-claim` (đặc tả chi tiết tại [`13_module_gamification_and_rewards_api.md`](./13_module_gamification_and_rewards_api.md#stt-221-post-apiv1pointsblog-reading-claim-alias-post-apiv1gamificationpointsblog-reading-claim)) kèm `{ slug, title? }` để cộng **`+10` Điểm Xanh** idempotent.
 
 ### 2.2. Nhóm Soạn thảo & Quản lý Bài viết Staff (`StaffBlogController` — `STT 160–167`)
 

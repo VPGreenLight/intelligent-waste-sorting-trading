@@ -21,12 +21,12 @@
 | STT | Inventory ID | Phương thức | Endpoint URI | Quyền truy cập (`[Authorize]`) | Use Case | Chức năng nghiệp vụ | Mã thông báo / Quy tắc |
 |:---:|:---:|:---:|:---|:---:|:---:|:---|:---|
 | 1 | `055` | `POST` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt/upload-proof` | `Recycler`, `Collector` | `R-06` | Tải ảnh chụp đồng hồ cân phế liệu (`jpg`, `png`, `webp`, tối đa `10 MB`) lên Cloudflare R2 trước khi lập biên nhận (`BR-HND-04`). | `200 OK`, `BR-HND-04`, `MSG-CLS-01` |
-| 2 | `056` | `POST` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt/preview` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Xem trước biên nhận số (không lưu CSDL): tính thành tiền từng dòng, tổng khối lượng, tổng tiền, điểm thưởng dự kiến và kiểm tra độ lệch khối lượng $> 20\%$ (`MSG-HND-04`). | `BR-HND-02`, `BR-HND-03`, `BR-HND-04`, `BR-HND-05`, `MSG-HND-04` |
+| 2 | `056` | `POST` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt/preview` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Xem trước biên nhận số (không lưu CSDL): tính thành tiền từng dòng, tổng khối lượng, tổng tiền (`points = 0`, `pointsCredited = false`) và kiểm tra độ lệch khối lượng $> 20\%$ (`MSG-HND-04`). | `BR-HND-02`, `BR-HND-03`, `BR-HND-04`, `BR-HND-05`, `MSG-HND-04` |
 | 3 | `057` | `POST` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Phát hành biên nhận số chính thức (`RCP-yyyy-NNNN`), khóa cứng đơn giá giao dịch (`AgreedPricePerKg`), lưu 1–5 ảnh đồng hồ cân (`BR-HND-04`) và chuyển đơn sang `AwaitingConfirmation`. | `201 Created`, `BR-HND-04`, `BR-HND-05`, `AF-01`, `EF-02`, `MSG-HND-04` |
 | 4 | `058` | `GET` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Cơ sở thu gom xem lại chi tiết biên nhận điện tử đã phát hành cho đơn bàn giao. | `200 OK`, `BR-HND-03`, `MSG-NOT-FOUND` |
 | 5 | `059` | `GET` | `/api/v1/recycler/transactions` | `Recycler`, `Collector` | `U-12` | Xem lịch sử các giao dịch thu mua đã hoàn tất của cơ sở thu gom, hỗ trợ lọc theo khoảng ngày (`from`, `to`), `search` và phân trang. | `200 OK` |
-| 6 | `060` | `GET` | `/api/v1/handover-requests/{requestId:guid}/receipt` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân tra cứu chi tiết biên nhận, ảnh minh chứng đồng hồ cân, cảnh báo lệch khối lượng (`MSG-HND-04`) và điểm xanh sẽ nhận trước khi xác nhận. | `200 OK`, `BR-HND-04`, `MSG-HND-04`, `MSG-NOT-FOUND` |
-| 7 | `061` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân xác nhận đã nhận đủ tiền và hoàn tất giao dịch (`Completed`). Khóa biên nhận (`BR-HND-07`), cộng điểm xanh (`BR-GAM-01`) và đồng bộ `TradeOrder` + `ChatMessage` System. | `200 OK`, `BR-HND-04`, `BR-HND-07`, `BR-GAM-01`, `MSG-HND-03` |
+| 6 | `060` | `GET` | `/api/v1/handover-requests/{requestId:guid}/receipt` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân tra cứu chi tiết biên nhận, ảnh minh chứng đồng hồ cân và cảnh báo lệch khối lượng (`MSG-HND-04`) trước khi xác nhận. | `200 OK`, `BR-HND-04`, `MSG-HND-04`, `MSG-NOT-FOUND` |
+| 7 | `061` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân xác nhận đã nhận đủ tiền và hoàn tất giao dịch (`Completed`). Khóa biên nhận (`BR-HND-07`), ghi nhận `TotalRecycledKg`, tặng **`+2` túi phân bón Cây ảo** (`0` Điểm Xanh – `BR-GAM-01`) và đồng bộ `TradeOrder` + `ChatMessage` System. | `200 OK`, `BR-HND-04`, `BR-HND-07`, `BR-GAM-01`, `MSG-HND-03` |
 | 8 | `062` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/dispute` | `User`, `Citizen` (Chủ đơn) | `U-09`, `U-11` | Người dân báo cáo sai lệch biên nhận/số cân sang `Disputed` kèm `reason` và tối đa `5` `evidencePhotoUrls` để Staff thẩm định (`MSG-DSP-01`). | `200 OK`, `MSG-DSP-01` |
 | 9 | `063` | `GET` | `/api/v1/transactions` | `User`, `Citizen` | `U-12` | Xem lịch sử các giao dịch đã hoàn tất của người dân, hỗ trợ lọc theo khoảng ngày (`from`, `to`), `search`, phân trang và thống kê tổng lũy kế. | `200 OK` |
 
@@ -36,7 +36,7 @@
 
 | Mã Job | Class Thực thi | Chu kỳ quét | Ngưỡng Timeout | Mô tả Nghiệp vụ |
 |:---:|:---|:---:|:---:|:---|
-| **`JOB-01`** | [`ReceiptAutoCompleteJob.cs`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.Backend/Ecolink.WebApi/Services/ReceiptAutoCompleteJob.cs) | `60 phút / lần` | `48 giờ` (`ConfirmationTimeout`) | Tìm các biên nhận đang ở trạng thái `AwaitingConfirmation` có `CreatedAt < UtcNow - 48h` (người dân quên bấm xác nhận) và tự động hoàn tất giao dịch (`Completed`), khóa biên nhận (`BR-HND-07`) và cộng điểm thưởng xanh cho cả hai bên (`BR-GAM-01`). |
+| **`JOB-01`** | [`ReceiptAutoCompleteJob.cs`](file:///c:/Projects/EcoLink/intelligent-waste-sorting-trading/src/Ecolink.Backend/Ecolink.WebApi/Services/ReceiptAutoCompleteJob.cs) | `60 phút / lần` | `48 giờ` (`ConfirmationTimeout`) | Tìm các biên nhận đang ở trạng thái `AwaitingConfirmation` có `CreatedAt < UtcNow - 48h` (người dân quên bấm xác nhận) và tự động hoàn tất giao dịch (`Completed`), khóa biên nhận (`BR-HND-07`), ghi nhận `TotalRecycledKg` và tặng `+2` túi phân bón Cây ảo (`0` Điểm Xanh – `BR-GAM-01`). |
 
 ---
 
@@ -50,16 +50,16 @@
    * Cơ sở thu gom bắt buộc nhập khối lượng cân thực tế (`actualWeightKg > 0`, tối đa `2` chữ số thập phân) cho **tất cả các dòng phế liệu đã có trong yêu cầu ban đầu** (`EF-02`).
    * **Khóa đơn giá giao dịch (`Transaction Price Locking`):** Nếu dòng phế liệu đã có `AgreedPricePerKg` (chốt qua Chatbox thương lượng), hệ thống dùng đơn giá đó; nếu chưa có, hệ thống lấy `PricePerKg` hiện tại trong `recycler_price_list` của cơ sở và khóa cứng vào `HandoverRequestItem.AgreedPricePerKg`.
    * **Hỗ trợ thêm phế liệu phát sinh tại chỗ (`AF-01`):** Nếu khi cân thực tế người dân bán thêm loại phế liệu chưa khai báo trong đơn ban đầu, `Recycler` gửi phần tử có `itemId = null` kèm `wasteCategoryId` (phải nằm trong bảng giá `Active` của cơ sở và không trùng với loại đã có). Hệ thống tự động tạo thêm dòng `HandoverRequestItem` với `estimatedWeightKg = 0`, `isExtra = true` và `itemNote = "Phát sinh khi cân tại chỗ"`.
-   * **Thanh toán ngoài hệ thống (`BR-HND-05`):** Tiền thu mua phế liệu (`totalAmountCash = SUM(round(actualWeightKg * unitPricePerKg))`) được hai bên thanh toán trực tiếp bằng tiền mặt hoặc chuyển khoản tại điểm cân; hệ thống EcoLink chỉ ghi nhận số liệu trên biên nhận số để đối soát và tích điểm.
+   * **Thanh toán ngoài hệ thống (`BR-HND-05`):** Tiền thu mua phế liệu (`totalAmountCash = SUM(round(actualWeightKg * unitPricePerKg))`) được hai bên thanh toán trực tiếp bằng tiền mặt hoặc chuyển khoản tại điểm cân; hệ thống EcoLink chỉ ghi nhận số liệu trên biên nhận số để đối soát và tích lũy khối lượng tái chế.
 3. **Cảnh báo độ lệch khối lượng vượt ngưỡng $20\%$ (`MSG-HND-04`):**
    * Hệ thống tính độ lệch phần trăm giữa tổng khối lượng thực tế và tổng khối lượng ước tính trên các dòng ban đầu:
      $$\text{DeviationPercent} = \text{Round}\left(\frac{\sum \text{Actual}_{\text{listed}} - \sum \text{Estimated}_{\text{listed}}}{\sum \text{Estimated}_{\text{listed}}} \times 100,\ 2\right)$$
    * Nếu $|\text{DeviationPercent}| > 20\%$ (`DeviationThresholdPercent = 20`), hệ thống bật cờ `hasDeviationWarning = true` và trả về `messageCode = "MSG-HND-04"` để cảnh báo trên màn hình của cả hai bên (chỉ cảnh báo minh bạch, không chặn phát hành biên nhận).
-4. **Tính bất biến sau hoàn tất & Cơ chế chống cộng điểm trùng (`BR-HND-07`, `BR-GAM-01`):**
+4. **Tính bất biến sau hoàn tất & Cơ chế chống ghi nhận trùng (`BR-HND-07`, `BR-GAM-01`):**
    * Khi người dân bấm **Xác nhận** (`POST .../receipt/confirm`) hoặc khi `JOB-01` tự động hoàn tất sau `48 giờ`:
-     * Hệ thống thực thi câu lệnh nguyên tử `ExecuteUpdateAsync` với điều kiện `WHERE Id = @requestId AND Status = 'AwaitingConfirmation'`. Nếu cả người dân và `JOB-01` chạy đồng thời, chỉ đúng **1 tác vụ** chuyển trạng thái thành công sang `Completed`, đảm bảo tuyệt đối không bao giờ cộng điểm 2 lần.
+     * Hệ thống thực thi câu lệnh nguyên tử `ExecuteUpdateAsync` với điều kiện `WHERE Id = @requestId AND Status = 'AwaitingConfirmation'`. Nếu cả người dân và `JOB-01` chạy đồng thời, chỉ đúng **1 tác vụ** chuyển trạng thái thành công sang `Completed`, đảm bảo tuyệt đối không bao giờ xử lý hoàn tất 2 lần.
      * Sau khi chuyển sang `Completed`, biên nhận bị khóa vĩnh viễn (`isLocked = true`, `canConfirm = false` – `BR-HND-07`), mọi thao tác chỉnh sửa hoặc xác nhận lại đều bị từ chối.
-     * Hệ thống tính điểm thưởng theo công thức `points = Round(totalWeightKg * 10)` (`PointsPerKg = 10`) và gọi `IGamificationService.AwardPointsForRecyclingAsync` để cộng điểm xanh & nâng cấp Cây ảo cho **cả Người dân và Cơ sở thu gom** (`BR-GAM-01`).
+     * **Quy tắc phần thưởng giao dịch (`PointsPerKg = 0` – `BR-GAM-01`):** Hoàn tất giao dịch bàn giao **không cộng Điểm Xanh** (`points = 0`, `pointsCredited = false`, `pointsAwarded = 0`). Thay vào đó, `IGamificationService.AwardPointsForRecyclingAsync` cộng dồn khối lượng tái chế `TotalRecycledKg` vào `UserEcoProfiles` của **cả Người dân và Cơ sở thu gom**, đồng thời `IPointsService.AwardHandoverPointsAsync` tặng **`+2` túi phân bón Cây ảo** (`TreeCareShared.AwardHandoverFertilizerAsync`) cho người dân (idempotent theo `receipt.Id`).
 
 ---
 
@@ -69,7 +69,7 @@
 
 ### 3.1. Xem trước Biên nhận Số trước khi Phát hành (`POST /api/v1/recycler/handover-requests/{requestId:guid}/receipt/preview`)
 
-* **Mô tả:** Cho phép cơ sở thu gom kiểm tra trước bảng tính thành tiền từng hạng mục, tổng khối lượng, tổng số tiền cần thanh toán cho người dân, số điểm thưởng dự kiến và cảnh báo chênh lệch khối lượng (`MSG-HND-04`) trước khi bấm phát hành chính thức (`Use Case R-06`). Không ghi dữ liệu vào CSDL (`receiptId = null`).
+* **Mô tả:** Cho phép cơ sở thu gom kiểm tra trước bảng tính thành tiền từng hạng mục, tổng khối lượng, tổng số tiền cần thanh toán cho người dân và cảnh báo chênh lệch khối lượng (`MSG-HND-04`) trước khi bấm phát hành chính thức (`Use Case R-06`). Không ghi dữ liệu vào CSDL (`receiptId = null`; `points = 0`, `pointsCredited = false`).
 * **Phân quyền:** `[Authorize(Roles = "Recycler,Collector")]`
 
 #### a. Request Parameters (`application/json` – `CreateReceiptRequest`)
@@ -165,7 +165,7 @@
     "deviationPercent": 25.81,
     "hasDeviationWarning": true,
     "deviationMessage": "Khối lượng xác nhận chênh lệch so với thỏa thuận hơn 20%. Vui lòng kiểm tra trước khi xác nhận.",
-    "points": 225,
+    "points": 0,
     "pointsCredited": false,
     "scaleProofPhotoUrls": [
       "https://pub-44be889e3c6b4fd4ae0e2cca3ac1fdd2.r2.dev/scale-proofs/scale_pet_01.jpg",
@@ -211,8 +211,8 @@
 | `deviationPercent` | `decimal` | Phần trăm chênh lệch giữa khối lượng thực tế và ước tính (`%`). |
 | `hasDeviationWarning` | `boolean` | `true` nếu `|deviationPercent| > 20%` (`MSG-HND-04`). |
 | `deviationMessage` | `string?` | Nội dung cảnh báo khi lệch quá `20%`. |
-| `points` | `long` | Số điểm thưởng xanh (`10 điểm / kg`) sẽ được cộng hoặc đã cộng. |
-| `pointsCredited` | `boolean` | `true` nếu điểm thưởng đã được cộng vào ví điểm của hai bên (`ConfirmedByUserAt != null`). |
+| `points` | `long` | Số Điểm Xanh từ giao dịch bàn giao (`PointsPerKg = 0`, luôn là `0`; thay vào đó giao dịch hoàn tất tặng `+2` túi phân bón Cây ảo). |
+| `pointsCredited` | `boolean` | Trạng thái ghi nhận Điểm Xanh từ giao dịch (luôn là `false` vì không cộng Điểm Xanh trực tiếp từ giao dịch). |
 | `scaleProofPhotoUrls` | `string[]` | Danh sách `1..5` URL ảnh chụp mặt đồng hồ cân (`BR-HND-04`). |
 | `receiptImageUrl` | `string?` | URL ảnh chụp biên nhận giấy (nếu có). |
 | `createdAt` | `string? (ISO 8601)` | Thời điểm phát hành biên nhận (UTC). |
@@ -234,7 +234,7 @@
 
 ### 3.4. Người dân Xem Chi tiết Biên nhận Số (`GET /api/v1/handover-requests/{requestId:guid}/receipt`)
 
-* **Mô tả:** Người dân mở biên nhận do cơ sở thu gom vừa phát hành để kiểm tra đối chiếu khối lượng cân thực tế, ảnh chụp đồng hồ cân, thành tiền và số điểm xanh sẽ nhận (`Use Case U-09`).
+* **Mô tả:** Người dân mở biên nhận do cơ sở thu gom vừa phát hành để kiểm tra đối chiếu khối lượng cân thực tế, ảnh chụp đồng hồ cân và thành tiền trước khi xác nhận (`Use Case U-09`).
   * Nếu biên nhận có `hasDeviationWarning == true`, API tự động trả kèm `messageCode = "MSG-HND-04"` và `message = data.DeviationMessage` để giao diện hiển thị hộp cảnh báo nổi bật.
 * **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
 
@@ -245,7 +245,7 @@
 * **Mô tả:** Sau khi kiểm tra biên nhận và nhận đủ tiền thanh toán trực tiếp từ cơ sở thu gom, người dân bấm nút **"Xác nhận đã nhận tiền & Hoàn tất"** (`Use Case U-09`):
   * Chuyển trạng thái đơn bàn giao sang `"Completed"` một cách nguyên tử.
   * Ghi nhận `ConfirmedByUserAt = UtcNow`, khóa vĩnh viễn biên nhận (`isLocked = true`, `canConfirm = false` – `BR-HND-07`).
-  * Tính và lưu `PointsAwarded = Round(totalWeightKg * 10)`, đồng thời gọi `IGamificationService.AwardPointsForRecyclingAsync` để cộng điểm thưởng xanh cho **cả Người dân và Cơ sở thu gom** (`BR-GAM-01`).
+  * Lưu `PointsAwarded = 0` (`PointsPerKg = 0`), gọi `IGamificationService.AwardPointsForRecyclingAsync` để đồng bộ `TotalRecycledKg` cho **cả Người dân và Cơ sở thu gom**, đồng thời gọi `IPointsService.AwardHandoverPointsAsync` tặng **`+2` túi phân bón Cây ảo** cho người dân (`BR-GAM-01`, idempotent theo `receiptId`).
 * **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
 
 #### a. Request Parameters
@@ -294,8 +294,8 @@
     "deviationPercent": 0.0,
     "hasDeviationWarning": false,
     "deviationMessage": null,
-    "points": 155,
-    "pointsCredited": true,
+    "points": 0,
+    "pointsCredited": false,
     "scaleProofPhotoUrls": [
       "https://pub-44be889e3c6b4fd4ae0e2cca3ac1fdd2.r2.dev/scale-proofs/scale_pet_01.jpg"
     ],
@@ -352,13 +352,13 @@
 | `items[].categories` | `string[]` | Danh sách tên các loại phế liệu đã bàn giao trong đơn. |
 | `items[].totalWeightKg` | `decimal` | Tổng khối lượng cân thực tế của giao dịch (`kg`). |
 | `items[].totalAmountCash` | `decimal` | Tổng số tiền của giao dịch (`VND`). |
-| `items[].pointsAwarded` | `long` | Số điểm xanh đã nhận từ giao dịch này. |
+| `items[].pointsAwarded` | `long` | Số Điểm Xanh ghi nhận trên giao dịch (`0` theo quy tắc `PointsPerKg = 0`). |
 | `page` | `int` | Trang hiện tại. |
 | `pageSize` | `int` | Kích thước trang. |
 | `totalCount` | `int` | Tổng số giao dịch thỏa mãn điều kiện lọc. |
 | `totalWeightKg` | `decimal` | Tổng khối lượng lũy kế trên toàn bộ kết quả lọc (`kg`). |
 | `totalAmountCash` | `decimal` | Tổng giá trị tiền lũy kế trên toàn bộ kết quả lọc (`VND`). |
-| `totalPoints` | `long` | Tổng điểm thưởng xanh lũy kế trên toàn bộ kết quả lọc. |
+| `totalPoints` | `long` | Tổng Điểm Xanh lũy kế từ các giao dịch đã lọc (`0` với giao dịch mới theo `PointsPerKg = 0`). |
 
 ##### Ví dụ Response Thành công (`200 OK`):
 ```json
@@ -381,7 +381,7 @@
         ],
         "totalWeightKg": 15.5,
         "totalAmountCash": 76500,
-        "pointsAwarded": 155
+        "pointsAwarded": 0
       }
     ],
     "page": 1,
@@ -389,7 +389,7 @@
     "totalCount": 1,
     "totalWeightKg": 15.5,
     "totalAmountCash": 76500,
-    "totalPoints": 155
+    "totalPoints": 0
   },
   "errors": null,
   "timestamp": "2026-11-10T03:00:00Z"
@@ -428,9 +428,9 @@
 * **Đồng bộ Liên phân hệ (`HandoverTradeSyncHelper.SyncReceiptCompletionAsync`):**
   Khi người dân bấm `Confirm` (`STT 061`) hoặc `JOB-01` tự động hoàn tất biên nhận:
   1. Cập nhật `TradeOrder.Status = Completed` và `UpdatedAt = now` (nếu có `TradeOrder` gắn cùng `requestId`).
-  2. Tự động khởi tạo bản ghi `TransactionReceipt` (nếu chưa tồn tại) khớp `ActualWeightKg`, `UnitPrice`, `TotalAmountCash`, `PointsAwarded`, `QrSecurityCode = ReceiptCode`.
-  3. Ghi thêm 1 tin nhắn `ChatMessageType.System` vào phòng chat thương lượng tổng kết khối lượng, thành tiền và Điểm Xanh thưởng (`MSG-HND-03`).
-  4. Cộng dồn `TotalRecycledKg`, `CurrentGreenPoints`, `TotalLifetimePoints`, `TreeLevel` xuống bảng `user_eco_profiles` cho cả người dân lẫn cơ sở thu gom (`BR-GAM-01`).
+  2. Tự động khởi tạo bản ghi `TransactionReceipt` (nếu chưa tồn tại) khớp `ActualWeightKg`, `UnitPrice`, `TotalAmountCash`, `PointsAwarded = 0`, `QrSecurityCode = ReceiptCode`.
+  3. Ghi thêm 1 tin nhắn `ChatMessageType.System` vào phòng chat thương lượng tổng kết khối lượng và thành tiền (`MSG-HND-03`).
+  4. Đồng bộ khối lượng tái chế `TotalRecycledKg` vào bảng `user_eco_profiles` cho cả người dân lẫn cơ sở thu gom và tặng **`+2` túi phân bón Cây ảo** (`0` Điểm Xanh – `BR-GAM-01`).
 
 ---
 

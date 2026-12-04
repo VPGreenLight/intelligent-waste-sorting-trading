@@ -94,6 +94,11 @@
 | `currentGreenPoints` | `integer` | Số dư Điểm Xanh hiện có (`0` khi mới tạo). |
 | `treeLevel` | `integer` | Cấp độ Cây ảo hiện tại (`1` khi mới tạo). |
 | `totalRecycledKg` | `decimal` | Tổng khối lượng rác tái chế đã bàn giao thành công (`0.0`). |
+| `currentTier` | `string` | Hạng gói dịch vụ hiện tại (`"Basic"`, `"Standard"`, `"Pro"` / `"VIP"`). |
+| `isAdFree` | `boolean` | `true` nếu người dùng đang có gói miễn quảng cáo (`ServicePackage`). |
+| `hasVerifiedBadge` | `boolean` | `true` nếu cơ sở thu gom được cấp huy hiệu xác thực nổi bật. |
+| `isFeaturedMapMarker` | `boolean` | `true` nếu cơ sở thu gom được ghim nổi bật trên bản đồ GPS. |
+| `permissions` | `string[]` | Danh sách mã quyền RBAC đối với tài khoản `Staff` (`VERIFY_RECYCLER`, `HANDLE_COMPLAINT`, `MANAGE_INVENTORY`, `REVIEW_AI`, `CURATE_DATASET`, `MANAGE_BLOG`, `MANAGE_ACCOUNTS`); rỗng (`[]`) với `Citizen`/`Recycler` hoặc `Admin`. |
 
 ##### Ví dụ Response Thành công (`201 Created`):
 ```json
@@ -119,7 +124,12 @@
       "isGoogleAuth": false,
       "currentGreenPoints": 0,
       "treeLevel": 1,
-      "totalRecycledKg": 0
+      "totalRecycledKg": 0,
+      "currentTier": "Basic",
+      "isAdFree": false,
+      "hasVerifiedBadge": false,
+      "isFeaturedMapMarker": false,
+      "permissions": []
     },
     "message": "Tạo tài khoản thành công! Vui lòng kiểm tra email để xác minh tài khoản.",
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -371,7 +381,8 @@
   "currentTier": "Basic",
   "isAdFree": false,
   "hasVerifiedBadge": false,
-  "isFeaturedMapMarker": false
+  "isFeaturedMapMarker": false,
+  "permissions": []
 }
 ```
 
