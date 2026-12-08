@@ -1,19 +1,51 @@
 {
-  "total_scans": 761,
+  "total_scans": 765,
   "categories": {
     "cardboard": 134,
     "metal": 12,
     "glass": 14,
-    "plastic": 36,
+    "plastic": 37,
     "paper": 106,
     "trash": 4,
     "battery": 12,
     "biological": 2,
-    "clothes": 7,
+    "clothes": 10,
     "shoes": 3
   },
   "ood_count": 448,
   "recent": [
+    {
+      "category": "plastic",
+      "confidence": 82.3,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 332.02,
+      "timestamp": "2026-12-05 14:47:27"
+    },
+    {
+      "category": "clothes",
+      "confidence": 79.5,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 354.48,
+      "timestamp": "2026-12-05 14:47:09"
+    },
+    {
+      "category": "clothes",
+      "confidence": 79.5,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 279.92,
+      "timestamp": "2026-12-05 14:44:59"
+    },
+    {
+      "category": "clothes",
+      "confidence": 71.9,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 1286.52,
+      "timestamp": "2026-12-05 14:03:58"
+    },
     {
       "category": "cardboard",
       "confidence": 52.8,
@@ -181,39 +213,7 @@
       "model": "yolo26_detect",
       "latency_ms": 188.02,
       "timestamp": "2026-12-04 12:01:32"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 44.6,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 202.01,
-      "timestamp": "2026-12-04 12:01:31"
-    },
-    {
-      "category": "plastic",
-      "confidence": 28.3,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 173.02,
-      "timestamp": "2026-12-04 12:01:31"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 44.0,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 188.44,
-      "timestamp": "2026-12-04 12:01:30"
-    },
-    {
-      "category": "paper",
-      "confidence": 36.5,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 193.18,
-      "timestamp": "2026-12-04 12:01:29"
     }
   ],
-  "avg_latency_ms": 629.59
+  "avg_latency_ms": 629.24
 }
