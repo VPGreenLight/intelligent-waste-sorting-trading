@@ -4,8 +4,8 @@
 **Vai trò tham gia (RBAC):**
 - `Public / [AllowAnonymous]`: `GET /api/v1/gamification/leaderboard`, `GET /api/v1/gamification/gifts`.
 - `Authenticated` (mọi role có token): `GET /api/v1/gamification/profile/me`, `GET /api/v1/gamification/profile/{userId:guid}`.
-- `User, Citizen, Recycler, Collector`: Điểm danh (`check-in`), Quảng cáo tài trợ (`ads`), Ví điểm & Sổ cái (`points`), Đổi quà (`gifts/{id}/redeem`, `redemptions`).
-- `User, Citizen` Only (`BR-GAM-08`): Cây Ảo (`tree/me`, `tree/care`, `tree/harvest`, `tree/upgrade`, alias `virtual-tree/*`) và Eco Fact (`eco-facts`).
+- `User, Recycler, Collector`: Điểm danh (`check-in`), Quảng cáo tài trợ (`ads`), Ví điểm & Sổ cái (`points`), Đổi quà (`gifts/{id}/redeem`, `redemptions`).
+- `User` Only (`BR-GAM-08`): Cây Ảo (`tree/me`, `tree/care`, `tree/harvest`, `tree/upgrade`, alias `virtual-tree/*`) và Eco Fact (`eco-facts`).
 - `Staff / Admin` có `[HasPermission(StaffPermissions.ManageInventory)]` (`MANAGE_INVENTORY`): toàn bộ `StaffGamificationController` (`S-09`, `S-10`).
 - `Admin Only` (`[Authorize(Roles = "Admin")]`): toàn bộ `AdminGamificationController` (`A-07`, `A-08`, cấp điểm điều chỉnh).
 
@@ -128,29 +128,29 @@ flowchart LR
 | - | `GET /api/v1/gamification/profile/me` | `[Authorize]` | `GamificationController.GetMyProfile` | `IGamificationService.GetUserProfileAsync` | `200 OK`: `ApiResponse<EcoProfileDto>` |
 | 076 | `GET /api/v1/gamification/profile/{userId:guid}` | `[Authorize]` | `GamificationController.GetProfile` | `IGamificationService.GetUserProfileAsync` | `200 OK`: `ApiResponse<EcoProfileDto>` |
 | 077 | `GET /api/v1/gamification/leaderboard` | `[AllowAnonymous]` | `GamificationController.GetLeaderboard` | `ILeaderboardService.GetLeaderboardViewAsync` | `200 OK`: `ApiResponse<LeaderboardViewDto>` |
-| 078 | `GET /api/v1/gamification/check-in/status` (`GET /api/v1/check-in`) | `User,Citizen,Recycler,Collector` | `UserGamificationController.CheckinStatus` | `ICheckinService.GetStatusAsync` | `200 OK`: `ApiResponse<CheckinStatusDto>` |
-| 079 | `POST /api/v1/gamification/check-in` (`POST /api/v1/check-in`) | `User,Citizen,Recycler,Collector` | `UserGamificationController.CheckIn` | `ICheckinService.CheckInAsync` | `200 OK`: `ApiResponse<CheckinResultDto>` (`MSG-GAM-08`) |
-| - | `GET /api/v1/gamification/ads/status` | `User,Citizen,Recycler,Collector` | `UserGamificationController.AdRewardStatus` | `ICheckinService.GetAdRewardStatusAsync` | `200 OK`: `ApiResponse<AdRewardStatusDto>` |
-| - | `POST /api/v1/gamification/ads/claim` | `User,Citizen,Recycler,Collector` | `UserGamificationController.ClaimAdReward` | `ICheckinService.ClaimAdRewardAsync` | `200 OK`: `ApiResponse<AdRewardClaimResultDto>` (`MSG-GAM-08`) |
-| - | `GET /api/v1/gamification/tree/me` (`GET /api/v1/virtual-tree`) | `User,Citizen` | `UserGamificationController.Tree` | `IVirtualTreeService.GetAsync` | `200 OK`: `ApiResponse<VirtualTreeDto>` |
-| 085b | `POST /api/v1/gamification/tree/care` (`POST /api/v1/virtual-tree/care`) | `User,Citizen` | `UserGamificationController.Care` | `IVirtualTreeService.CareAsync` | `200 OK`: `ApiResponse<VirtualTreeDto>` (`MSG-GAM-06`) |
-| 085c | `POST /api/v1/gamification/tree/harvest` (`POST /api/v1/virtual-tree/harvest`) | `User,Citizen` | `UserGamificationController.Harvest` | `IVirtualTreeService.HarvestAsync` | `200 OK`: `ApiResponse<HarvestTreeResultDto>` (`MSG-GAM-06`) |
-| 085 | `POST /api/v1/gamification/tree/upgrade` (`POST /api/v1/virtual-tree/water`) | `User,Citizen` | `UserGamificationController.Water` | `IVirtualTreeService.WaterAndUpgradeAsync` | `200 OK`: `ApiResponse<WaterTreeResultDto>` (`MSG-GAM-06`) |
-| 086 | `GET /api/v1/gamification/eco-facts/me` (`GET /api/v1/eco-facts`) | `User,Citizen` | `UserGamificationController.Facts` | `IVirtualTreeService.ListUnlockedFactsAsync` | `200 OK`: `ApiResponse<List<EcoFactDto>>` |
-| - | `GET /api/v1/gamification/eco-facts/{id:guid}` (`GET /api/v1/eco-facts/{id:guid}`) | `User,Citizen` | `UserGamificationController.Fact` | `IVirtualTreeService.GetUnlockedFactAsync` | `200 OK`: `ApiResponse<EcoFactDto>` |
+| 078 | `GET /api/v1/gamification/check-in/status` (`GET /api/v1/check-in`) | `User,Recycler,Collector` | `UserGamificationController.CheckinStatus` | `ICheckinService.GetStatusAsync` | `200 OK`: `ApiResponse<CheckinStatusDto>` |
+| 079 | `POST /api/v1/gamification/check-in` (`POST /api/v1/check-in`) | `User,Recycler,Collector` | `UserGamificationController.CheckIn` | `ICheckinService.CheckInAsync` | `200 OK`: `ApiResponse<CheckinResultDto>` (`MSG-GAM-08`) |
+| - | `GET /api/v1/gamification/ads/status` | `User,Recycler,Collector` | `UserGamificationController.AdRewardStatus` | `ICheckinService.GetAdRewardStatusAsync` | `200 OK`: `ApiResponse<AdRewardStatusDto>` |
+| - | `POST /api/v1/gamification/ads/claim` | `User,Recycler,Collector` | `UserGamificationController.ClaimAdReward` | `ICheckinService.ClaimAdRewardAsync` | `200 OK`: `ApiResponse<AdRewardClaimResultDto>` (`MSG-GAM-08`) |
+| - | `GET /api/v1/gamification/tree/me` (`GET /api/v1/virtual-tree`) | `User` | `UserGamificationController.Tree` | `IVirtualTreeService.GetAsync` | `200 OK`: `ApiResponse<VirtualTreeDto>` |
+| 085b | `POST /api/v1/gamification/tree/care` (`POST /api/v1/virtual-tree/care`) | `User` | `UserGamificationController.Care` | `IVirtualTreeService.CareAsync` | `200 OK`: `ApiResponse<VirtualTreeDto>` (`MSG-GAM-06`) |
+| 085c | `POST /api/v1/gamification/tree/harvest` (`POST /api/v1/virtual-tree/harvest`) | `User` | `UserGamificationController.Harvest` | `IVirtualTreeService.HarvestAsync` | `200 OK`: `ApiResponse<HarvestTreeResultDto>` (`MSG-GAM-06`) |
+| 085 | `POST /api/v1/gamification/tree/upgrade` (`POST /api/v1/virtual-tree/water`) | `User` | `UserGamificationController.Water` | `IVirtualTreeService.WaterAndUpgradeAsync` | `200 OK`: `ApiResponse<WaterTreeResultDto>` (`MSG-GAM-06`) |
+| 086 | `GET /api/v1/gamification/eco-facts/me` (`GET /api/v1/eco-facts`) | `User` | `UserGamificationController.Facts` | `IVirtualTreeService.ListUnlockedFactsAsync` | `200 OK`: `ApiResponse<List<EcoFactDto>>` |
+| - | `GET /api/v1/gamification/eco-facts/{id:guid}` (`GET /api/v1/eco-facts/{id:guid}`) | `User` | `UserGamificationController.Fact` | `IVirtualTreeService.GetUnlockedFactAsync` | `200 OK`: `ApiResponse<EcoFactDto>` |
 
 ### 2.2. Ví điểm, Cửa hàng Đổi quà, Vận hành Staff (`S-09`, `S-10`) & Quản trị Admin (`A-07`, `A-08`)
 
 | STT | HTTP & Route (kèm Alias) | RBAC | Hàm Controller | Hàm Service | HTTP Status & `MessageCode` |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| - | `GET /api/v1/gamification/points/wallet` (`GET /api/v1/points/wallet`) | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.Wallet` | `IPointsService.GetWalletAsync` | `200 OK`: `ApiResponse<WalletDto>` |
-| 080 | `GET /api/v1/gamification/points/ledger` (`GET /api/v1/points/transactions`) | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.Transactions` | `IPointsService.GetTransactionsAsync` | `200 OK`: `ApiResponse<GamPagedResult<PointTransactionDto>>` |
+| - | `GET /api/v1/gamification/points/wallet` (`GET /api/v1/points/wallet`) | `User,Recycler,Collector` | `PointsAndRewardsController.Wallet` | `IPointsService.GetWalletAsync` | `200 OK`: `ApiResponse<WalletDto>` |
+| 080 | `GET /api/v1/gamification/points/ledger` (`GET /api/v1/points/transactions`) | `User,Recycler,Collector` | `PointsAndRewardsController.Transactions` | `IPointsService.GetTransactionsAsync` | `200 OK`: `ApiResponse<GamPagedResult<PointTransactionDto>>` |
 | 081 | `GET /api/v1/gamification/gifts` (`[AllowAnonymous]`) & `GET /api/v1/gifts` | Public / Auth | `PointsAndRewardsController.PublicGifts` / `Gifts` | `IGiftService.ListStoreAsync` | `200 OK`: `ApiResponse<List<GiftDto>>` |
-| - | `GET /api/v1/gamification/gifts/{id:guid}` (`GET /api/v1/gifts/{id:guid}`) | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.Gift` | `IGiftService.GetStoreGiftAsync` | `200 OK`: `ApiResponse<GiftDto>` |
-| - | `POST /api/v1/gifts/{id:guid}/redeem` | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.Redeem` | `IGiftService.RedeemAsync` | `201 Created`: `ApiResponse<RedeemResultDto>` (`MSG-GAM-02`) |
-| 082 | `POST /api/v1/gamification/redemptions` | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.RedeemFromBody` | `IGiftService.RedeemAsync` | `201 Created`: `ApiResponse<RedeemResultDto>` (`MSG-GAM-02`) |
-| - | `GET /api/v1/gamification/redemptions/me` (`GET /api/v1/gift-redemptions`) | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.MyRedemptions` | `IGiftService.ListMyRedemptionsAsync` | `200 OK`: `ApiResponse<GamPagedResult<RedemptionDto>>` |
-| - | `GET /api/v1/gamification/redemptions/{id:guid}` (`GET /api/v1/gift-redemptions/{id:guid}`) | `User,Citizen,Recycler,Collector` | `PointsAndRewardsController.MyRedemption` | `IGiftService.GetMyRedemptionAsync` | `200 OK`: `ApiResponse<RedemptionDto>` |
+| - | `GET /api/v1/gamification/gifts/{id:guid}` (`GET /api/v1/gifts/{id:guid}`) | `User,Recycler,Collector` | `PointsAndRewardsController.Gift` | `IGiftService.GetStoreGiftAsync` | `200 OK`: `ApiResponse<GiftDto>` |
+| - | `POST /api/v1/gifts/{id:guid}/redeem` | `User,Recycler,Collector` | `PointsAndRewardsController.Redeem` | `IGiftService.RedeemAsync` | `201 Created`: `ApiResponse<RedeemResultDto>` (`MSG-GAM-02`) |
+| 082 | `POST /api/v1/gamification/redemptions` | `User,Recycler,Collector` | `PointsAndRewardsController.RedeemFromBody` | `IGiftService.RedeemAsync` | `201 Created`: `ApiResponse<RedeemResultDto>` (`MSG-GAM-02`) |
+| - | `GET /api/v1/gamification/redemptions/me` (`GET /api/v1/gift-redemptions`) | `User,Recycler,Collector` | `PointsAndRewardsController.MyRedemptions` | `IGiftService.ListMyRedemptionsAsync` | `200 OK`: `ApiResponse<GamPagedResult<RedemptionDto>>` |
+| - | `GET /api/v1/gamification/redemptions/{id:guid}` (`GET /api/v1/gift-redemptions/{id:guid}`) | `User,Recycler,Collector` | `PointsAndRewardsController.MyRedemption` | `IGiftService.GetMyRedemptionAsync` | `200 OK`: `ApiResponse<RedemptionDto>` |
 | - | `POST /api/v1/staff/gifts/upload-image` | `[HasPermission("MANAGE_INVENTORY")]` | `StaffGamificationController.UploadGiftImage` | `IFileStorageService.UploadRecyclerDocumentAsync` | `200 OK`: `ApiResponse<RecyclerDocumentUploadResponseDto>` |
 | - | `GET/POST/PUT /api/v1/staff/gifts`, `GET .../gifts/{id}` | `[HasPermission("MANAGE_INVENTORY")]` | `StaffGamificationController.Gifts` / `CreateGift` / `UpdateGift` / `Gift` | `IGiftService.ListInventoryAsync` / `CreateAsync` / `UpdateAsync` / `GetInventoryGiftAsync` | `200` / `201`: `ApiResponse<GiftDto>` / `GamPagedResult<GiftDto>` |
 | 094–095 | `POST .../gifts/{id}/restock`, `POST .../vouchers/import`, `PATCH\|POST .../gifts/{id}/status` | `[HasPermission("MANAGE_INVENTORY")]` | `StaffGamificationController.Restock` / `ImportVouchers` / `GiftStatus` | `IGiftService.RestockAsync` / `ImportVouchersAsync` / `SetStatusAsync` | `200 OK`: `GiftDto` / `ImportVouchersResultDto` |
@@ -207,7 +207,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Citizen
+    actor User
     actor Staff
     participant UserCtrl as UserGamificationController
     participant GiftCtrl as PointsAndRewardsController
@@ -219,36 +219,36 @@ sequenceDiagram
     participant Job as VoucherExpirationJob
     participant DB as ApplicationDbContext
 
-    Citizen->>UserCtrl: POST /api/v1/gamification/check-in
+    User->>UserCtrl: POST /api/v1/gamification/check-in
     UserCtrl->>Chk: CheckInAsync(userId)
     Chk->>DB: BeginTransactionAsync() + ComputeNonTransactionCapRemainingAsync(today ICT)
     Chk->>DB: Insert DailyCheckinLog(ux_daily_checkin_user_date)
     Chk->>Pts: CreditAsync(..., idempotencyKey="CHECKIN:{userId}:{date}")
-    Chk-->>Citizen: HTTP 200 CheckinResultDto (MSG-GAM-08)
+    Chk-->>User: HTTP 200 CheckinResultDto (MSG-GAM-08)
 
-    Citizen->>UserCtrl: POST /api/v1/gamification/ads/claim (WatchedSeconds >= 10)
+    User->>UserCtrl: POST /api/v1/gamification/ads/claim (WatchedSeconds >= 10)
     UserCtrl->>Chk: ClaimAdRewardAsync(userId, request)
     Chk->>Pts: CreditAsync(..., 15, SourceType="SponsoredAd", "AD_REWARD:{userId}:{date}:{slot}")
-    Chk-->>Citizen: HTTP 200 AdRewardClaimResultDto (MSG-GAM-08)
+    Chk-->>User: HTTP 200 AdRewardClaimResultDto (MSG-GAM-08)
 
-    Citizen->>UserCtrl: POST /api/v1/gamification/tree/care (ActionType="water" | "fertilize")
+    User->>UserCtrl: POST /api/v1/gamification/tree/care (ActionType="water" | "fertilize")
     UserCtrl->>Tree: CareAsync(userId, actionType)
     Tree->>Tree: ComputeEffectiveHydration(-2%/h) & Zone 60-90% (x1.4 EXP)
     Tree->>DB: ExecuteUpdateAsync (CAS trên TotalWatered/TotalFertilized/CareExp)
-    UserCtrl-->>Citizen: HTTP 200 VirtualTreeDto (MSG-GAM-06)
+    UserCtrl-->>User: HTTP 200 VirtualTreeDto (MSG-GAM-06)
 
-    Citizen->>UserCtrl: POST /api/v1/gamification/tree/harvest
+    User->>UserCtrl: POST /api/v1/gamification/tree/harvest
     UserCtrl->>Tree: HarvestAsync(userId)
     Tree->>DB: BeginTransactionAsync() + Reset CareExp=0, TotalHarvested+1
     Tree->>Pts: CreditAsync(..., PointActionType.TreeCare, "TREE_HARVEST:{userId}:{harvestNo}")
-    UserCtrl-->>Citizen: HTTP 200 HarvestTreeResultDto (MSG-GAM-06)
+    UserCtrl-->>User: HTTP 200 HarvestTreeResultDto (MSG-GAM-06)
 
-    Citizen->>GiftCtrl: POST /api/v1/gifts/{id}/redeem (RedeemGiftRequest)
+    User->>GiftCtrl: POST /api/v1/gifts/{id}/redeem (RedeemGiftRequest)
     GiftCtrl->>GiftSvc: RedeemAsync(userId, id, request)
     GiftSvc->>DB: BeginTransactionAsync() + Atomic ExecuteUpdate StockQuantity >= qty
     GiftSvc->>DB: Insert GiftRedemption (Redeemed/Pending)
     GiftSvc->>Pts: TryDebitAsync(userId, cost, PointActionType.RedeemGift, "REDEEM:{redemptionId}")
-    GiftCtrl-->>Citizen: HTTP 201 RedeemResultDto (MSG-GAM-02)
+    GiftCtrl-->>User: HTTP 201 RedeemResultDto (MSG-GAM-02)
 
     Staff->>StfCtrl: PATCH /api/v1/staff/redemptions/{id}/fulfill (Action="Cancel")
     StfCtrl->>GiftSvc: FulfillAsync(id, request)
@@ -273,7 +273,7 @@ sequenceDiagram
    - Chạy `ExecuteUpdateAsync` có điều kiện `w.CurrentBalance >= points` (`BR-GAM-03`: số dư không bao giờ âm). Nếu `affected == 0` trả về `false` để caller rollback transaction; nếu thành công ghi giao dịch âm vào `PointTransactions`.
 4. **`AwardHandoverPointsAsync(receiptId)`:**
    - Kiểm tra đơn `HandoverRequest` đã `Completed`.
-   - Lưu ý nghiệp vụ hiện hành trong code: **không cộng Điểm Xanh** khi hoàn tất bàn giao (`PointsAwarded = 0`), chỉ tặng **`+2` túi phân bón Cây Ảo** cho Citizen bằng `TreeCareShared.AwardHandoverFertilizerAsync(_db, receipt.UserId, 2, ct)` (chống trùng qua `ConcurrentDictionary<Guid, byte> AwardedFertilizerReceipts`).
+   - Lưu ý nghiệp vụ hiện hành trong code: **không cộng Điểm Xanh** khi hoàn tất bàn giao (`PointsAwarded = 0`), chỉ tặng **`+2` túi phân bón Cây Ảo** cho User bằng `TreeCareShared.AwardHandoverFertilizerAsync(_db, receipt.UserId, 2, ct)` (chống trùng qua `ConcurrentDictionary<Guid, byte> AwardedFertilizerReceipts`).
 
 ### 5.2. Điểm danh Streak & Video Quảng cáo Tài trợ Xanh (`CheckinService`)
 1. **Điểm danh (`CheckInAsync`):**
@@ -359,8 +359,8 @@ sequenceDiagram
 
 | Hướng giao tiếp | Module đối tác | Cơ chế / Thành phần gọi | Mục đích & Dữ liệu trao đổi |
 | :--- | :--- | :--- | :--- |
-| **Upstream $\rightarrow$ `M-10`** | Handover Receipt (`M-06`) & Complaint (`M-11`) | `HandoverReceiptService` & `ComplaintService` gọi `IPointsService.AwardHandoverPointsAsync(receiptId)` | Tặng `+2` túi phân bón Cây Ảo cho Citizen khi hoàn tất biên nhận bàn giao. |
-| **Upstream $\rightarrow$ `M-10`** | AI Waste Scan (`M-02` / `M-13`) | `AiFeedbackService.RecordScanHistoryAsync` gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync` | Tặng `+1` túi phân bón mỗi ngày khi Citizen quét rác AI thành công (`!isOod`). |
+| **Upstream $\rightarrow$ `M-10`** | Handover Receipt (`M-06`) & Complaint (`M-11`) | `HandoverReceiptService` & `ComplaintService` gọi `IPointsService.AwardHandoverPointsAsync(receiptId)` | Tặng `+2` túi phân bón Cây Ảo cho User khi hoàn tất biên nhận bàn giao. |
+| **Upstream $\rightarrow$ `M-10`** | AI Waste Scan (`M-02` / `M-13`) | `AiFeedbackService.RecordScanHistoryAsync` gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync` | Tặng `+1` túi phân bón mỗi ngày khi User quét rác AI thành công (`!isOod`). |
 | **Upstream $\rightarrow$ `M-10`** | Complaint (`M-11`) | `ComplaintService.ClawBackPointsSafeAsync` ghi trực tiếp `UserPointWallets`, `PointTransactions`, `UserEcoProfiles` | Thu hồi điểm idempotent (`COMPLAINT_CLAWBACK:...`) khi hủy đơn tranh chấp. |
 | **`M-10` $\rightarrow$ `M-12`** | Service Packages & VietQR | `CheckinService.GetEntitlementSummaryAsync` đọc `UserSubscriptions` và gọi `ServicePackageHelpers.AggregateEntitlements` | Trả cờ `IsAdFree` và `CurrentTier` (`Basic`/`Premium`/`Pro`) cho màn hình Quảng cáo Tài trợ. |
 | **`M-10` $\rightarrow$ `M-03` & `M-05`** | Waste Categories & Handover | `GamificationConfigService` kiểm tra `WasteCategories`; `LeaderboardService` & `GamificationService` đọc `HandoverRequests`, `HandoverReceipts`, `RecyclerProfiles` | Xác thực mã danh mục điểm/kg; tổng hợp `TotalRecycledKg`, `Area`, `FacilityName` cho BXH và EcoProfile. |
@@ -377,7 +377,7 @@ sequenceDiagram
   - `BR-GAM-05`: Voucher dùng 1 lần, đổi 1 mã/lượt, có hạn `VoucherValidityDays`; `JOB-12` tự động hết hạn lúc `00:05 ICT`; Staff hủy đơn hoàn điểm + hoàn tồn kho.
   - `BR-GAM-06`: Cây Ảo (suy giảm `-2%/h`, tưới/bón phân giới hạn ngày, ẩm vàng `60–90%` `x1.4` EXP, thu hoạch quả, nâng cấp mở khóa Eco Fact); bảo toàn Eco Fact đã mở khóa khi xóa.
   - `BR-GAM-07`: Chu kỳ BXH chỉ có tối đa 1 chu kỳ `IsActive = true`; xếp hạng dựa trên điểm tích lũy, đổi quà không tụt hạng; chốt kỳ cộng thưởng Top 1/2/3 idempotent.
-  - `BR-GAM-08`, `BR-GAM-09`: Citizen & Recycler dùng chung ví/điểm danh/đổi quà; Cây Ảo & Eco Fact chỉ dành cho `User`/`Citizen`; reset điểm danh lúc `00:00 ICT`.
+  - `BR-GAM-08`, `BR-GAM-09`: User & Recycler dùng chung ví/điểm danh/đổi quà; Cây Ảo & Eco Fact chỉ dành cho `User`; reset điểm danh lúc `00:00 ICT`.
   - `BR-ADM-02`, `BR-ADM-05`.
 - **Message Codes (`MSG-*`):**
   - `MSG-GAM-01` (Cấp điểm), `MSG-GAM-02` (Đổi quà thành công), `MSG-GAM-03` (Không đủ điểm), `MSG-GAM-04` (Quà hết hàng/ngừng hoạt động), `MSG-GAM-05` (Chạm trần điểm/giới hạn ngày), `MSG-GAM-06` (Chăm sóc/thu hoạch/nâng cấp cây thành công), `MSG-GAM-08` (Điểm danh/xem Ads nhận điểm thành công).

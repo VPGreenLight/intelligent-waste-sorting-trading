@@ -4,7 +4,7 @@
 * **Dự án:** EcoLink – Intelligent Waste Sorting & Trading Platform (`SEP490_G141`)
 * **Phiên bản tài liệu:** `v2.7.0` (Cập nhật đồng bộ với mã nguồn `Ecolink.WebApi` / `.NET 10`)
 * **Use Cases bao phủ:**
-  * `U-16`: Citizen Purchase In-System Services via VietQR
+  * `U-16`: User Purchase In-System Services via VietQR
   * `R-07`: Recycler Purchase In-System Services via VietQR
   * `A-10`: Configure In-System Service Fees
   * `A-11`: Manage Financial Reconciliation
@@ -23,7 +23,7 @@
 | Mã gói (`packageCode`) | Tên hiển thị | Đối tượng (`targetRole`) | Yêu cầu KYB (`requiresVerifiedKyb`) | Đơn giá mặc định (`priceVnd`) | Chu kỳ (`durationDays`) | Đặc quyền (`features`) |
 |:---|:---|:---|:---:|:---:|---:|:---|
 | **`BASIC`** | Basic (Mặc định) | `All` | `false` | `0 VNĐ` (`isDefaultFree = true`) | `0` (Vĩnh viễn) | `adFree = false`, `dailyPointMultiplier = 1.0`, các tính năng AI/Bản đồ/Bàn giao cơ bản |
-| **`PREMIUM`** | Premium (Tắt quảng cáo) | `All` (`Citizen` & `Recycler`) | `false` | `59,000 VNĐ` | `30 ngày` | `adFree = true`, `ecoPlusBadge = true`, `dailyPointMultiplier = 1.2` |
+| **`PREMIUM`** | Premium (Tắt quảng cáo) | `All` (`User` & `Recycler`) | `false` | `59,000 VNĐ` | `30 ngày` | `adFree = true`, `ecoPlusBadge = true`, `dailyPointMultiplier = 1.2` |
 | **`PRO`** | Pro (Tích xanh & Ưu tiên bản đồ) | `Recycler` | `true` (`VerificationStatus.Verified`) | `1,000,000 VNĐ` | `365 ngày` | `adFree = true`, `ecoPlusBadge = true`, `verifiedBlueBadge = true`, `featuredMapMarker = true`, `mapPriorityBoost = 100`, `dailyPointMultiplier = 1.5` |
 
 ### 1.2. Kiến trúc Quy tắc Thanh toán, Cộng dồn & Đối soát (`BR-PAY-01`..`BR-PAY-06`)
@@ -51,7 +51,7 @@
 
 | STT | Phương thức | Tuyến đường Endpoint | Controller Action | RBAC Role | Use Case |
 |:---:|:---:|:---|:---|:---|:---|
-| **133** | `POST` | `/api/v1/service-payments/create` | `CreateServicePayment` | `User`, `Citizen`, `Recycler`, `Collector`, `Admin` | `U-16`, `R-07` |
+| **133** | `POST` | `/api/v1/service-payments/create` | `CreateServicePayment` | `User`, `Recycler`, `Collector`, `Admin` | `U-16`, `R-07` |
 | **134** | `GET` | `/api/v1/service-payments/orders/{orderCode}` | `GetOrderStatus` | Authenticated (Chủ đơn / `Admin`) | `U-16`, `R-07` |
 | **135** | `GET` | `/api/v1/service-payments/orders` | `GetAllOrders` | Authenticated | `U-16`, `R-07` |
 | **136** | `POST` | `/api/v1/service-payments/orders/{orderCode}/cancel` | `CancelPendingOrder` | Authenticated (Chủ đơn) | `U-16`, `R-07` |
@@ -75,7 +75,7 @@
 
 #### [STT 133] Khởi tạo đơn thanh toán dịch vụ & Mã VietQR động
 * **Endpoint:** `POST /api/v1/service-payments/create`
-* **RBAC:** `Authorize(Roles = "User,Citizen,Recycler,Collector,Admin")`
+* **RBAC:** `Authorize(Roles = "User,Recycler,Collector,Admin")`
 * **Use Case / Business Rules:** `U-16`, `R-07` | `BR-PAY-01`, `BR-PAY-03`, `BR-PAY-04`
 * **Request Headers:** `Authorization: Bearer <jwt_token>`
 * **Request Body (`CreateServicePaymentRequest`):**
@@ -88,7 +88,7 @@
   }
   ```
   > *Ghi chú quy tắc kiểm tra khi khởi tạo đơn (`PaymentService.CreateOrderAsync`):*
-  > * **Tra cứu `effectiveRole` từ CSDL:** Server truy vấn `Users.Role` theo `currentUserId` trong DB để nhận diện chính xác vai trò mới nhất nếu `Citizen` vừa được duyệt KYB lên `Recycler` nhưng JWT cũ chưa refresh.
+  > * **Tra cứu `effectiveRole` từ CSDL:** Server truy vấn `Users.Role` theo `currentUserId` trong DB để nhận diện chính xác vai trò mới nhất nếu `User` vừa được duyệt KYB lên `Recycler` nhưng JWT cũ chưa refresh.
   > * **Khớp giá & chặn `BASIC`:** Bỏ qua mọi `amount` giả mạo từ client; chặn mua gói `IsDefaultFree` / `PriceVnd <= 0` (`400 MSG-PAY-03`).
   > * **Chặn mua gói bậc thấp hơn khi đang có gói cao hơn (`BR-PAY-04`):** So sánh `currentTierRank` (`Basic=0`, `Premium=1`, `Pro=2`) với `targetTierRank`; nếu đang kích hoạt `PRO` mà mua `PREMIUM`, trả `400 Bad Request` (`MSG-PAY-03`).
   > * **Thẩm định 4 tiêu chí gói Tích xanh `PRO` (`EvaluateProEligibilityAsync`, `BR-PAY-03`):** Nếu `effectiveRole == User` trả `403 Forbidden` (`MSG-ADM-04`). Nếu là `Recycler` nhưng không đạt bất kỳ tiêu chí nào trong 4 tiêu chí (KYB & hồ sơ chưa đầy đủ/cần xác thực lại, `warningCount > 5`, chưa đạt tối thiểu `50` lượt đánh giá hoặc điểm trung bình `< 4.0` sao ngay từ lần đăng ký đầu tiên lẫn tái đăng ký, hoặc đang có gói `PRO` còn hạn không cho cộng dồn trước hạn), trả `400 Bad Request` (`MSG-PAY-06`).
@@ -227,7 +227,7 @@
 * **Use Case / Business Rules:** `U-16`, `R-07`
 * **Query Parameters:** `targetRole` (optional: `All`, `User`, `Recycler`)
 * **Response `200 OK` (`MSG-GEN-01`):** `ApiResponse<IReadOnlyList<ServicePackageCatalogDto>>`, tự đánh giá theo `effectiveRole` truy vấn từ DB:
-  * **Ẩn gói `PRO` khỏi `Citizen`:** Khi `effectiveRole == UserRole.User`, hệ thống lọc chỉ trả về gói có `targetRole == All || User` (tự động ẩn `PRO` dành riêng cho `Recycler`).
+  * **Ẩn gói `PRO` khỏi `User`:** Khi `effectiveRole == UserRole.User`, hệ thống lọc chỉ trả về gói có `targetRole == All || User` (tự động ẩn `PRO` dành riêng cho `Recycler`).
   * `isEligible` (`bool`) & `ineligibleReason` (`string?`): Đánh giá điều kiện sở hữu/nâng cấp.
   * `isCurrentPlan` (`bool`), `isIncludedInHigherPlan` (`bool` — `true` với gói `BASIC`/`PREMIUM` khi đang dùng `PRO`), `canRenew` (`bool` — `false` khi đang `PRO`, vì `PRO` không gia hạn cộng dồn trước hạn), `currentActiveExpiresAt` (`DateTime?`).
   * `proEligibility` (`ProEligibilityReportDto?` — trả về riêng cho gói `PRO`), gồm 4 nhóm tiêu chí kiểm định:

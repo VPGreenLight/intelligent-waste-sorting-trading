@@ -1,7 +1,7 @@
 # TÀI LIỆU LUỒNG CODE MODULE M-06: QUẢN LÝ YÊU CẦU THU GOM (HANDOVER REQUEST MANAGEMENT)
 
 **Mã Module:** `M-06` (`FE-07` — `U-06`, `U-07`, `R-03`, `R-04`, `JOB-03`)  
-**Vai trò tham gia (RBAC):** `Citizen / User` (`[Authorize(Roles = "User,Citizen")]` trên `HandoverRequestController`), `Recycler / Collector` (`[Authorize(Roles = "Recycler,Collector")]` trên `RecyclerHandoverController`), và Background Worker `HandoverExpirationJob` (`JOB-03`).
+**Vai trò tham gia (RBAC):** `User` (`[Authorize(Roles = "User")]` trên `HandoverRequestController`), `Recycler / Collector` (`[Authorize(Roles = "Recycler,Collector")]` trên `RecyclerHandoverController`), và Background Worker `HandoverExpirationJob` (`JOB-03`).
 
 ---
 
@@ -42,7 +42,7 @@ flowchart LR
 
 | Lớp / Thành phần | Tham số Constructor (Exact DI Parameters) | Lifetime | Trách nhiệm cốt lõi |
 | :--- | :--- | :--- | :--- |
-| **`HandoverRequestController`** | `IHandoverRequestService service`, `ICurrentUserService currentUser` | Per-Request | Điểm vào API phía Citizen (`U-06`, `U-07`): tạo yêu cầu, xem danh sách/chi tiết, cập nhật khi còn `Pending`, hủy đơn. |
+| **`HandoverRequestController`** | `IHandoverRequestService service`, `ICurrentUserService currentUser` | Per-Request | Điểm vào API phía User (`U-06`, `U-07`): tạo yêu cầu, xem danh sách/chi tiết, cập nhật khi còn `Pending`, hủy đơn. |
 | **`RecyclerHandoverController`** | `IHandoverRequestService service`, `ICurrentUserService currentUser` | Per-Request | Điểm vào API phía Recycler (`R-03`, `R-04`): xem yêu cầu đến của riêng mình, chấp nhận (`Accept`), từ chối (`Reject`), hủy lịch hẹn (`Cancel`). |
 | **`HandoverExpirationJob`** | `IServiceScopeFactory scopes`, `ILogger<HandoverExpirationJob> logger` | `HostedService` (`Singleton`) | Chạy nền sau khởi động `30 giây`, lặp mỗi `30 phút`, mở scope DI mới gọi `ExpirePendingAsync(TimeSpan.FromHours(24), stoppingToken)`. |
 | **`HandoverRequestService`** | `ApplicationDbContext db`, `ILogger<HandoverRequestService> logger`, `IEventBus? eventBus = null` | `Scoped` | Thực thi toàn bộ quy tắc nghiệp vụ yêu cầu thu gom, sinh mã từ sequence PostgreSQL, đồng bộ hai chiều `TradeOrder` qua `HandoverTradeSyncHelper`, bảo vệ thông tin liên hệ trước khi chấp nhận (`BR-HND-08`) và phát sự kiện thông báo bất đồng bộ. |
@@ -56,11 +56,11 @@ flowchart LR
 
 | HTTP & Route | Phân quyền (RBAC) | Hàm Controller | Interface & Service Method | HTTP Status & Kết quả Trả về |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST /api/v1/handover-requests` | `[Authorize(Roles = "User,Citizen")]` | `Task<IActionResult> Create([FromBody] CreateHandoverRequest request, CancellationToken ct)` | `IHandoverRequestService.CreateAsync(Guid userId, CreateHandoverRequest request, CancellationToken ct = default)` | `201 Created` (`CreatedAtAction(nameof(GetById), new { id = data.Id }, body)`) → `ApiResponse<HandoverRequestDto>` (`MessageCode = "MSG-HND-01"`) |
-| `GET /api/v1/handover-requests` | `[Authorize(Roles = "User,Citizen")]` | `Task<IActionResult> GetMine([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null, CancellationToken ct = default)` | `IHandoverRequestService.GetUserRequestsAsync(Guid userId, string? status, int page, int pageSize, string? search, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverPagedResult<HandoverRequestDto>>` |
-| `GET /api/v1/handover-requests/{id:guid}` | `[Authorize(Roles = "User,Citizen")]` | `Task<IActionResult> GetById(Guid id, CancellationToken ct)` | `IHandoverRequestService.GetUserRequestAsync(Guid userId, Guid requestId, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`404` nếu không tồn tại hoặc không thuộc `userId`) |
-| `PUT /api/v1/handover-requests/{id:guid}` | `[Authorize(Roles = "User,Citizen")]` | `Task<IActionResult> Update(Guid id, [FromBody] UpdateHandoverRequest request, CancellationToken ct)` | `IHandoverRequestService.UpdateAsync(Guid userId, Guid requestId, UpdateHandoverRequest request, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`Message = "Cập nhật yêu cầu bàn giao thành công."`) |
-| `POST /api/v1/handover-requests/{id:guid}/cancel` | `[Authorize(Roles = "User,Citizen")]` | `Task<IActionResult> Cancel(Guid id, [FromBody] HandoverReasonRequest request, CancellationToken ct)` | `IHandoverRequestService.CancelByUserAsync(Guid userId, Guid requestId, string reason, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`MessageCode = "MSG-HND-06"` nếu hủy muộn, `"MSG-HND-05"` nếu hủy thường) |
+| `POST /api/v1/handover-requests` | `[Authorize(Roles = "User")]` | `Task<IActionResult> Create([FromBody] CreateHandoverRequest request, CancellationToken ct)` | `IHandoverRequestService.CreateAsync(Guid userId, CreateHandoverRequest request, CancellationToken ct = default)` | `201 Created` (`CreatedAtAction(nameof(GetById), new { id = data.Id }, body)`) → `ApiResponse<HandoverRequestDto>` (`MessageCode = "MSG-HND-01"`) |
+| `GET /api/v1/handover-requests` | `[Authorize(Roles = "User")]` | `Task<IActionResult> GetMine([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null, CancellationToken ct = default)` | `IHandoverRequestService.GetUserRequestsAsync(Guid userId, string? status, int page, int pageSize, string? search, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverPagedResult<HandoverRequestDto>>` |
+| `GET /api/v1/handover-requests/{id:guid}` | `[Authorize(Roles = "User")]` | `Task<IActionResult> GetById(Guid id, CancellationToken ct)` | `IHandoverRequestService.GetUserRequestAsync(Guid userId, Guid requestId, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`404` nếu không tồn tại hoặc không thuộc `userId`) |
+| `PUT /api/v1/handover-requests/{id:guid}` | `[Authorize(Roles = "User")]` | `Task<IActionResult> Update(Guid id, [FromBody] UpdateHandoverRequest request, CancellationToken ct)` | `IHandoverRequestService.UpdateAsync(Guid userId, Guid requestId, UpdateHandoverRequest request, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`Message = "Cập nhật yêu cầu bàn giao thành công."`) |
+| `POST /api/v1/handover-requests/{id:guid}/cancel` | `[Authorize(Roles = "User")]` | `Task<IActionResult> Cancel(Guid id, [FromBody] HandoverReasonRequest request, CancellationToken ct)` | `IHandoverRequestService.CancelByUserAsync(Guid userId, Guid requestId, string reason, CancellationToken ct = default)` | `200 OK` → `ApiResponse<HandoverRequestDto>` (`MessageCode = "MSG-HND-06"` nếu hủy muộn, `"MSG-HND-05"` nếu hủy thường) |
 
 ### 2.2. Endpoints Phía Cơ sở Thu mua (`RecyclerHandoverController` — `api/v1/recycler/handover-requests`) & Background Job
 
@@ -111,7 +111,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Citizen
+    actor User
     actor Recycler
     participant HRC as HandoverRequestController
     participant RHC as RecyclerHandoverController
@@ -121,8 +121,8 @@ sequenceDiagram
     participant Bus as IEventBus (InMemoryChannelEventBus)
     participant Job as HandoverExpirationJob (JOB-03)
 
-    Note over Citizen,Bus: 1. Citizen tạo yêu cầu thu gom (POST /api/v1/handover-requests)
-    Citizen->>HRC: POST /api/v1/handover-requests (CreateHandoverRequest)
+    Note over User,Bus: 1. User tạo yêu cầu thu gom (POST /api/v1/handover-requests)
+    User->>HRC: POST /api/v1/handover-requests (CreateHandoverRequest)
     HRC->>Svc: CreateAsync(UserId, request, ct)
     Svc->>DB: CountAsync(ActiveStatuses) < 3 & FirstOrDefaultAsync(RecyclerProfile)
     Svc->>DB: ValidateAndBuildItemsAsync (WasteCategories + RecyclerPrices)
@@ -133,9 +133,9 @@ sequenceDiagram
     Sync->>DB: Upsert TradeOrder (cùng Guid Id) + SaveChangesAsync
     Svc--)Bus: PublishAsync(SystemNotificationDispatchedEvent "HANDOVER_REQUESTED" -> RecyclerId)
     Svc->>DB: ToDtoAsync(entity.Id, viewerIsRecycler: false)
-    HRC-->>Citizen: HTTP 201 Created ApiResponse<HandoverRequestDto> ("MSG-HND-01")
+    HRC-->>User: HTTP 201 Created ApiResponse<HandoverRequestDto> ("MSG-HND-01")
 
-    Note over Citizen,Bus: 2. Recycler chấp nhận hoặc JOB-03 tự hết hạn sau 24h
+    Note over User,Bus: 2. Recycler chấp nhận hoặc JOB-03 tự hết hạn sau 24h
     alt Recycler chấp nhận (POST /api/v1/recycler/handover-requests/{id}/accept)
         Recycler->>RHC: POST .../accept (AcceptHandoverRequest)
         RHC->>Svc: AcceptAsync(RecyclerId, id, request?.Note, ct)
@@ -249,12 +249,12 @@ sequenceDiagram
      - `dto.Requester.Phone = revealed ? u?.PhoneNumber : null` và `dto.Requester.Address = revealed ? e.PickupAddress : null`.
      - Không bao giờ trả `Latitude`/`Longitude` GPS của người dân trong `HandoverRequestDto` (`BR-MTH-05`).
      - `dto.CanEdit = false`, `dto.CanCancel = e.Status is HandoverStatus.Accepted or HandoverStatus.Scheduled`.
-   - Nếu `viewerIsRecycler == false` (Citizen xem):
+   - Nếu `viewerIsRecycler == false` (User xem):
      - `dto.Recycler.Phone = revealed ? e.Recycler?.ContactPhone : null` (che SĐT cơ sở trước khi Accepted).
 
 ---
 
-### 5.3. Citizen Chỉnh sửa Yêu cầu (`PUT /api/v1/handover-requests/{id:guid}` → `UpdateAsync`)
+### 5.3. User Chỉnh sửa Yêu cầu (`PUT /api/v1/handover-requests/{id:guid}` → `UpdateAsync`)
 
 1. Gọi `SyncSingleTradeOrderForViewerAsync` để bảo đảm trạng thái mới nhất.
 2. Tìm `HandoverRequest` kèm `Items` và `Recycler` theo `h.Id == requestId && h.UserId == userId`. Không thấy → `NotFoundException`.
@@ -279,7 +279,7 @@ sequenceDiagram
    - Gọi `RequireReason(reason)` (bắt buộc nhập lý do `<= 500` ký tự), lưu `CancelReason`, `CancelledBy = recyclerId`.
    - Đồng bộ sang `TradeOrder` và bắn `"HANDOVER_REJECTED"` tới `entity.UserId`.
 3. **Hủy đơn (`CancelByUserAsync` / `CancelByRecyclerAsync`)**:
-   - Citizen được hủy khi `Status` thuộc `{ Pending, Negotiating, Accepted, Scheduled }`. Recycler chỉ được hủy khi `Status` thuộc `{ Accepted, Scheduled }` (đã nhận lịch hẹn; nếu chưa nhận thì dùng `Reject`).
+   - User được hủy khi `Status` thuộc `{ Pending, Negotiating, Accepted, Scheduled }`. Recycler chỉ được hủy khi `Status` thuộc `{ Accepted, Scheduled }` (đã nhận lịch hẹn; nếu chưa nhận thì dùng `Reject`).
    - Hàm `ApplyCancel` kiểm tra:
      ```csharp
      var late = entity.ConfirmedTimeSlot.HasValue &&

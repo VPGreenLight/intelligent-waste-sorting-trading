@@ -51,7 +51,7 @@ CREATE TYPE question_type AS ENUM ('Rating_1_5', 'Multiple_Choice', 'Text');
 ## **1. PHÂN HỆ TÀI KHOẢN & XÁC THỰC (ACCOUNTS & AUTHENTICATION)**
 
 ### **1.1. `User` (Tài khoản cốt lõi)**
-Lưu trữ thông tin xác thực dùng chung cho toàn bộ các tác nhân trong hệ thống (Citizen, Recycler, Staff, Admin).
+Lưu trữ thông tin xác thực dùng chung cho toàn bộ các tác nhân trong hệ thống (User, Recycler, Staff, Admin).
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Diễn giải / Nghiệp vụ |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ Lưu trữ thông tin xác thực dùng chung cho toàn bộ các tác nhân tro
 | `email` | VARCHAR(255) | NOT NULL, UNIQUE | Địa chỉ email liên hệ & đăng nhập (BR-AUTH-01) |
 | `phone_number` | VARCHAR(20) | NULL | Số điện thoại liên lạc |
 | `avatar_url` | TEXT | NULL | Đường dẫn ảnh đại diện trên Cloudflare R2 |
-| `role` | user_role | NOT NULL, DEFAULT 'User' | Vai trò người dùng (User/Citizen, Recycler, Staff, Admin) |
+| `role` | user_role | NOT NULL, DEFAULT 'User' | Vai trò người dùng (User, Recycler, Staff, Admin) |
 | `is_google_auth` | BOOLEAN | NOT NULL, DEFAULT FALSE | Đăng ký/đăng nhập qua Google OAuth 2.0 (BR-AUTH-02, BR-AUTH-07) |
 | `status` | user_status | NOT NULL, DEFAULT 'Active' | Trạng thái tài khoản (Active, Locked, Suspended) |
 | `failed_login_attempts` | INT | NOT NULL, DEFAULT 0 | Đếm số lần nhập sai mật khẩu liên tiếp (BR-AUTH-04) |
@@ -402,7 +402,7 @@ Tuân thủ quy tắc **BR-DSP-01 đến BR-DSP-06** (Staff làm trọng tài gi
 ## **4. PHÂN HỆ DỊCH VỤ NỘI BỘ & THANH TOÁN VIETQR (SERVICE & PAYMENT)**
 
 ### **4.1. `ServicePackage` (Gói dịch vụ nâng cấp EcoLink)**
-Dành cho các gói nâng cao (Gói tắt quảng cáo cho Citizen, Huy hiệu Tích xanh xác minh uy tín cho Recycler - UC A-10).
+Dành cho các gói nâng cao (Gói tắt quảng cáo cho User, Huy hiệu Tích xanh xác minh uy tín cho Recycler - UC A-10).
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Diễn giải / Nghiệp vụ |
 | :--- | :--- | :--- | :--- |
@@ -504,7 +504,7 @@ Tuân thủ **BR-GAM-06 & BR-GAM-08** (giới hạn lượt tưới/ngày, tiế
 | Cột | Kiểu dữ liệu | Ràng buộc | Diễn giải / Nghiệp vụ |
 | :--- | :--- | :--- | :--- |
 | `progress_id` | BIGSERIAL | PRIMARY KEY | Khóa chính tiến trình cây |
-| `user_id` | BIGINT | NOT NULL, UNIQUE, FOREIGN KEY | Tham chiếu `User.user_id` (1 - 1, chỉ dành riêng cho Citizen) |
+| `user_id` | BIGINT | NOT NULL, UNIQUE, FOREIGN KEY | Tham chiếu `User.user_id` (1 - 1, chỉ dành riêng cho User) |
 | `tree_level` | INTEGER | NOT NULL, DEFAULT 1 | Cấp độ hiện tại của cây (1: Mầm non, 2: Cây non, 3: Cây lớn...) |
 | `growth_points` | BIGINT | NOT NULL, DEFAULT 0 | Điểm sinh trưởng tích lũy |
 | `total_watered` | INTEGER | NOT NULL, DEFAULT 0 | Tổng số lượt đã tưới cây trọn đời |
@@ -685,7 +685,7 @@ Tuân thủ **BR-ADM-05 & BR-ADM-06** (ghi nhận dấu vết kiểm toán bất
 
 | STT | Tên bảng | Phân hệ chính | Quan hệ / Vai trò |
 | :---: | :--- | :--- | :--- |
-| 1 | `User` | Accounts & Auth | Bảng người dùng cốt lõi (Citizen, Recycler, Staff, Admin) |
+| 1 | `User` | Accounts & Auth | Bảng người dùng cốt lõi (User, Recycler, Staff, Admin) |
 | 2 | `RecyclerProfile` | Accounts & Auth | Hồ sơ cơ sở thu mua (Shared PK 1 - 1 với User, kèm PostGIS) |
 | 3 | `StaffProfile` | Accounts & Auth | Hồ sơ nhân viên vận hành (Shared PK 1 - 1 với User) |
 | 4 | `StaffPermissionAssignment` | Accounts & Auth | Quản lý phân quyền chi tiết cho Staff (A-04, BR-ADM-02) |
@@ -705,7 +705,7 @@ Tuân thủ **BR-ADM-05 & BR-ADM-06** (ghi nhận dấu vết kiểm toán bất
 | 18 | `TransactionComplaint` | Collection & Trade | Xử lý khiếu nại và phán quyết tranh chấp của Staff |
 | 19 | `ServicePackage` | Service & Payment | Các gói dịch vụ nội bộ (Tắt quảng cáo, Huy hiệu xác minh) |
 | 20 | `ServiceOrder` | Service & Payment | Đơn thanh toán dịch vụ qua mã VietQR động & PayOS |
-| 21 | `UserPointWallet` | Gamification | Ví lưu trữ số dư Điểm xanh (Cả Citizen và Recycler) |
+| 21 | `UserPointWallet` | Gamification | Ví lưu trữ số dư Điểm xanh (Cả User và Recycler) |
 | 22 | `PointTransactionHistory`| Gamification | Nhật ký biến động điểm thưởng đảm bảo Idempotency |
 | 23 | `DailyCheckinLog` | Gamification | Điểm danh hàng ngày tính chuỗi Streak liên tục (BR-GAM-09) |
 | 24 | `VirtualTreeProgress` | Gamification | Tiến trình chăm sóc Cây ảo & giới hạn lượt tưới/ngày |

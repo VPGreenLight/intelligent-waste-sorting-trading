@@ -28,7 +28,7 @@
 
 ## 🌟 TỔNG QUAN DỰ ÁN
 
-**EcoLink** là nền tảng số hóa chuỗi cung ứng rác thải tái chế tuần hoàn (Circular Economy), kết nối trực tiếp giữa **Người dân (`Citizen`)** có nhu cầu phân loại và bán phế liệu với các **Cơ sở thu gom / Vựa phế liệu (`Recycler`)**, dưới sự giám sát và vận hành của đội ngũ **Kiểm duyệt viên (`Staff / Admin`)**.
+**EcoLink** là nền tảng số hóa chuỗi cung ứng rác thải tái chế tuần hoàn (Circular Economy), kết nối trực tiếp giữa **Người dân (`User`)** có nhu cầu phân loại và bán phế liệu với các **Cơ sở thu gom / Vựa phế liệu (`Recycler`)**, dưới sự giám sát và vận hành của đội ngũ **Kiểm duyệt viên (`Staff / Admin`)**.
 
 ### Vấn đề giải quyết:
 * **Người dân:** Không biết phân loại rác đúng quy chuẩn, thiếu thông tin về các điểm thu mua phế liệu lân cận, e ngại bị ép giá hoặc không sắp xếp được thời gian thu gom tận nơi.
@@ -41,7 +41,7 @@
 
 Hệ thống được thiết kế hoàn chỉnh theo **9 Module nghiệp vụ cốt lõi**:
 
-* **M-01 | Xác thực & Quản trị tài khoản (`AUTH`):** Đăng ký, đăng nhập tài khoản Citizen/Recycler, xác thực Google OAuth 2.0, bảo mật JWT kép (Access Token 30p + Refresh Token xoay vòng 7 ngày chống Replay Attack), chống dò mật khẩu Brute-force (khóa tài khoản sau 5 lần sai), khôi phục mật khẩu OTP qua Gmail SMTP.
+* **M-01 | Xác thực & Quản trị tài khoản (`AUTH`):** Đăng ký, đăng nhập tài khoản User/Recycler, xác thực Google OAuth 2.0, bảo mật JWT kép (Access Token 30p + Refresh Token xoay vòng 7 ngày chống Replay Attack), chống dò mật khẩu Brute-force (khóa tài khoản sau 5 lần sai), khôi phục mật khẩu OTP qua Gmail SMTP.
 * **M-02 | Thẩm định cơ sở thu gom (`ONB`):** Tiếp nhận hồ sơ đăng ký mở cơ sở, lưu trữ ảnh giấy phép kinh doanh / chứng từ môi trường trên Cloudflare R2 (S3-compatible), nhân viên Staff đối soát thông tin và phê duyệt/từ chối.
 * **M-03 | Nhận diện rác thông minh bằng AI (`CLS` & `SRT`):** Thị giác máy tính nhận diện 6 nhóm rác TrashNet (Giấy, Nhựa, Kim loại, Thủy tinh, Bìa carton, Rác khác) bằng mô hình YOLOv8 Nano kết hợp MobileNetV3/EfficientNet; phát hiện ảnh ngoài phân phối (Out-of-Distribution - OOD threshold 60%); Rule Engine tự động đề xuất màu thùng rác và mẹo xử lý sạch trước khi bán.
 * **M-04 | Hồ sơ vựa, Bảng giá & Lịch mở cửa (`PRF` & `PRC`):** Quản lý hồ sơ cơ sở, cấu hình bảng giá thu mua theo từng kg (`VND/kg`) và khối lượng tối thiểu (`min_quantity_kg`), lưu bảng giá hàng loạt (Bulk Save), bật/tắt trạng thái nhận đơn (`Online` / `Offline`) tức thời và cài đặt lịch mở cửa cố định theo tuần.

@@ -16,11 +16,11 @@
 
 | STT | Inventory ID | Phương thức | Endpoint URI | Quyền truy cập (`[Authorize]`) | Use Case | Chức năng nghiệp vụ | Mã thông báo / Quy tắc |
 |:---:|:---:|:---:|:---|:---:|:---:|:---|:---|
-| 1 | `045` | `POST` | `/api/v1/handover-requests` | `User`, `Citizen` | `U-06` | Người dân tạo yêu cầu bàn giao phế liệu gửi tới một cơ sở thu gom (`Recycler`), sinh mã định danh `HND-yyyyMMdd-NNNN`. | `BR-HND-01`, `BR-HND-LIMIT`, `BR-NEG-04`, `MSG-HND-01` |
-| 2 | `046` | `GET` | `/api/v1/handover-requests` | `User`, `Citizen` | `U-06`, `U-07` | Lấy danh sách yêu cầu bàn giao của người dân đang đăng nhập, hỗ trợ lọc theo trạng thái (`status`) và phân trang. | `200 OK`, `BR-HND-02`, `BR-HND-08` |
-| 3 | `047` | `GET` | `/api/v1/handover-requests/{id:guid}` | `User`, `Citizen` (Chủ đơn) | `U-06`, `U-07` | Xem chi tiết một yêu cầu bàn giao của người dân. Số điện thoại cơ sở thu gom chỉ hiển thị sau khi đơn được `Accepted` (`BR-HND-08`). | `200 OK`, `BR-HND-08`, `MSG-NOT-FOUND` |
-| 4 | `048` | `PUT` | `/api/v1/handover-requests/{id:guid}` | `User`, `Citizen` (Chủ đơn) | `U-07` | Chỉnh sửa danh sách phế liệu, ảnh chụp, khung giờ hẹn hoặc địa chỉ thu gom khi yêu cầu còn ở trạng thái `Pending`. | `BR-HND-01`, `BR-HND-02`, `BR-NEG-04`, `MSG-GEN-01` |
-| 5 | `049` | `POST` | `/api/v1/handover-requests/{id:guid}/cancel` | `User`, `Citizen` (Chủ đơn) | `U-07` | Người dân hủy yêu cầu bàn giao kèm lý do bắt buộc. Nếu hủy trong vòng `4 giờ` trước lịch hẹn đã xác nhận sẽ bị ghi nhận hủy muộn (`isLateCancellation = true`). | `BR-HND-02`, `BR-HND-06`, `MSG-HND-05`, `MSG-HND-06` |
+| 1 | `045` | `POST` | `/api/v1/handover-requests` | `User` | `U-06` | Người dân tạo yêu cầu bàn giao phế liệu gửi tới một cơ sở thu gom (`Recycler`), sinh mã định danh `HND-yyyyMMdd-NNNN`. | `BR-HND-01`, `BR-HND-LIMIT`, `BR-NEG-04`, `MSG-HND-01` |
+| 2 | `046` | `GET` | `/api/v1/handover-requests` | `User` | `U-06`, `U-07` | Lấy danh sách yêu cầu bàn giao của người dân đang đăng nhập, hỗ trợ lọc theo trạng thái (`status`) và phân trang. | `200 OK`, `BR-HND-02`, `BR-HND-08` |
+| 3 | `047` | `GET` | `/api/v1/handover-requests/{id:guid}` | `User` (Chủ đơn) | `U-06`, `U-07` | Xem chi tiết một yêu cầu bàn giao của người dân. Số điện thoại cơ sở thu gom chỉ hiển thị sau khi đơn được `Accepted` (`BR-HND-08`). | `200 OK`, `BR-HND-08`, `MSG-NOT-FOUND` |
+| 4 | `048` | `PUT` | `/api/v1/handover-requests/{id:guid}` | `User` (Chủ đơn) | `U-07` | Chỉnh sửa danh sách phế liệu, ảnh chụp, khung giờ hẹn hoặc địa chỉ thu gom khi yêu cầu còn ở trạng thái `Pending`. | `BR-HND-01`, `BR-HND-02`, `BR-NEG-04`, `MSG-GEN-01` |
+| 5 | `049` | `POST` | `/api/v1/handover-requests/{id:guid}/cancel` | `User` (Chủ đơn) | `U-07` | Người dân hủy yêu cầu bàn giao kèm lý do bắt buộc. Nếu hủy trong vòng `4 giờ` trước lịch hẹn đã xác nhận sẽ bị ghi nhận hủy muộn (`isLateCancellation = true`). | `BR-HND-02`, `BR-HND-06`, `MSG-HND-05`, `MSG-HND-06` |
 | 6 | `050` | `GET` | `/api/v1/recycler/handover-requests` | `Recycler`, `Collector` | `R-03`, `R-04` | Lấy danh sách yêu cầu bàn giao gửi đến chính cơ sở thu gom đang đăng nhập (`BR-HND-03`), lọc theo `status` và phân trang. | `200 OK`, `BR-HND-03`, `BR-HND-08` |
 | 7 | `051` | `GET` | `/api/v1/recycler/handover-requests/{id:guid}` | `Recycler`, `Collector` (Nhận đơn) | `R-03`, `R-04` | Xem chi tiết yêu cầu bàn giao phía cơ sở thu gom. Địa chỉ chi tiết và SĐT người dân được ẩn khi đơn chưa `Accepted` (`BR-HND-08`); tuyệt đối không trả tọa độ GPS (`BR-MTH-05`). | `200 OK`, `BR-HND-03`, `BR-HND-08`, `BR-MTH-05` |
 | 8 | `052` | `POST` | `/api/v1/recycler/handover-requests/{id:guid}/accept` | `Recycler`, `Collector` (Nhận đơn) | `R-03` | Cơ sở thu gom chấp nhận yêu cầu bàn giao, khóa khung giờ hẹn chính thức (`confirmedTimeSlot = proposedTimeSlot`) và mở quyền xem thông tin liên hệ hai bên. | `BR-HND-02`, `BR-HND-03`, `BR-NEG-04`, `BR-NEG-05`, `BR-HND-08`, `MSG-HND-02` |
@@ -60,7 +60,7 @@
 6. **Bảo vệ quyền riêng tư liên hệ & Tọa độ GPS (`BR-HND-08` & `BR-MTH-05`):**
    * Khi đơn đang ở trạng thái `Pending` hoặc `Negotiating` (`isContactRevealed == false`):
      * Phía `Recycler` xem đơn sẽ thấy `pickupAddress = null`, `requester.phone = null`, `requester.address = null`.
-     * Phía `Citizen` xem đơn sẽ thấy `recycler.phone = null`.
+     * Phía `User` xem đơn sẽ thấy `recycler.phone = null`.
    * Ngay khi `Recycler` bấm **Chấp nhận** (`Status == Accepted`), cờ `isContactRevealed` bật thành `true`, mở khóa số điện thoại và địa chỉ thu gom cho cả hai bên.
    * Tọa độ GPS (`Latitude`, `Longitude`) của người dân **không bao giờ được trả ra trong `HandoverRequestDto`** ở bất kỳ trạng thái nào (`BR-MTH-05`).
 
@@ -72,8 +72,8 @@
 
 ### 3.1. Tạo Yêu cầu Bàn giao Phế liệu (`POST /api/v1/handover-requests`)
 
-* **Mô tả:** Người dân (`Citizen`) gửi yêu cầu đặt lịch bàn giao phế liệu tới một cơ sở thu gom (`Use Case U-06`). Hệ thống tự động sinh mã yêu cầu duy nhất theo ngày định dạng `HND-yyyyMMdd-NNNN` (VD: `"HND-20261109-0001"`).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Mô tả:** Người dân (`User`) gửi yêu cầu đặt lịch bàn giao phế liệu tới một cơ sở thu gom (`Use Case U-06`). Hệ thống tự động sinh mã yêu cầu duy nhất theo ngày định dạng `HND-yyyyMMdd-NNNN` (VD: `"HND-20261109-0001"`).
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 * **Quy tắc nghiệp vụ áp dụng:** `BR-HND-01`, `BR-HND-LIMIT`, `BR-NEG-04`, `BR-HND-08`.
 
 #### a. Request Parameters (`application/json` – `CreateHandoverRequest`)
@@ -132,7 +132,7 @@
 | `photoUrls` | `string[]` | Mảng từ `1..5` URL ảnh chụp phế liệu đính kèm. |
 | `proposedTimeSlot` | `string (ISO 8601)` | Thời điểm thu gom đề xuất ban đầu (chuẩn UTC). |
 | `confirmedTimeSlot` | `string? (ISO 8601)` | Thời điểm thu gom đã được xác nhận chính thức (`null` khi chưa `Accepted`). |
-| `pickupAddress` | `string?` | Địa chỉ thu gom (luôn hiển thị với `Citizen`; chỉ hiển thị với `Recycler` khi `isContactRevealed == true`). |
+| `pickupAddress` | `string?` | Địa chỉ thu gom (luôn hiển thị với `User`; chỉ hiển thị với `Recycler` khi `isContactRevealed == true`). |
 | `userNote` | `string?` | Ghi chú của người dân gửi cơ sở thu gom. |
 | `recyclerNote` | `string?` | Ghi chú phản hồi của cơ sở thu gom khi chấp nhận đơn. |
 | `cancelReason` | `string?` | Lý do hủy hoặc từ chối đơn (nếu `status` là `"Cancelled"` hoặc `"Rejected"`). |
@@ -140,9 +140,9 @@
 | `isLateCancellation` | `boolean` | `true` nếu hủy trong vòng `4 giờ` trước `confirmedTimeSlot` (`BR-HND-06`). |
 | `isContactRevealed` | `boolean` | `true` khi đơn đã được chấp nhận (`Accepted` trở đi), cho phép hai bên thấy SĐT và địa chỉ của nhau (`BR-HND-08`). |
 | `hasReceipt` | `boolean` | `true` nếu cơ sở thu gom đã phát hành biên nhận số cho đơn này (`R-06`). |
-| `canEdit` | `boolean` | `true` nếu người dùng hiện tại được phép chỉnh sửa đơn (chỉ `Citizen` khi `status == "Pending"`). |
+| `canEdit` | `boolean` | `true` nếu người dùng hiện tại được phép chỉnh sửa đơn (chỉ `User` khi `status == "Pending"`). |
 | `canCancel` | `boolean` | `true` nếu người dùng hiện tại được phép hủy đơn. |
-| `recycler` | `HandoverPartyDto?` | Thông tin cơ sở thu gom (trả về khi người gọi là `Citizen`; `phone` ẩn khi `isContactRevealed == false`). |
+| `recycler` | `HandoverPartyDto?` | Thông tin cơ sở thu gom (trả về khi người gọi là `User`; `phone` ẩn khi `isContactRevealed == false`). |
 | `requester` | `HandoverPartyDto?` | Thông tin người dân gửi đơn (trả về khi người gọi là `Recycler`; `phone` và `address` ẩn khi `isContactRevealed == false`). |
 | `createdAt` | `string (ISO 8601)` | Thời điểm tạo yêu cầu (UTC). |
 | `updatedAt` | `string (ISO 8601)` | Thời điểm cập nhật gần nhất (UTC). |
@@ -216,7 +216,7 @@
 ### 3.2. Danh sách Yêu cầu Bàn giao của Người dân (`GET /api/v1/handover-requests`)
 
 * **Mô tả:** Lấy danh sách các yêu cầu bàn giao do chính người dân đang đăng nhập tạo ra, sắp xếp theo thời gian tạo mới nhất (`CreatedAt DESC`).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 
 #### a. Request Parameters (Query String)
 
@@ -240,7 +240,7 @@
 ### 3.3. Xem Chi tiết Yêu cầu Bàn giao của Người dân (`GET /api/v1/handover-requests/{id:guid}`)
 
 * **Mô tả:** Trả về thông tin chi tiết của một yêu cầu bàn giao thuộc sở hữu của người dân đang đăng nhập.
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 * **Response:**
   * `200 OK`: Trả về `HandoverRequestDto`. Khi `status` từ `"Accepted"` trở đi, trường `recycler.phone` sẽ hiển thị số điện thoại liên hệ của cơ sở thu gom (`BR-HND-08`).
   * `404 Not Found` (`MSG-NOT-FOUND`): Không tìm thấy yêu cầu hoặc yêu cầu thuộc về người dùng khác.
@@ -250,7 +250,7 @@
 ### 3.4. Chỉnh sửa Yêu cầu Bàn giao khi còn `Pending` (`PUT /api/v1/handover-requests/{id:guid}`)
 
 * **Mô tả:** Cho phép người dân cập nhật lại danh sách loại phế liệu, khối lượng ước tính, ảnh đính kèm, khung giờ hẹn hoặc địa chỉ thu gom khi yêu cầu **đang ở trạng thái `Pending`** (`Use Case U-07`). Không cho phép thay đổi cơ sở thu gom (`recyclerId` giữ nguyên).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 * **Quy tắc nghiệp vụ áp dụng:** `BR-HND-01`, `BR-HND-02`, `BR-NEG-04`.
 
 #### a. Request Parameters (`application/json` – `UpdateHandoverRequest`)
@@ -271,7 +271,7 @@ Cấu trúc Body giống hệt `CreateHandoverRequest` (ngoại trừ việc kh�
 
 * **Mô tả:** Người dân chủ động hủy yêu cầu bàn giao khi đơn đang ở trạng thái `Pending`, `Negotiating`, `Accepted` hoặc `Scheduled` (`Use Case U-07`).
   * Nếu đơn đã được xác nhận lịch hẹn (`ConfirmedTimeSlot != null`) và thời điểm hủy cách giờ hẹn `<= 4 giờ` (`LateCancelWindowHours = 4`), hệ thống bật cờ `isLateCancellation = true` và trả về mã `MSG-HND-06` (`BR-HND-06`).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 
 #### a. Request Body (`HandoverReasonRequest`)
 

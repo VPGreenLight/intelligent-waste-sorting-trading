@@ -32,30 +32,30 @@ Set-Location "c:\Projects\EcoLink\intelligent-waste-sorting-trading"
 
 | STT | Nhãn nút Quick-Login | Username | Mật khẩu | Vai trò | Trạng thái Sẵn sàng Cho Demo |
 |:---:|:---|:---|:---|:---|:---|
-| 1 | **Người dân** | `citizen` | `citizen123` | `User` | `250` Điểm xanh, Cây ảo **Lv 2**, Streak `3` ngày (**chưa điểm danh hôm nay**), `2` đơn active (`HND-DEMO-0001` `Pending`, `HND-DEMO-0002` `AwaitingConfirmation`) -> còn slot tạo mới ở `U-06` |
-| 2 | **Công dân VIP** | `citizen_vip` | `citizen123` | `User` | Top #1 BXH Hòa Lạc, đã kích hoạt gói **PREMIUM** (tắt quảng cáo), Cây ảo **Lv 4** (`HarvestReady`), đơn `HND-DEMO-0003` (`Accepted`) |
+| 1 | **Người dân** | `user` | `user123` | `User` | `250` Điểm xanh, Cây ảo **Lv 2**, Streak `3` ngày (**chưa điểm danh hôm nay**), `2` đơn active (`HND-DEMO-0001` `Pending`, `HND-DEMO-0002` `AwaitingConfirmation`) -> còn slot tạo mới ở `U-06` |
+| 2 | **Người dân VIP** | `user_vip` | `user123` | `User` | Top #1 BXH Hòa Lạc, đã kích hoạt gói **PREMIUM** (tắt quảng cáo), Cây ảo **Lv 4** (`HarvestReady`), đơn `HND-DEMO-0003` (`Accepted`) |
 | 3 | **Vựa EcoGreen** | `recycler` | `recycler123` | `Recycler` | *Vựa phế liệu EcoGreen Hòa Lạc* (`21.0138, 105.5256`, `5` đánh giá `4.80★`). Dùng nhận đơn, lập biên nhận & chứng minh **bị khóa mua `PRO`** do chưa đủ `50` đánh giá (`BR-PAY-04`) |
 | 4 | **Vựa đủ chuẩn PRO (52★)** | `recycler_pro` | `recycler123` | `Recycler` | *Cơ sở Tái chế Xanh Hòa Lạc Pro* (`21.0165, 105.5282`, **`52` đánh giá `4.81★`**), **chưa kích hoạt `PRO`** -> Dùng **demo mua & kích hoạt gói `PRO` (`1.000.000đ`) trực tiếp qua VietQR** |
 | 5 | **Nhân viên (7 quyền)** | `staff` | `staff123` | `Staff` (`NV-001`) | Đủ `7` mã quyền RBAC; có `5` ngày công lịch sử (**chưa chấm công hôm nay**) |
 | 6 | **Nhân viên (2 quyền)** | `staff_support` | `staff123` | `Staff` (`NV-002`) | Chỉ có `2` quyền (`HANDLE_COMPLAINT`, `MANAGE_ACCOUNTS`) -> Chứng minh RBAC động (`BR-ADM-02`): ẩn menu & trả **`403 Forbidden`** khi gọi màn hình không được cấp quyền |
 | 7 | **Quản trị viên** | `admin` | `admin123` | `Admin` | Toàn quyền hệ thống (`A-01..A-11`) |
 
-**3 Hồ sơ Ứng viên KYB chờ Staff duyệt tại `/staff/applications` (`Mật khẩu: citizen123`):**
+**3 Hồ sơ Ứng viên KYB chờ Staff duyệt tại `/staff/applications` (`Mật khẩu: user123`):**
 `applicant_hoalacxanh` (*Vựa Phế Liệu Hòa Lạc Xanh*), `applicant_minhkhai` (*Điểm Thu Gom Phế Liệu Minh Khai*), `applicant_anhtuan` (*Cơ Sở Thu Mua Tái Chế Anh Tuấn* — đều tọa lạc quanh Hòa Lạc / Thạch Thất).
 
 ---
 
 ## 3. Kịch bản Trình diễn 15 Phút Từng Bước (`Phút 0` $\rightarrow$ `Phút 15`)
 
-### Chặng 1 (Phút 0–3): `Guest` & `Citizen` — Tin tức, Quét AI & Danh mục Rác Động
+### Chặng 1 (Phút 0–3): `Guest` & `User` — Tin tức, Quét AI & Danh mục Rác Động
 - **Màn hình:** `/blog` $\rightarrow$ `/guidance` $\rightarrow$ `/scanner`
 - **Thao tác trực tiếp:**
   1. Mở `/blog`: Xem **`4` bài viết công khai** đã duyệt từ PostgreSQL (`BlogPosts` `Approved`).
-  2. Đăng nhập nhanh **`citizen`** $\rightarrow$ Mở `/scanner` (`U-01`): Tải lên ảnh **chai nhựa PET / vỏ lon**, AI trả về kết quả phân loại + hộp quy tắc sơ chế 4 bước + cảnh báo an toàn từ `WasteRuleEngine`.
+  2. Đăng nhập nhanh **`user`** $\rightarrow$ Mở `/scanner` (`U-01`): Tải lên ảnh **chai nhựa PET / vỏ lon**, AI trả về kết quả phân loại + hộp quy tắc sơ chế 4 bước + cảnh báo an toàn từ `WasteRuleEngine`.
   3. Nhấn nút **Báo sai AI** (`U-04`) nếu cần tạo thêm ticket gửi sang hàng đợi Staff.
   4. Thử tải 1 ảnh **ngoài phân phối (OOD)** hoặc vật thể ngoài danh mục để minh họa cơ chế gán cờ `IsOutOfDistribution` và không ghép nhầm cơ sở thu mua cho nhóm `IsRecyclable = false` (`battery`, `biological`, `trash`).
 
-### Chặng 2 (Phút 3–6): `Citizen` — Bản đồ PostGIS Hòa Lạc, Chat Thương lượng SignalR & Đặt lịch Thu gom
+### Chặng 2 (Phút 3–6): `User` — Bản đồ PostGIS Hòa Lạc, Chat Thương lượng SignalR & Đặt lịch Thu gom
 - **Màn hình:** `/map` $\rightarrow$ `/user/handover` $\rightarrow$ `/chat`
 - **Thao tác trực tiếp:**
   1. Mở `/map` quanh **Khu CNC Hòa Lạc (`21.0124, 105.5253`)**: Chọn lọc vật liệu `plastic` / `metal` $\rightarrow$ Thấy **Vựa phế liệu EcoGreen Hòa Lạc** (`22222222-...`), **EcoPro Thạch Thất** (`22222223-...`) và các vựa `recycler_hl1..4` sắp xếp chuẩn theo khoảng cách GPS chính xác (`PostGIS ST_DWithin` / Haversine trực tiếp, không làm mờ vòng `~500m`). Khi mở rộng bán kính `> 28km` hoặc tìm tại khu vực Hà Nội sẽ thấy **Trạm Tái Chế Xanh Cầu Giấy** đạt **`4.87★` (`54` đánh giá)** gắn huy hiệu **Đối tác Pro**, cùng **Vựa Phế Liệu Sạch Đống Đa** (`4.71★ / 7`) và **Điểm Thu Mua Tái Chế Bách Khoa** (`4.63★ / 8`). Đối tác nhóm `Individual` hiển thị huy hiệu **Thu mua lưu động**.
@@ -72,15 +72,15 @@ Set-Location "c:\Projects\EcoLink\intelligent-waste-sorting-trading"
      - Mở trang Gói dịch vụ $\rightarrow$ Tất cả 4 tiêu chí `PRO` đều đạt Xanh $\rightarrow$ Bấm **Nâng cấp `PRO` (`1.000.000 đ`)** $\rightarrow$ Hiện QR VietQR động $\rightarrow$ Bấm **Mô phỏng Thanh toán Thành công (`Simulated Exact`)** $\rightarrow$ Tự động kích hoạt Huy hiệu **Tích xanh** & **Ưu tiên ghim nổi bật bản đồ**.
   3. Quay lại **`recycler`** $\rightarrow$ Mở `/recycler/receipt`: Cân thực tế cho đơn `Accepted` vừa nhận (tải ảnh đồng hồ cân, chuyển sang `AwaitingConfirmation`).
 
-### Chặng 4 (Phút 9–11): `Citizen` — Xác nhận Biên nhận Cộng Điểm, Chăm Cây Ảo, Eco Facts, Đổi Quà & Đánh giá
+### Chặng 4 (Phút 9–11): `User` — Xác nhận Biên nhận Cộng Điểm, Chăm Cây Ảo, Eco Facts, Đổi Quà & Đánh giá
 - **Màn hình:** `/user/receipt` $\rightarrow$ `/user/transactions` $\rightarrow$ `/rewards` $\rightarrow$ `/ecofacts` $\rightarrow$ `/leaderboard`
 - **Thao tác trực tiếp:**
-  1. Đăng nhập lại **`citizen`** $\rightarrow$ Mở `/user/receipt` cho đơn **`HND-DEMO-0002`** (**`RCP-DEMO-0002`**, `6.5 kg` kim loại): Bấm **Xác nhận Biên nhận** (`U-09`) $\rightarrow$ Điểm xanh tự động cộng vào ví (`UserPointWallet` & `UserEcoProfile`)!
+  1. Đăng nhập lại **`user`** $\rightarrow$ Mở `/user/receipt` cho đơn **`HND-DEMO-0002`** (**`RCP-DEMO-0002`**, `6.5 kg` kim loại): Bấm **Xác nhận Biên nhận** (`U-09`) $\rightarrow$ Điểm xanh tự động cộng vào ví (`UserPointWallet` & `UserEcoProfile`)!
   2. Đánh giá **`5★`** ngay cho đơn vừa hoàn tất (`U-10` — `BR-RVW-01`), và mở tab khiếu nại giới thiệu mẫu khiếu nại **`CMP-DEMO-0001`**.
   3. Mở mục **`Eco Fact`** (`/user/gamification`) $\rightarrow$ `/rewards` & `/ecofacts`:
      - Trên mục **`Eco Fact`** (`/user/gamification`): Trình diễn giao diện đã tinh gọn tập trung vào thẻ **Cây ảo WebP** + bộ lọc động **Cấp 1..4** đồng bộ thiết kế trực tiếp với `/ecofacts` (tách riêng chức năng Điểm danh / Đổi quà sang `/rewards`).
      - Tại `/rewards` & `/ecofacts`: Bấm **Điểm danh hàng ngày** (`Streak` chuyển `3` $\rightarrow$ **`4` ngày**, nhận thưởng cộng dồn ICT); tưới nước / bón phân cho **Cây ảo Lv 2** (`3` túi phân có sẵn) $\rightarrow$ Mở khóa thêm thẻ kiến thức tại `/ecofacts` (`10` facts cấp `1..4`); đổi **1 mã E-Voucher** từ `Gift` kho quà (hoặc kiểm tra voucher đã đổi **`ECOHL-GIFT10-8899`** ở `RDM-DEMO-0002`).
-     - Mở `/leaderboard`: Xem Top BXH Hòa Lạc tháng hiện tại (`citizen_vip` Top #1).
+     - Mở `/leaderboard`: Xem Top BXH Hòa Lạc tháng hiện tại (`user_vip` Top #1).
 
 ### Chặng 5 (Phút 11–13): `Staff` — Chấm công, Duyệt KYB, Gán nhãn AI, Trọng tài Khiếu nại & Kiểm chứng RBAC `403`
 - **Màn hình:** `/staff/checkin` $\rightarrow$ `/staff/applications` $\rightarrow$ `/staff/ai-review` $\rightarrow$ `/staff/dataset` $\rightarrow$ `/staff/complaints`
@@ -108,7 +108,7 @@ Set-Location "c:\Projects\EcoLink\intelligent-waste-sorting-trading"
 
 - [x] **`BR-SRT-04` (Soft Deactivate & Zero Match for Non-Recyclable):** Vật phẩm `battery` / `trash` / `biological` trả về hướng dẫn an toàn, không ghép đơn thu mua thương mại; danh mục ngừng sử dụng giữ nguyên lịch sử giao dịch.
 - [x] **`BR-HND-08` (Privacy Before Acceptance):** Ẩn số điện thoại công dân cho tới khi Recycler bấm Chấp nhận đơn (`Accepted`).
-- [x] **`BR-HND-07` & `BR-GAM-03` (Immutable Receipt & Atomic Wallet/Inventory):** Biên nhận sau khi Citizen xác nhận được khóa vĩnh viễn và cộng điểm nguyên tử; đổi quà trừ kho không thể âm.
+- [x] **`BR-HND-07` & `BR-GAM-03` (Immutable Receipt & Atomic Wallet/Inventory):** Biên nhận sau khi User xác nhận được khóa vĩnh viễn và cộng điểm nguyên tử; đổi quà trừ kho không thể âm.
 - [x] **`BR-PAY-04` (PRO Eligibility Gate):** Tự động khóa nút mua `PRO` khi `< 50` đánh giá (`recycler`) và mở khóa đầy đủ khi đạt chuẩn (`recycler_pro`: `52` lượt, `4.81★`).
 - [x] **`BR-CLS-07` (Sticky Stratified Split 70/20/10):** Phiên bản Dataset `v2.0.0` đóng băng split cố định từng `ImageSha256`, chống rò rỉ dữ liệu Train/Test giữa các phiên bản.
 - [x] **`BR-MTH-01` (2-Tier KYB Onboarding per NĐ 39/2007/NĐ-CP):** Phân tách `Facility` (GPKD + đủ `5/5` ảnh kho bãi) và `Individual` (miễn GPKD, bắt buộc CCCD 2 mặt lưu nội bộ, gắn nhãn *"Thu mua lưu động"* trên `/map`).

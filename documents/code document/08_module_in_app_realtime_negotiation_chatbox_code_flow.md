@@ -2,7 +2,7 @@
 
 **Mã Module:** `M-08` (`FE-08`: `U-08`, `R-05`, liên thông `BR-DSP-06`)  
 **Vai trò tham gia (RBAC):**
-- `Citizen` / `User`, `Recycler` / `Collector`: Xem phòng chat, gửi tin nhắn văn bản/ảnh, tải ảnh đính kèm, gửi & phản hồi đề xuất thương lượng, đánh dấu đã đọc (`[Authorize(Roles = "Citizen,User,Recycler,Collector")]`).
+- `User`, `Recycler` / `Collector`: Xem phòng chat, gửi tin nhắn văn bản/ảnh, tải ảnh đính kèm, gửi & phản hồi đề xuất thương lượng, đánh dấu đã đọc (`[Authorize(Roles = "User,Recycler,Collector")]`).
 - `Recycler` / `Collector`: Chấp nhận trực tiếp điều khoản ban đầu (`POST .../accept-terms`, `[Authorize(Roles = "Recycler,Collector")]`).
 - `Staff` / `Admin`: Chỉ được đọc phòng chat qua `GET .../messages` (và kiểm tra truy cập Hub) khi đơn ở trạng thái `OrderStatus.Disputed` để phân xử tranh chấp (`BR-DSP-06`).
 **Giao thức:** REST API (`/api/v1/trade/orders/{orderId:guid}/*`) + SignalR WebSocket (`/hubs/negotiation-chat`).
@@ -113,13 +113,13 @@ classDiagram
 
 | HTTP & Route | Quyền (`[Authorize]`) | Chữ ký Hàm Controller (`NegotiationChatController`) | Chữ ký Hàm Service (`INegotiationChatService` / `IFileStorageService`) | HTTP Status & `ApiResponse<T>` & `MessageCode` |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET /api/v1/trade/orders/{orderId}/messages?page=1&pageSize=50` | `Citizen, User, Recycler, Collector, Staff, Admin` | `Task<IActionResult> GetChatThread(Guid orderId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default)` | `INegotiationChatService.GetOrderChatThreadAsync(Guid orderId, Guid callerUserId, string callerRole, int page = 1, int pageSize = 50, CancellationToken ct = default)` $\rightarrow$ `Task<OrderChatThreadDto>` | `200 OK`: `ApiResponse<OrderChatThreadDto>` (`MSG-NEG-THREAD-OK`) |
-| `POST /api/v1/trade/orders/{orderId}/messages` | `Citizen, User, Recycler, Collector` | `Task<IActionResult> SendMessage(Guid orderId, [FromBody] SendChatMessageRequest request, CancellationToken ct = default)` | `INegotiationChatService.SendMessageAsync(Guid orderId, Guid senderUserId, string senderRole, SendChatMessageRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ChatMessageDto Message, string RecipientNotification)>` + `NotifyMessageReceivedAsync(...)` | `201 Created`: `ApiResponse<ChatMessageDto>` (`MSG-NEG-02`) |
-| `POST /api/v1/trade/orders/{orderId}/messages/attachments` | `Citizen, User, Recycler, Collector` | `Task<IActionResult> UploadChatAttachment(Guid orderId, IFormFile file, CancellationToken ct = default)` | `INegotiationChatService.VerifyChatRoomAccessAsync(...)` $\rightarrow$ `Task<bool>` + `IFileStorageService.UploadRecyclerDocumentAsync(Stream, string, string, $"chat-attachments/{orderId:N}", ct)` $\rightarrow$ `Task<RecyclerDocumentUploadResponseDto>` | `200 OK`: `ApiResponse<ChatAttachmentUploadResponseDto>` (`MSG-NEG-UPLOAD-OK`); `403` (`MSG-NEG-FORBIDDEN`) hoặc `400` (`MSG-GEN-01`) |
-| `POST /api/v1/trade/orders/{orderId}/proposals` | `Citizen, User, Recycler, Collector` | `Task<IActionResult> SendProposal(Guid orderId, [FromBody] SendProposalRequest request, CancellationToken ct = default)` | `INegotiationChatService.SendProposalAsync(Guid orderId, Guid senderUserId, string senderRole, SendProposalRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ChatMessageDto ProposalMessage, IReadOnlyList<Guid> SupersededMessageIds, string ToastMessage, string RecipientNotification)>` + `NotifyProposalCreatedAsync(...)` | `201 Created`: `ApiResponse<ChatMessageDto>` (`MSG-NEG-01`) |
-| `POST /api/v1/trade/orders/{orderId}/proposals/{messageId}/respond` | `Citizen, User, Recycler, Collector` | `Task<IActionResult> RespondToProposal(Guid orderId, Guid messageId, [FromBody] RespondProposalRequest request, CancellationToken ct = default)` | `INegotiationChatService.RespondToProposalAsync(Guid orderId, Guid proposalMessageId, Guid responderUserId, string responderRole, RespondProposalRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ProposalAcceptanceResultDto Result, string ToastMessage)>` + `NotifyProposalRespondedAsync(...)` | `200 OK`: `ApiResponse<ProposalAcceptanceResultDto>` (`MSG-NEG-03`) |
+| `GET /api/v1/trade/orders/{orderId}/messages?page=1&pageSize=50` | `User, Recycler, Collector, Staff, Admin` | `Task<IActionResult> GetChatThread(Guid orderId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default)` | `INegotiationChatService.GetOrderChatThreadAsync(Guid orderId, Guid callerUserId, string callerRole, int page = 1, int pageSize = 50, CancellationToken ct = default)` $\rightarrow$ `Task<OrderChatThreadDto>` | `200 OK`: `ApiResponse<OrderChatThreadDto>` (`MSG-NEG-THREAD-OK`) |
+| `POST /api/v1/trade/orders/{orderId}/messages` | `User, Recycler, Collector` | `Task<IActionResult> SendMessage(Guid orderId, [FromBody] SendChatMessageRequest request, CancellationToken ct = default)` | `INegotiationChatService.SendMessageAsync(Guid orderId, Guid senderUserId, string senderRole, SendChatMessageRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ChatMessageDto Message, string RecipientNotification)>` + `NotifyMessageReceivedAsync(...)` | `201 Created`: `ApiResponse<ChatMessageDto>` (`MSG-NEG-02`) |
+| `POST /api/v1/trade/orders/{orderId}/messages/attachments` | `User, Recycler, Collector` | `Task<IActionResult> UploadChatAttachment(Guid orderId, IFormFile file, CancellationToken ct = default)` | `INegotiationChatService.VerifyChatRoomAccessAsync(...)` $\rightarrow$ `Task<bool>` + `IFileStorageService.UploadRecyclerDocumentAsync(Stream, string, string, $"chat-attachments/{orderId:N}", ct)` $\rightarrow$ `Task<RecyclerDocumentUploadResponseDto>` | `200 OK`: `ApiResponse<ChatAttachmentUploadResponseDto>` (`MSG-NEG-UPLOAD-OK`); `403` (`MSG-NEG-FORBIDDEN`) hoặc `400` (`MSG-GEN-01`) |
+| `POST /api/v1/trade/orders/{orderId}/proposals` | `User, Recycler, Collector` | `Task<IActionResult> SendProposal(Guid orderId, [FromBody] SendProposalRequest request, CancellationToken ct = default)` | `INegotiationChatService.SendProposalAsync(Guid orderId, Guid senderUserId, string senderRole, SendProposalRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ChatMessageDto ProposalMessage, IReadOnlyList<Guid> SupersededMessageIds, string ToastMessage, string RecipientNotification)>` + `NotifyProposalCreatedAsync(...)` | `201 Created`: `ApiResponse<ChatMessageDto>` (`MSG-NEG-01`) |
+| `POST /api/v1/trade/orders/{orderId}/proposals/{messageId}/respond` | `User, Recycler, Collector` | `Task<IActionResult> RespondToProposal(Guid orderId, Guid messageId, [FromBody] RespondProposalRequest request, CancellationToken ct = default)` | `INegotiationChatService.RespondToProposalAsync(Guid orderId, Guid proposalMessageId, Guid responderUserId, string responderRole, RespondProposalRequest request, CancellationToken ct = default)` $\rightarrow$ `Task<(ProposalAcceptanceResultDto Result, string ToastMessage)>` + `NotifyProposalRespondedAsync(...)` | `200 OK`: `ApiResponse<ProposalAcceptanceResultDto>` (`MSG-NEG-03`) |
 | `POST /api/v1/trade/orders/{orderId}/accept-terms` | `Recycler, Collector` | `Task<IActionResult> AcceptOrderInitialTerms(Guid orderId, CancellationToken ct = default)` | `INegotiationChatService.AcceptOrderInitialTermsAsync(Guid orderId, Guid recyclerUserId, string recyclerRole, CancellationToken ct = default)` $\rightarrow$ `Task<(ProposalAcceptanceResultDto Result, string ToastMessage)>` + `NotifyProposalRespondedAsync(...)` | `200 OK`: `ApiResponse<ProposalAcceptanceResultDto>` (`MSG-NEG-03`) |
-| `PUT /api/v1/trade/orders/{orderId}/messages/read` | `Citizen, User, Recycler, Collector` | `Task<IActionResult> MarkMessagesAsRead(Guid orderId, CancellationToken ct = default)` | `INegotiationChatService.MarkMessagesAsReadAsync(Guid orderId, Guid readerUserId, string readerRole, CancellationToken ct = default)` $\rightarrow$ `Task<int>` + (nếu `> 0`) `NotifyMessagesReadAsync(...)` | `200 OK`: `ApiResponse<object>` `{ orderId, markedCount, readAtUtc }` (`MSG-NEG-READ-OK`) |
+| `PUT /api/v1/trade/orders/{orderId}/messages/read` | `User, Recycler, Collector` | `Task<IActionResult> MarkMessagesAsRead(Guid orderId, CancellationToken ct = default)` | `INegotiationChatService.MarkMessagesAsReadAsync(Guid orderId, Guid readerUserId, string readerRole, CancellationToken ct = default)` $\rightarrow$ `Task<int>` + (nếu `> 0`) `NotifyMessagesReadAsync(...)` | `200 OK`: `ApiResponse<object>` `{ orderId, markedCount, readAtUtc }` (`MSG-NEG-READ-OK`) |
 
 ### 2.2. SignalR Hub Methods & Server-to-Client Events (`NegotiationChatHub` — `/hubs/negotiation-chat`, `[Authorize]`)
 
@@ -175,7 +175,7 @@ classDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Citizen
+    actor User
     actor Recycler
     participant Hub as "NegotiationChatHub (/hubs/negotiation-chat)"
     participant Ctrl as "NegotiationChatController"
@@ -186,14 +186,14 @@ sequenceDiagram
     participant Notifier as "SignalRNegotiationChatNotifier"
     participant DB as "PostgreSQL (ApplicationDbContext)"
 
-    Citizen->>Hub: Connect (?access_token=JWT) -> OnConnectedAsync()
-    Hub-->>Citizen: AddToGroup("user:{citizenId}")
-    Citizen->>Hub: JoinOrderChatRoom(orderId)
-    Hub->>Svc: VerifyChatRoomAccessAsync(orderId, citizenId, role)
+    User->>Hub: Connect (?access_token=JWT) -> OnConnectedAsync()
+    Hub-->>User: AddToGroup("user:{userId}")
+    User->>Hub: JoinOrderChatRoom(orderId)
+    Hub->>Svc: VerifyChatRoomAccessAsync(orderId, userId, role)
     Svc->>Sync: EnsureTradeOrderForChatAsync(db, orderId)
     Sync->>DB: Đọc HandoverRequests & TradeOrders (đồng bộ nếu lệch trạng thái)
     Svc-->>Hub: true (BR-NEG-01 hợp lệ)
-    Hub-->>Citizen: Emit "JoinedOrderChatRoom" tới Caller
+    Hub-->>User: Emit "JoinedOrderChatRoom" tới Caller
 
     Recycler->>Ctrl: POST /messages/attachments (IFormFile <= 5MB)
     Ctrl->>Svc: VerifyChatRoomAccessAsync(...)
@@ -201,9 +201,9 @@ sequenceDiagram
     R2-->>Ctrl: RecyclerDocumentUploadResponseDto (FileUrl)
     Ctrl-->>Recycler: 200 OK ApiResponse<ChatAttachmentUploadResponseDto> (MSG-NEG-UPLOAD-OK)
 
-    Citizen->>Ctrl: POST /proposals (SendProposalRequest)
+    User->>Ctrl: POST /proposals (SendProposalRequest)
     Ctrl->>Val: _proposalValidator.ValidateAsync(request)
-    Ctrl->>Svc: SendProposalAsync(orderId, citizenId, role, request)
+    Ctrl->>Svc: SendProposalAsync(orderId, userId, role, request)
     Svc->>DB: Load Pending Proposals -> chuyển ProposalStatus = Superseded
     Svc->>Sync: ValidateAppointmentWindowUtc (BR-NEG-04) & gỡ tag [INQUIRY]
     Svc->>DB: Order.Status = Negotiating, thêm ChatMessage(Proposal, Pending)
@@ -212,7 +212,7 @@ sequenceDiagram
     Svc-->>Ctrl: (ProposalMessage, SupersededIds, Toast, RecipientNotification)
     Ctrl->>Notifier: NotifyProposalCreatedAsync(...)
     Notifier-->>Hub: Emit "ProposalCreated" (order:{id}) & "OrderChatUpdated" (user:{id})
-    Ctrl-->>Citizen: 201 Created ApiResponse<ChatMessageDto> (MSG-NEG-01)
+    Ctrl-->>User: 201 Created ApiResponse<ChatMessageDto> (MSG-NEG-01)
 
     Recycler->>Ctrl: POST /proposals/{messageId}/respond (IsAccepted = true)
     Ctrl->>Val: _respondValidator.ValidateAsync(request)
@@ -248,7 +248,7 @@ sequenceDiagram
   2. Gọi `LoadAndAuthorizeOrderContextAsync(orderId, callerUserId, callerRole, allowStaffOnDisputed: true, ct)`:
      - Trước hết gọi `HandoverTradeSyncHelper.EnsureTradeOrderForChatAsync(_db, orderId, ct)`: kiểm tra `HandoverRequests` (`AsNoTracking`). Nếu có `HandoverRequest` mà `TradeOrders` chưa có hoặc lệch `Status`, tự động gọi `SyncHandoverToTradeOrderAsync` để đồng bộ sang `TradeOrders`; sau đó nạp `TradeOrder` kèm `Include(User)`, `Include(Partner)`, `Include(RecyclerProfile)`. Không tìm thấy ném `NotFoundException` (`404`).
      - Xác định `recyclerUserId` và `facilityName` theo thứ tự ưu tiên: `order.RecyclerProfile` $\rightarrow$ `order.Partner` $\rightarrow$ truy vấn `RecyclerProfiles` (`AsNoTracking`) $\rightarrow$ fallback `order.RecyclerUserId ?? order.PartnerId`.
-     - Kiểm tra `BR-NEG-01` & `BR-DSP-06`: Nếu caller không phải Citizen (`order.UserId`) và không phải Recycler (`recyclerUserId` hoặc `order.PartnerId`), chỉ cho phép `Staff`/`Admin` khi `allowStaffOnDisputed == true && order.Status == OrderStatus.Disputed`; ngược lại ném `ForbiddenAccessException("BR-NEG-01", "MSG-NEG-FORBIDDEN", ...)`.
+     - Kiểm tra `BR-NEG-01` & `BR-DSP-06`: Nếu caller không phải User (`order.UserId`) và không phải Recycler (`recyclerUserId` hoặc `order.PartnerId`), chỉ cho phép `Staff`/`Admin` khi `allowStaffOnDisputed == true && order.Status == OrderStatus.Disputed`; ngược lại ném `ForbiddenAccessException("BR-NEG-01", "MSG-NEG-FORBIDDEN", ...)`.
   3. Truy vấn `ChatMessages` (`AsNoTracking`, `Include(SenderUser)`): đếm `totalCount`, đếm `unreadCount` (`SenderUserId != callerUserId && !IsRead`), lấy `activeProposalEntity` mới nhất có `MessageType == Proposal && ProposalStatus == Pending`, và lấy danh sách tin nhắn trang hiện tại sắp theo `OrderBy(m => m.SentAt)`.
   4. Map từng `ChatMessage` qua `MapToMessageDto(...)` (tự động đặt `senderName = "Hệ thống EcoLink"` nếu là `System`, hoặc `CitizenName`/`FacilityName`; deserialize `ProposalDataJson` sang `NegotiationProposalPayloadDto` với fallback từ các cột phẳng nếu JSON lỗi).
 - **Đầu ra (`200 OK` - `MSG-NEG-THREAD-OK`):**
@@ -299,7 +299,7 @@ sequenceDiagram
 - **Xử lý Service (`SendMessageAsync`):**
   1. Gọi `LoadAndAuthorizeOrderContextAsync(..., allowStaffOnDisputed: false)`.
   2. Kiểm tra `IsGeneralChatAllowed(context.Order.Status)`: cho phép khi đơn ở các trạng thái `Pending`, `Negotiating`, `Accepted`, `Scheduled`, `AwaitingConfirmation`, `Completed`, `Disputed` (`BR-NEG-02` giữ chat mở để hỏi đường); nếu là `Rejected`, `Cancelled`, `Expired` thì ném `BusinessRuleException("BR-NEG-02", "MSG-NEG-CHAT-CLOSED", ...)`.
-  3. Tạo thực thể `ChatMessage` (`ChatMessageType.Image` hoặc `ChatMessageType.Text`, `SenderRole` chuẩn hóa thành `"Citizen"` hoặc `"Recycler"`), lưu `_db.ChatMessages.Add(chatMessage)` và `SaveChangesAsync`.
+  3. Tạo thực thể `ChatMessage` (`ChatMessageType.Image` hoặc `ChatMessageType.Text`, `SenderRole` chuẩn hóa thành `"User"` hoặc `"Recycler"`), lưu `_db.ChatMessages.Add(chatMessage)` và `SaveChangesAsync`.
 - **Phát SignalR & Trả kết quả:** Controller gọi `_chatNotifier.NotifyMessageReceivedAsync(orderId, message, recipientNotification, ct)` phát `"ReceiveChatMessage"` tới `order:{orderId:D}` và `"OrderChatUpdated"` tới `user:{uid:D}`, rồi trả `201 Created` (`MSG-NEG-02`).
 
 ### 5.5. Gửi Đề xuất / Phản Đề xuất Thương lượng (`POST .../proposals`)
@@ -338,7 +338,7 @@ sequenceDiagram
   1. Kiểm tra nếu `context.IsCallerCitizen` $\rightarrow$ ném `ForbiddenAccessException("BR-NEG-05", "MSG-NEG-ONLY-RECYCLER", ...)`.
   2. Kiểm tra `IsProposalAllowed(context.Order.Status)` (vi phạm ném `MSG-NEG-PROPOSAL-LOCKED`).
   3. Tìm `latestPendingProposal` của đơn: nếu tồn tại và do đối phương (`SenderUserId != recyclerUserId`) gửi thì **ủy quyền trực tiếp** sang `RespondToProposalAsync(..., new RespondProposalRequest { IsAccepted = true }, ct)`.
-  4. Nếu chưa có đề xuất từ Citizen: chốt `AgreedPricePerKg ??= InitialPricePerKg`, `ConfirmedTimeSlot`, chuyển `Status = OrderStatus.Accepted`, `AcceptedAt = now`, tạo `ChatMessage` kiểu `System`, đồng bộ `SyncNegotiationToHandoverAsync` (khóa `HandoverRequestItem.AgreedPricePerKg`) và `SaveChangesAsync`.
+  4. Nếu chưa có đề xuất từ User: chốt `AgreedPricePerKg ??= InitialPricePerKg`, `ConfirmedTimeSlot`, chuyển `Status = OrderStatus.Accepted`, `AcceptedAt = now`, tạo `ChatMessage` kiểu `System`, đồng bộ `SyncNegotiationToHandoverAsync` (khóa `HandoverRequestItem.AgreedPricePerKg`) và `SaveChangesAsync`.
 - **Đầu ra:** Phát SignalR `"ProposalResponded"` + `"OrderChatUpdated"` và trả `200 OK` (`MSG-NEG-03`).
 
 ### 5.8. Đánh dấu Đã đọc (`PUT .../messages/read`)
@@ -363,7 +363,7 @@ sequenceDiagram
 
 | Mã Code | Ý nghĩa & Vị trí thực thi trong mã nguồn |
 | :--- | :--- |
-| **`BR-NEG-01`** | Phòng chat chỉ hiển thị cho Citizen (`Order.UserId`) và Recycler (`RecyclerUserId` / `PartnerId`) của đơn đó (`NegotiationChatService.LoadAndAuthorizeOrderContextAsync`, `NegotiationChatHub.JoinOrderChatRoom`). |
+| **`BR-NEG-01`** | Phòng chat chỉ hiển thị cho User (`Order.UserId`) và Recycler (`RecyclerUserId` / `PartnerId`) của đơn đó (`NegotiationChatService.LoadAndAuthorizeOrderContextAsync`, `NegotiationChatHub.JoinOrderChatRoom`). |
 | **`BR-NEG-02`** | Đề xuất giá/khung giờ chỉ tạo hoặc phản hồi được khi đơn ở `Pending`/`Negotiating` (`IsProposalAllowed`). Tin nhắn `Text`/`Image` vẫn mở ngay cả sau khi `Accepted`/`Scheduled`/`Completed` để hỏi đường (`IsGeneralChatAllowed`). |
 | **`BR-NEG-03`** | Chỉ đề xuất `Pending` mới nhất có hiệu lực: tạo đề xuất mới tự động chuyển mọi đề xuất `Pending` cũ thành `Superseded`; cấm tự phản hồi đề xuất của chính mình; cấm phản hồi đề xuất `Superseded` hoặc đã phản hồi. |
 | **`BR-NEG-04`** | Khung giờ thu gom đề xuất bắt buộc hợp lệ, không thuộc quá khứ và không vượt quá 30 ngày (`HandoverTradeSyncHelper.ValidateAppointmentWindowUtc`). |

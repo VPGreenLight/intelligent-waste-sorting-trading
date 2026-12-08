@@ -6,7 +6,7 @@
 * **Use Cases bao phủ:**
   * `U-13`: Daily Check-in (*Điểm danh hàng ngày theo múi giờ ICT UTC+7, chuỗi Streak & kẹp trần phi giao dịch*)
   * `U-14`: Redeem Points for Gifts (*Đổi quà nguyên tử trừ tồn kho + trừ ví điểm, E-Voucher sinh mã & hạn dùng, quà hiện vật giao nhận*)
-  * `U-15`: Care, Harvest & Upgrade Virtual Tree (*Chăm sóc cây tưới/bón phân với độ ẩm hao hụt `-2%/giờ`, thu hoạch quả chín & nâng cấp mở khóa Eco Fact — chỉ `Citizen`/`User`*)
+  * `U-15`: Care, Harvest & Upgrade Virtual Tree (*Chăm sóc cây tưới/bón phân với độ ẩm hao hụt `-2%/giờ`, thu hoạch quả chín & nâng cấp mở khóa Eco Fact — chỉ `User`*)
   * `S-09`: Manage Eco Fact Content (*Staff `[MANAGE_INVENTORY]` biên tập, bật/tắt trạng thái & xóa mềm `INACTIVE` nếu đã có người mở khóa*)
   * `S-10`: Manage Gift Inventory (*Staff `[MANAGE_INVENTORY]` upload ảnh quà, nhập kho `restock`, nhập hàng loạt mã E-Voucher, đóng/mở đổi quà & xử lý Fulfill / Cancel hoàn điểm*)
   * `A-07`: Manage Gamification Config (*Admin cấu hình / reset tỷ lệ điểm/kg, trần ngày, thông số Streak & bảng cấp Cây Ảo*)
@@ -30,8 +30,8 @@
 3. **Đổi quà Nguyên tử (`BR-GAM-04`, `BR-GAM-05`):**
    * `GiftService.RedeemAsync` gộp trừ tồn kho có điều kiện (`status == 'ACTIVE' AND stock_quantity >= qty`), tạo `GiftRedemption`, và trừ ví điểm `TryDebitAsync` trong cùng `1` DB Transaction. Thất bại ở bước nào sẽ rollback toàn bộ bước còn lại.
 4. **Phân quyền Hạt mịn & Tách biệt Vai trò (`BR-GAM-07`, `BR-GAM-08`, `BR-ADM-02`):**
-   * **Cả `Citizen` (`User`) và `Recycler` (`Collector`):** được dùng ví điểm, đổi quà (`U-14`), điểm danh hằng ngày (`U-13`) và xếp hạng trên Bảng xếp hạng (`STT 079`, `BR-GAM-08`).
-   * **Chỉ `Citizen` (`User`):** được nuôi/thu hoạch Cây Ảo (`U-15`) và mở khóa Eco Fact (`BR-GAM-08`).
+   * **Cả `User` và `Recycler` (`Collector`):** được dùng ví điểm, đổi quà (`U-14`), điểm danh hằng ngày (`U-13`) và xếp hạng trên Bảng xếp hạng (`STT 079`, `BR-GAM-08`).
+   * **Chỉ `User`:** được nuôi/thu hoạch Cây Ảo (`U-15`) và mở khóa Eco Fact (`BR-GAM-08`).
    * **Staff quản trị kho quà & Eco Fact (`S-09`, `S-10`):** bắt buộc qua `[HasPermission(StaffPermissions.ManageInventory)]` (hoặc `Admin`).
 
 ### 1.2. Bảng Quy chiếu Nhanh Toàn bộ `48` Canonical Endpoints (`STT 077` – `STT 120`, `219` – `222`, `68` Bindings)
@@ -41,22 +41,22 @@
 | **077** | `GET` | `/api/v1/gamification/profile/me` | — | `GamificationController.GetMyProfile` | `Authorize` |
 | **078** | `GET` | `/api/v1/gamification/profile/{userId:guid}` | — | `GamificationController.GetProfile` | `Authorize` |
 | **079** | `GET` | `/api/v1/gamification/leaderboard` | — | `GamificationController.GetLeaderboard` | `AllowAnonymous` |
-| **080** | `GET` | `/api/v1/gamification/check-in/status` | `GET /api/v1/check-in` | `UserGamificationController.CheckinStatus` | `User,Citizen,Recycler,Collector` |
-| **081** | `POST` | `/api/v1/gamification/check-in` | `POST /api/v1/check-in` | `UserGamificationController.CheckIn` | `User,Citizen,Recycler,Collector` |
-| **082** | `GET` | `/api/v1/gamification/tree/me` | `GET /api/v1/virtual-tree` | `UserGamificationController.Tree` | `User,Citizen` (`403` Recycler) |
-| **083** | `POST` | `/api/v1/gamification/tree/care` | `POST /api/v1/virtual-tree/care` | `UserGamificationController.Care` | `User,Citizen` (`403` Recycler) |
-| **084** | `POST` | `/api/v1/gamification/tree/harvest` | `POST /api/v1/virtual-tree/harvest` | `UserGamificationController.Harvest` | `User,Citizen` (`403` Recycler) |
-| **085** | `POST` | `/api/v1/gamification/tree/upgrade` | `POST /api/v1/virtual-tree/water` | `UserGamificationController.Water` | `User,Citizen` (`403` Recycler) |
-| **086** | `GET` | `/api/v1/gamification/eco-facts/me` | `GET /api/v1/eco-facts` | `UserGamificationController.Facts` | `User,Citizen` (`403` Recycler) |
-| **087** | `GET` | `/api/v1/gamification/eco-facts/{id:guid}` | `GET /api/v1/eco-facts/{id:guid}` | `UserGamificationController.Fact` | `User,Citizen` (`403` Recycler) |
-| **088** | `GET` | `/api/v1/gamification/points/wallet` | `GET /api/v1/points/wallet` | `PointsAndRewardsController.Wallet` | `User,Citizen,Recycler,Collector` |
-| **089** | `GET` | `/api/v1/gamification/points/ledger` | `GET /api/v1/points/transactions` | `PointsAndRewardsController.Transactions` | `User,Citizen,Recycler,Collector` |
-| **090** | `GET` | `/api/v1/gamification/gifts` | `GET /api/v1/gifts` *(yêu cầu đăng nhập `Citizen / Recycler`)* | `PointsAndRewardsController.PublicGifts` *(Alias: `Gifts`)* | `AllowAnonymous` *(Public Catalog)* |
-| **091** | `GET` | `/api/v1/gamification/gifts/{id:guid}` | `GET /api/v1/gifts/{id:guid}` | `PointsAndRewardsController.Gift` | `User,Citizen,Recycler,Collector` |
-| **092** | `POST` | `/api/v1/gifts/{id:guid}/redeem` | — | `PointsAndRewardsController.Redeem` | `User,Citizen,Recycler,Collector` |
-| **093** | `POST` | `/api/v1/gamification/redemptions` | — | `PointsAndRewardsController.RedeemFromBody` | `User,Citizen,Recycler,Collector` |
-| **094** | `GET` | `/api/v1/gamification/redemptions/me` | `GET /api/v1/gift-redemptions` | `PointsAndRewardsController.MyRedemptions` | `User,Citizen,Recycler,Collector` |
-| **095** | `GET` | `/api/v1/gamification/redemptions/{id:guid}` | `GET /api/v1/gift-redemptions/{id:guid}` | `PointsAndRewardsController.MyRedemption` | `User,Citizen,Recycler,Collector` |
+| **080** | `GET` | `/api/v1/gamification/check-in/status` | `GET /api/v1/check-in` | `UserGamificationController.CheckinStatus` | `User,Recycler,Collector` |
+| **081** | `POST` | `/api/v1/gamification/check-in` | `POST /api/v1/check-in` | `UserGamificationController.CheckIn` | `User,Recycler,Collector` |
+| **082** | `GET` | `/api/v1/gamification/tree/me` | `GET /api/v1/virtual-tree` | `UserGamificationController.Tree` | `User` (`403` Recycler) |
+| **083** | `POST` | `/api/v1/gamification/tree/care` | `POST /api/v1/virtual-tree/care` | `UserGamificationController.Care` | `User` (`403` Recycler) |
+| **084** | `POST` | `/api/v1/gamification/tree/harvest` | `POST /api/v1/virtual-tree/harvest` | `UserGamificationController.Harvest` | `User` (`403` Recycler) |
+| **085** | `POST` | `/api/v1/gamification/tree/upgrade` | `POST /api/v1/virtual-tree/water` | `UserGamificationController.Water` | `User` (`403` Recycler) |
+| **086** | `GET` | `/api/v1/gamification/eco-facts/me` | `GET /api/v1/eco-facts` | `UserGamificationController.Facts` | `User` (`403` Recycler) |
+| **087** | `GET` | `/api/v1/gamification/eco-facts/{id:guid}` | `GET /api/v1/eco-facts/{id:guid}` | `UserGamificationController.Fact` | `User` (`403` Recycler) |
+| **088** | `GET` | `/api/v1/gamification/points/wallet` | `GET /api/v1/points/wallet` | `PointsAndRewardsController.Wallet` | `User,Recycler,Collector` |
+| **089** | `GET` | `/api/v1/gamification/points/ledger` | `GET /api/v1/points/transactions` | `PointsAndRewardsController.Transactions` | `User,Recycler,Collector` |
+| **090** | `GET` | `/api/v1/gamification/gifts` | `GET /api/v1/gifts` *(yêu cầu đăng nhập `User / Recycler`)* | `PointsAndRewardsController.PublicGifts` *(Alias: `Gifts`)* | `AllowAnonymous` *(Public Catalog)* |
+| **091** | `GET` | `/api/v1/gamification/gifts/{id:guid}` | `GET /api/v1/gifts/{id:guid}` | `PointsAndRewardsController.Gift` | `User,Recycler,Collector` |
+| **092** | `POST` | `/api/v1/gifts/{id:guid}/redeem` | — | `PointsAndRewardsController.Redeem` | `User,Recycler,Collector` |
+| **093** | `POST` | `/api/v1/gamification/redemptions` | — | `PointsAndRewardsController.RedeemFromBody` | `User,Recycler,Collector` |
+| **094** | `GET` | `/api/v1/gamification/redemptions/me` | `GET /api/v1/gift-redemptions` | `PointsAndRewardsController.MyRedemptions` | `User,Recycler,Collector` |
+| **095** | `GET` | `/api/v1/gamification/redemptions/{id:guid}` | `GET /api/v1/gift-redemptions/{id:guid}` | `PointsAndRewardsController.MyRedemption` | `User,Recycler,Collector` |
 | **096** | `POST` | `/api/v1/staff/gifts/upload-image` | — | `StaffGamificationController.UploadGiftImage` | `Staff [MANAGE_INVENTORY]`, `Admin` |
 | **097** | `GET` | `/api/v1/staff/gifts` | — | `StaffGamificationController.Gifts` | `Staff [MANAGE_INVENTORY]`, `Admin` |
 | **098** | `GET` | `/api/v1/staff/gifts/{id:guid}` | — | `StaffGamificationController.Gift` | `Staff [MANAGE_INVENTORY]`, `Admin` |
@@ -82,9 +82,9 @@
 | **118** | `PUT` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}` | — | `AdminGamificationController.UpdateCycle` | `Admin` |
 | **119** | `PATCH` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/activate` | `POST .../leaderboard-cycles/{cycleId:guid}/activate` | `AdminGamificationController.ActivateCycle` | `Admin` |
 | **120** | `POST` | `/api/v1/admin/gamification/leaderboard-cycles/{cycleId:guid}/finalize` | — | `AdminGamificationController.FinalizeCycle` | `Admin` |
-| **219** | `GET` | `/api/v1/gamification/ads/status` | — | `UserGamificationController.AdRewardStatus` | `User,Citizen,Recycler,Collector` |
-| **220** | `POST` | `/api/v1/gamification/ads/claim` | — | `UserGamificationController.ClaimAdReward` | `User,Citizen,Recycler,Collector` |
-| **221** | `POST` | `/api/v1/points/blog-reading-claim` | `POST /api/v1/gamification/points/blog-reading-claim` | `PointsAndRewardsController.ClaimBlogReading` | `User,Citizen,Recycler,Collector` |
+| **219** | `GET` | `/api/v1/gamification/ads/status` | — | `UserGamificationController.AdRewardStatus` | `User,Recycler,Collector` |
+| **220** | `POST` | `/api/v1/gamification/ads/claim` | — | `UserGamificationController.ClaimAdReward` | `User,Recycler,Collector` |
+| **221** | `POST` | `/api/v1/points/blog-reading-claim` | `POST /api/v1/gamification/points/blog-reading-claim` | `PointsAndRewardsController.ClaimBlogReading` | `User,Recycler,Collector` |
 | **222** | `POST` | `/api/v1/admin/gamification/points/grant` | — | `AdminGamificationController.GrantPoints` | `Admin` |
 
 ---
@@ -132,7 +132,7 @@
 
 ### 2.3. Nhóm Cây Ảo, Chăm sóc, Thu hoạch & Eco Fact (`U-15`, `S-09` — `STT 082–087`, `107–112`)
 
-* **`GET /api/v1/gamification/tree/me` (`STT 082`):** Chỉ cho phép `User,Citizen` (`403` với `Recycler`). Trả về `VirtualTreeDto` gồm:
+* **`GET /api/v1/gamification/tree/me` (`STT 082`):** Chỉ cho phép `User` (`403` với `Recycler`). Trả về `VirtualTreeDto` gồm:
   * Độ ẩm & trạng thái sinh học: `hydrationPercent` (hao hụt `-2%/giờ` qua `HydrationDecayPerHour = 2.0`), `isWilted` (`true` khi `hydrationPercent == 0`), `inOptimalHydrationZone` (`true` khi `60 <= hydrationPercent <= 90`), `canWater` (`dailyWaterCount < dailyLimit && hydrationPercent < 95`), `canFertilize` (`hydrationPercent >= 30 && !harvestReady && careExp < maxCareExp && (dailyFertilizeCount < dailyFertilizeLimit || fertilizerPacks > 0)`).
   * Chỉ số chăm sóc & thu hoạch: `careExp`, `maxCareExp` (`= 80 + (treeLevel - 1) * 20`), `harvestReady`, `harvestRewardPreview` (`= 10 + treeLevel * 5`), `fertilizerPacks` (túi phân hữu cơ dự trữ), `totalHarvested`, `lastCareEffect`.
   * Lộ trình nâng cấp: `level`, `levelTitle`, `maxLevel`, `isMaxLevel`, `nextLevel`, `nextLevelTitle`, `upgradeCost`, `walletBalance`, `progressPercent`, `canUpgrade`, `levels[]`, `unlockedFactCount`, `totalFactCount`.
@@ -141,7 +141,7 @@
   * `"fertilize"`: chặn nếu cây héo (`0%`), độ ẩm `< 30%` (xót rễ), hoặc đã `harvestReady`. Dùng lượt miễn phí ngày (`dailyFertilizeLimit = min(2, TreeLimit)`) trước, hết lượt miễn phí tự động tiêu thụ `1` `fertilizerPack`; độ ẩm vùng vàng `60–90%` nhận **x1.4 (`+35 EXP`)**, ngoài vùng vàng **`+25 EXP`**, đồng thời giảm `-10%` độ ẩm.
 * **`POST /api/v1/gamification/tree/harvest` (`STT 084`):** Yêu cầu `hydration > 0` và `harvestReady || careExp >= maxCareExp`. Cộng `harvestRewardPreview = 10 + level*5` Điểm Xanh idempotent (`TREE_HARVEST:{userId}:{harvestNo}`), kẹp trần `BR-GAM-02` `DailyNonTransactionCap` (nếu dư địa ngày `<= 0` trả `400 MSG-GAM-05` và giữ nguyên quả chín sang hôm sau), reset `careExp = 0`, `harvestReady = false`, tăng `totalHarvested`. Trả về `HarvestTreeResultDto { tree, pointsAwarded, limitedByDailyCap }` (`MSG-GAM-06`).
 * **`POST /api/v1/gamification/tree/upgrade` (`STT 085`):** Kiểm tra chưa đạt `MaxLevel`, chưa vượt `dailyTreeCareLimit`, trừ số dư ví đúng bằng `next.RequiredPoints`, tăng cấp một chiều và trả về `WaterTreeResultDto` kèm danh sách `unlockedFacts` (`MSG-GAM-06`).
-* **Tra cứu Eco Fact Citizen (`STT 086–087`):** `GET /api/v1/gamification/eco-facts/me?includeLocked=false` và `GET /api/v1/gamification/eco-facts/{id:guid}`.
+* **Tra cứu Eco Fact User (`STT 086–087`):** `GET /api/v1/gamification/eco-facts/me?includeLocked=false` và `GET /api/v1/gamification/eco-facts/{id:guid}`.
 * **Quản trị Eco Fact Staff (`STT 107–112`, `[MANAGE_INVENTORY]`):** `GET /staff/eco-facts`, `GET /staff/eco-facts/{id}`, `POST /staff/eco-facts`, `PUT /staff/eco-facts/{id}` (tiêu đề `1..200`, nội dung `1..300`, `unlockTreeLevel` $\in [1..\text{MaxLevel}]$), `PATCH|POST /staff/eco-facts/{id}/status`, `DELETE /staff/eco-facts/{id}` (chuyển `INACTIVE` nếu đã có người mở khóa theo `BR-GAM-06`).
 
 ### 2.4. Nhóm Quản trị Kho quà & Xử lý Đổi thưởng Staff (`S-10` — `STT 096–106`)
@@ -164,7 +164,7 @@
 ### 2.6. Nhóm Thưởng Video Tài trợ Xanh (`Eco-Ads`), Đọc Blog & Admin Cấp Điểm (`STT 219–222`)
 
 #### `[STT 219]` `GET /api/v1/gamification/ads/status` (`UserGamificationController.AdRewardStatus`)
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]`
+* **Phân quyền:** `[Authorize(Roles = "User,Recycler,Collector")]`
 * **Mô tả:** Trả về trạng thái xem video chiến dịch tài trợ xanh trong ngày (ICT UTC+7), hạn mức tối đa **`3 lượt / ngày`** (`DailyAdWatchLimit = 3`), mức thưởng **`15` Điểm Xanh / lượt** (`AdWatchRewardPoints = 15`), phần trần phi giao dịch còn lại và cờ gói dịch vụ `isAdFree` / `currentTier`.
 * **Response `200 OK` (`AdRewardStatusDto`):**
   ```json
@@ -182,7 +182,7 @@
   ```
 
 #### `[STT 220]` `POST /api/v1/gamification/ads/claim` (`UserGamificationController.ClaimAdReward`)
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]`
+* **Phân quyền:** `[Authorize(Roles = "User,Recycler,Collector")]`
 * **Request Body (`ClaimAdRewardRequest?` – Tùy chọn `EmptyBodyBehavior.Allow`):**
   * `campaignId` (`string?`, tối đa `100` ký tự)
   * `campaignTitle` (`string?`, tối đa `200` ký tự)
@@ -193,7 +193,7 @@
   * `400 Bad Request`: `MSG-GEN-01` nếu `watchedSeconds < 10`; `MSG-GAM-05` (`BR-GAM-02`) nếu hết `3 lượt / ngày` hoặc đã chạm trần điểm phi giao dịch trong ngày.
 
 #### `[STT 221]` `POST /api/v1/points/blog-reading-claim` *(Alias: `POST /api/v1/gamification/points/blog-reading-claim`)*
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen,Recycler,Collector")]` (`PointsAndRewardsController.ClaimBlogReading`)
+* **Phân quyền:** `[Authorize(Roles = "User,Recycler,Collector")]` (`PointsAndRewardsController.ClaimBlogReading`)
 * **Request Body (`BlogReadingClaimDto`):** `{ "slug": "phan-loai-nhua-pet", "title": "..." }` (`title` tùy chọn).
 * **Mô tả & Idempotency:** Cộng **`+10` Điểm Xanh** (`blogRewardPoints = 10`, kẹp theo `dailyCapRemaining` trong ngày theo `BR-GAM-02`) một lần duy nhất cho mỗi bài viết (`idempotencyKey = "BLOG_READ:{userId:N}:{slug}"`, `SourceType = "BlogReading"`). Nếu đã nhận điểm cho `slug` này trước đó hoặc đã hết trần ngày, trả về `pointsAwarded = 0` và số dư ví hiện tại.
 * **Response `200 OK` (`BlogReadingClaimResultDto`):** `{ "pointsAwarded": 10, "walletBalance": 250 }`.

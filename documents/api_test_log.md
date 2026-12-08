@@ -41,7 +41,7 @@
 | **AUTH-10** | Đăng ký với JSON body rỗng (`{}`) | `POST /api/v1/auth/register` | HTTP 400 Bad Request; thông báo thiếu các trường bắt buộc | HTTP 400; `MSG-GEN-01` lỗi validation | 1 | PASS |
 | **AUTH-11** | Đăng ký nhưng không gửi request body | `POST /api/v1/auth/register` | HTTP 400 Bad Request hoặc HTTP 415 Unsupported Media Type | HTTP 415 / 400 từ ASP.NET Core Middleware | 1 | PASS |
 | **AUTH-12** | Đăng ký sau đó đăng nhập bằng cả username và email | `POST /api/v1/auth/login` | HTTP 200 OK; trả về AccessToken (JWT) và RefreshToken | HTTP 200; token hợp lệ, giải mã đúng claims | 1 | PASS |
-| **AUTH-13** | Đăng nhập bằng 3 tài khoản demo sẵn có (`citizen`, `collector`, `admin`) | `POST /api/v1/auth/login` | HTTP 200 OK; trả về token với Role tương ứng chính xác | HTTP 200 cho cả 3 tài khoản; phân quyền chuẩn Role | 3 | PASS |
+| **AUTH-13** | Đăng nhập bằng 3 tài khoản demo sẵn có (`user`, `collector`, `admin`) | `POST /api/v1/auth/login` | HTTP 200 OK; trả về token với Role tương ứng chính xác | HTTP 200 cho cả 3 tài khoản; phân quyền chuẩn Role | 3 | PASS |
 | **AUTH-14** | Kiểm tra cấu trúc phản hồi đăng nhập (điểm xanh, cấp độ cây, số kg phế liệu) | `POST /api/v1/auth/login` | Cấu trúc dữ liệu số nguyên chuẩn; không để lộ hash mật khẩu | HTTP 200; các trường `greenPoints`, `treeLevel` đúng kiểu dữ liệu | 1 | PASS |
 | **AUTH-15** | Kiểm tra thời gian hết hạn của Access Token | `POST /api/v1/auth/login` | `expiresAt` nằm trong tương lai (sau thời điểm hiện tại 2 giờ) | HTTP 200; `expiresAt` hợp lệ và đúng múi giờ UTC | 1 | PASS |
 | **AUTH-16** | Đăng nhập với mật khẩu không chính xác | `POST /api/v1/auth/login` | HTTP 400 Bad Request; không cấp phát token | HTTP 400; `MSG-AUTH-01` | 1 | PASS |
@@ -55,7 +55,7 @@
 | **AUTH-24** | Gọi `/me` không kèm Authorization Header | `GET /api/v1/auth/me` | HTTP 401 Unauthorized | HTTP 401 Unauthorized | 1 | PASS |
 | **AUTH-25** | Gọi `/me` với token không hợp lệ (chuỗi rỗng, chuỗi 'abc', JWT giả tạo) | `GET /api/v1/auth/me` | HTTP 401 Unauthorized cho cả 3 trường hợp | HTTP 401 Unauthorized | 3 | PASS |
 | **AUTH-26** | Gọi `/me` với token bị chỉnh sửa chữ ký số (Tampered JWT) | `GET /api/v1/auth/me` | HTTP 401 Unauthorized; phát hiện chữ ký HMAC SHA256 không khớp | HTTP 401 Unauthorized | 1 | PASS |
-| **AUTH-27** | Lấy danh sách tài khoản demo phục vụ phát triển *(Chỉ kích hoạt tại Dev/Staging)* | `GET /api/v1/auth/demo-users` | HTTP 200 OK; danh sách tài khoản demo không rỗng | HTTP 200; danh sách gồm citizen, collector, admin | 1 | PASS |
+| **AUTH-27** | Lấy danh sách tài khoản demo phục vụ phát triển *(Chỉ kích hoạt tại Dev/Staging)* | `GET /api/v1/auth/demo-users` | HTTP 200 OK; danh sách tài khoản demo không rỗng | HTTP 200; danh sách gồm user, collector, admin | 1 | PASS |
 | **AUTH-28** | Kiểm tra endpoint `demo-users` không để lộ chuỗi mã hóa mật khẩu | `GET /api/v1/auth/demo-users` | Không chứa trường `passwordHash` trong JSON trả về | Đạt; trường hash mật khẩu đã bị loại bỏ | 1 | PASS |
 | **AUTH-29** | Gọi endpoint sinh token đối tác `vietqr-token` không có thông tin xác thực | `POST /api/v1/auth/vietqr-token` | HTTP 401 Unauthorized | HTTP 401 Unauthorized | 1 | PASS |
 | **AUTH-30** | Gọi `vietqr-token` bằng Bearer Token người dùng thay vì Basic Auth đối tác | `POST /api/v1/auth/vietqr-token` | HTTP 401 Unauthorized; endpoint yêu cầu Client ID / Secret Basic Auth | HTTP 401 Unauthorized; từ chối Bearer User Token | 1 | PASS |

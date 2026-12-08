@@ -25,10 +25,10 @@
 | 3 | `057` | `POST` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Phát hành biên nhận số chính thức (`RCP-yyyy-NNNN`), khóa cứng đơn giá giao dịch (`AgreedPricePerKg`), lưu 1–5 ảnh đồng hồ cân (`BR-HND-04`) và chuyển đơn sang `AwaitingConfirmation`. | `201 Created`, `BR-HND-04`, `BR-HND-05`, `AF-01`, `EF-02`, `MSG-HND-04` |
 | 4 | `058` | `GET` | `/api/v1/recycler/handover-requests/{requestId:guid}/receipt` | `Recycler`, `Collector` (Nhận đơn) | `R-06` | Cơ sở thu gom xem lại chi tiết biên nhận điện tử đã phát hành cho đơn bàn giao. | `200 OK`, `BR-HND-03`, `MSG-NOT-FOUND` |
 | 5 | `059` | `GET` | `/api/v1/recycler/transactions` | `Recycler`, `Collector` | `U-12` | Xem lịch sử các giao dịch thu mua đã hoàn tất của cơ sở thu gom, hỗ trợ lọc theo khoảng ngày (`from`, `to`), `search` và phân trang. | `200 OK` |
-| 6 | `060` | `GET` | `/api/v1/handover-requests/{requestId:guid}/receipt` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân tra cứu chi tiết biên nhận, ảnh minh chứng đồng hồ cân và cảnh báo lệch khối lượng (`MSG-HND-04`) trước khi xác nhận. | `200 OK`, `BR-HND-04`, `MSG-HND-04`, `MSG-NOT-FOUND` |
-| 7 | `061` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | `User`, `Citizen` (Chủ đơn) | `U-09` | Người dân xác nhận đã nhận đủ tiền và hoàn tất giao dịch (`Completed`). Khóa biên nhận (`BR-HND-07`), ghi nhận `TotalRecycledKg`, tặng **`+2` túi phân bón Cây ảo** (`0` Điểm Xanh – `BR-GAM-01`) và đồng bộ `TradeOrder` + `ChatMessage` System. | `200 OK`, `BR-HND-04`, `BR-HND-07`, `BR-GAM-01`, `MSG-HND-03` |
-| 8 | `062` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/dispute` | `User`, `Citizen` (Chủ đơn) | `U-09`, `U-11` | Người dân báo cáo sai lệch biên nhận/số cân sang `Disputed` kèm `reason` và tối đa `5` `evidencePhotoUrls` để Staff thẩm định (`MSG-DSP-01`). | `200 OK`, `MSG-DSP-01` |
-| 9 | `063` | `GET` | `/api/v1/transactions` | `User`, `Citizen` | `U-12` | Xem lịch sử các giao dịch đã hoàn tất của người dân, hỗ trợ lọc theo khoảng ngày (`from`, `to`), `search`, phân trang và thống kê tổng lũy kế. | `200 OK` |
+| 6 | `060` | `GET` | `/api/v1/handover-requests/{requestId:guid}/receipt` | `User` (Chủ đơn) | `U-09` | Người dân tra cứu chi tiết biên nhận, ảnh minh chứng đồng hồ cân và cảnh báo lệch khối lượng (`MSG-HND-04`) trước khi xác nhận. | `200 OK`, `BR-HND-04`, `MSG-HND-04`, `MSG-NOT-FOUND` |
+| 7 | `061` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/confirm` | `User` (Chủ đơn) | `U-09` | Người dân xác nhận đã nhận đủ tiền và hoàn tất giao dịch (`Completed`). Khóa biên nhận (`BR-HND-07`), ghi nhận `TotalRecycledKg`, tặng **`+2` túi phân bón Cây ảo** (`0` Điểm Xanh – `BR-GAM-01`) và đồng bộ `TradeOrder` + `ChatMessage` System. | `200 OK`, `BR-HND-04`, `BR-HND-07`, `BR-GAM-01`, `MSG-HND-03` |
+| 8 | `062` | `POST` | `/api/v1/handover-requests/{requestId:guid}/receipt/dispute` | `User` (Chủ đơn) | `U-09`, `U-11` | Người dân báo cáo sai lệch biên nhận/số cân sang `Disputed` kèm `reason` và tối đa `5` `evidencePhotoUrls` để Staff thẩm định (`MSG-DSP-01`). | `200 OK`, `MSG-DSP-01` |
+| 9 | `063` | `GET` | `/api/v1/transactions` | `User` | `U-12` | Xem lịch sử các giao dịch đã hoàn tất của người dân, hỗ trợ lọc theo khoảng ngày (`from`, `to`), `search`, phân trang và thống kê tổng lũy kế. | `200 OK` |
 
 ---
 
@@ -218,7 +218,7 @@
 | `createdAt` | `string? (ISO 8601)` | Thời điểm phát hành biên nhận (UTC). |
 | `confirmedByUserAt` | `string? (ISO 8601)` | Thời điểm người dân xác nhận hoặc `JOB-01` tự động hoàn tất (UTC). |
 | `isLocked` | `boolean` | `true` khi giao dịch đã `Completed`, khóa vĩnh viễn mọi chỉnh sửa (`BR-HND-07`). |
-| `canConfirm` | `boolean` | `true` khi người xem là `Citizen` và đơn đang ở trạng thái `"AwaitingConfirmation"`. |
+| `canConfirm` | `boolean` | `true` khi người xem là `User` và đơn đang ở trạng thái `"AwaitingConfirmation"`. |
 | `recycler` | `HandoverPartyDto?` | Thông tin cơ sở thu gom đứng tên biên nhận. |
 | `requester` | `HandoverPartyDto?` | Thông tin người dân bàn giao phế liệu. |
 
@@ -236,7 +236,7 @@
 
 * **Mô tả:** Người dân mở biên nhận do cơ sở thu gom vừa phát hành để kiểm tra đối chiếu khối lượng cân thực tế, ảnh chụp đồng hồ cân và thành tiền trước khi xác nhận (`Use Case U-09`).
   * Nếu biên nhận có `hasDeviationWarning == true`, API tự động trả kèm `messageCode = "MSG-HND-04"` và `message = data.DeviationMessage` để giao diện hiển thị hộp cảnh báo nổi bật.
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 
 ---
 
@@ -246,7 +246,7 @@
   * Chuyển trạng thái đơn bàn giao sang `"Completed"` một cách nguyên tử.
   * Ghi nhận `ConfirmedByUserAt = UtcNow`, khóa vĩnh viễn biên nhận (`isLocked = true`, `canConfirm = false` – `BR-HND-07`).
   * Lưu `PointsAwarded = 0` (`PointsPerKg = 0`), gọi `IGamificationService.AwardPointsForRecyclingAsync` để đồng bộ `TotalRecycledKg` cho **cả Người dân và Cơ sở thu gom**, đồng thời gọi `IPointsService.AwardHandoverPointsAsync` tặng **`+2` túi phân bón Cây ảo** cho người dân (`BR-GAM-01`, idempotent theo `receiptId`).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 
 #### a. Request Parameters
 * **Route Parameter:** `requestId` (`Guid` – ID yêu cầu bàn giao).
@@ -327,7 +327,7 @@
 ### 3.6. Xem Lịch sử Giao dịch Hoàn tất của Người dân (`GET /api/v1/transactions`)
 
 * **Mô tả:** Trả về danh sách các giao dịch đã hoàn tất (`ConfirmedByUserAt != null`) của người dân đang đăng nhập (`Use Case U-12`), kèm theo số liệu tổng cộng lũy kế trên toàn bộ kết quả lọc (`totalWeightKg`, `totalAmountCash`, `totalPoints`).
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 
 #### a. Request Parameters (Query String)
 
@@ -348,7 +348,7 @@
 | `items[].requestId` | `Guid` | ID yêu cầu bàn giao gốc. |
 | `items[].requestCode` | `string` | Mã yêu cầu bàn giao (`HND-yyyyMMdd-NNNN`). |
 | `items[].completedAt` | `string (ISO 8601)` | Thời điểm hoàn tất giao dịch (`ConfirmedByUserAt`). |
-| `items[].counterpartName` | `string` | Tên đối tác giao dịch (Tên cơ sở thu gom khi người xem là `Citizen`; Họ tên người dân khi người xem là `Recycler`). |
+| `items[].counterpartName` | `string` | Tên đối tác giao dịch (Tên cơ sở thu gom khi người xem là `User`; Họ tên người dân khi người xem là `Recycler`). |
 | `items[].categories` | `string[]` | Danh sách tên các loại phế liệu đã bàn giao trong đơn. |
 | `items[].totalWeightKg` | `decimal` | Tổng khối lượng cân thực tế của giao dịch (`kg`). |
 | `items[].totalAmountCash` | `decimal` | Tổng số tiền của giao dịch (`VND`). |
@@ -420,7 +420,7 @@
 
 ### 3.9. Khiếu nại Biên nhận Điện tử (`POST /api/v1/handover-requests/{requestId:guid}/receipt/dispute` – `STT 062`) & Đồng bộ `TradeOrder`
 
-* **Phân quyền:** `[Authorize(Roles = "User,Citizen")]`
+* **Phân quyền:** `[Authorize(Roles = "User")]`
 * **Request Body (`DisputeReceiptRequest`):**
   * `reason` (`string`, bắt buộc, tối đa `500` ký tự): Lý do sai lệch khối lượng, đơn giá hoặc tiền mặt.
   * `evidencePhotoUrls` (`string[]?`, tối đa `5` URL ảnh minh chứng).

@@ -3,7 +3,7 @@
 **Mã Module:** `M-12` (`FE-14`: `U-16`, `R-07`, `A-10`, `A-11`)  
 **Vai trò tham gia (RBAC):**
 - `Authenticated` (`[Authorize]`): `GET /api/v1/service-packages`, `GET /api/v1/service-packages/subscriptions/me`, `GET /api/v1/service-payments/orders`, `GET /api/v1/service-payments/orders/{orderCode}` (`Staff`/`Admin` xem được mọi đơn, người thường chỉ xem được đơn của mình).
-- `User, Citizen, Recycler, Collector, Admin`: `POST /api/v1/service-payments/create`, `POST /api/v1/service-payments/orders/{orderCode}/cancel`.
+- `User, Recycler, Collector, Admin`: `POST /api/v1/service-payments/create`, `POST /api/v1/service-payments/orders/{orderCode}/cancel`.
 - `Public / Gateway` (`[AllowAnonymous]`): `POST /api/v1/service-payments/webhook` (xác thực qua `X-VietQr-Webhook-Secret` hoặc HMAC-SHA256 `Signature`), `POST /api/v1/service-payments/simulate-transfer/{orderCode}` (khóa trên `Production` hoặc khi `VietQr:EnableSimulator=false`).
 - `Admin` (`[Authorize(Roles = "Admin")]`): CRUD cấu hình gói dịch vụ (`ServicePackagesController`: `GET/POST/PUT/PATCH .../admin/service-packages*`) và toàn bộ `AdminReconciliationController` (`GET ledger`, `PATCH orders/{orderCode}/resolve`, `GET export`).
 
@@ -72,7 +72,7 @@ flowchart LR
 
 | Lớp | Tham số Constructor | Trách nhiệm chính |
 | :--- | :--- | :--- |
-| **`ServicePackagesController`** | `IServicePackageService packageService`, `ICurrentUserService currentUserService`, `IValidator<UpsertServicePackageRequest> upsertValidator` | Cung cấp danh mục gói cho Citizen/Recycler, xem gói cá nhân đang hiệu lực và CRUD cấu hình biểu phí cho Admin (`A-10`). |
+| **`ServicePackagesController`** | `IServicePackageService packageService`, `ICurrentUserService currentUserService`, `IValidator<UpsertServicePackageRequest> upsertValidator` | Cung cấp danh mục gói cho User/Recycler, xem gói cá nhân đang hiệu lực và CRUD cấu hình biểu phí cho Admin (`A-10`). |
 | **`ServicePaymentController`** | `IPaymentService paymentService`, `ICurrentUserService currentUserService`, `ILogger<ServicePaymentController> logger` | Khởi tạo đơn VietQR (`create`), tra cứu trạng thái đơn (`orders/{orderCode}`), lịch sử đơn (`orders`), hủy đơn chờ (`cancel`), tiếp nhận Webhook ngân hàng/PayOS (`webhook`) và giả lập Dev/Demo (`simulate-transfer`). |
 | **`AdminReconciliationController`** | `IAdminReconciliationService reconciliationService`, `ICurrentUserService currentUserService`, `IValidator<ResolvePaymentAnomalyRequest> resolveValidator` | Hiển thị sổ cái dòng tiền & ca bất thường (`ledger`), xử lý đối soát thủ công (`orders/{orderCode}/resolve`) và xuất bảng kê CSV/XLSX ẩn danh PII (`export`). |
 | **`ServicePackageService`** | `ApplicationDbContext dbContext`, `ISubscriptionEntitlementService entitlementService`, `IAuditLogService auditLogService` | Bảo đảm 3 gói chuẩn (`BASIC`, `PREMIUM`, `PRO`), đánh giá điều kiện mua theo vai trò & 4 tiêu chí PRO (`EvaluateProEligibilityAsync`), thống kê thuê bao/doanh thu cho Admin, bảo vệ gói `BASIC` khỏi sửa giá/tắt bán (`BR-PAY-05`). |
@@ -100,10 +100,10 @@ flowchart LR
 
 | HTTP & Route | Quyền | Chữ ký Hàm Controller | Chữ ký Hàm Service (`IPaymentService`) | HTTP Status & `MessageCode` |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST /api/v1/service-payments/create` | `User, Citizen, Recycler, Collector, Admin` | `CreateServicePayment([FromBody] CreatePayInRequest request, CancellationToken ct)` | `CreatePayInOrderAsync(userId, role, request, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-PAY-01`) |
+| `POST /api/v1/service-payments/create` | `User, Recycler, Collector, Admin` | `CreateServicePayment([FromBody] CreatePayInRequest request, CancellationToken ct)` | `CreatePayInOrderAsync(userId, role, request, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-PAY-01`) |
 | `GET /api/v1/service-payments/orders/{orderCode}` | `[Authorize]` | `GetOrderStatus(string orderCode, CancellationToken ct)` | `GetOrderForUserAsync(userId, isStaffOrAdmin, orderCode, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-GEN-01`) |
 | `GET /api/v1/service-payments/orders` | `[Authorize]` | `GetAllOrders([FromQuery] string? status, int pageNumber = 1, int pageSize = 20, CancellationToken ct = default)` | `GetUserOrdersAsync(userId, status, pageNumber, pageSize, ct)` $\rightarrow$ `Task<PagedResult<PayInOrderDto>>` | `200 OK` (`MSG-GEN-01`) |
-| `POST /api/v1/service-payments/orders/{orderCode}/cancel` | `User, Citizen, Recycler, Collector, Admin` | `CancelPendingOrder(string orderCode, CancellationToken ct)` | `CancelPendingOrderAsync(userId, orderCode, cancelReq?.Reason, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-PAY-03`) |
+| `POST /api/v1/service-payments/orders/{orderCode}/cancel` | `User, Recycler, Collector, Admin` | `CancelPendingOrder(string orderCode, CancellationToken ct)` | `CancelPendingOrderAsync(userId, orderCode, cancelReq?.Reason, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-PAY-03`) |
 | `POST /api/v1/service-payments/webhook` | `[AllowAnonymous]` | `ReceivePaymentWebhook([FromBody] VietQrWebhookPayload payload, CancellationToken ct)` | `ProcessWebhookAsync(payload, headerSecret, ct)` $\rightarrow$ `Task<WebhookResponseDto>` | `200 OK` (`MSG-PAY-02`) hoặc `400 Bad Request` (`MSG-PAY-05`) |
 | `POST /api/v1/service-payments/simulate-transfer/{orderCode}` | `[AllowAnonymous]` (Dev/Test only) | `SimulateTransfer(string orderCode, CancellationToken ct)` | `SimulateTransferAsync(orderCode, simReq, ct)` $\rightarrow$ `Task<PayInOrderDto>` | `200 OK` (`MSG-PAY-02`) |
 
@@ -150,7 +150,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Buyer as "Citizen / Recycler"
+    actor Buyer as "User / Recycler"
     actor Admin as "Admin (A-11)"
     participant SPC as "ServicePaymentController"
     participant ARC as "AdminReconciliationController"
@@ -321,7 +321,7 @@ sequenceDiagram
 | :--- | :--- |
 | **`BR-PAY-01`** | Tạo mã đơn `ECO...`, TTL **15 phút**, chặn mua gói miễn phí `BASIC`, ép đối chiếu giá niêm yết chống giả mạo từ client (`PaymentService.CreatePayInOrderAsync`), khóa `simulate-transfer` trên Production. |
 | **`BR-PAY-02`** | Xác thực chữ ký Webhook (`X-VietQr-Webhook-Secret` / `HMAC-SHA256`) và chống xử lý lặp bằng `IdempotencyKey` `SHA-256` trên bảng `payment_webhook_logs` + lũy đẳng theo `SourceOrderId` khi kích hoạt `UserSubscription`. |
-| **`BR-PAY-03`** | Phân quyền gói theo vai trò (`Citizen` vs `Recycler`), kiểm tra 4 tiêu chí PRO (`KYB`, `WarningCount <= 5`, `TotalReviews >= 50 && AverageRating >= 4.0`, không cộng dồn trước hạn) và phân loại 5 kịch bản bất thường Webhook (`UnmatchedReference`, `LateTransfer`, `Underpaid`, `Overpaid`, `DuplicateIgnored`). |
+| **`BR-PAY-03`** | Phân quyền gói theo vai trò (`User` vs `Recycler`), kiểm tra 4 tiêu chí PRO (`KYB`, `WarningCount <= 5`, `TotalReviews >= 50 && AverageRating >= 4.0`, không cộng dồn trước hạn) và phân loại 5 kịch bản bất thường Webhook (`UnmatchedReference`, `LateTransfer`, `Underpaid`, `Overpaid`, `DuplicateIgnored`). |
 | **`BR-PAY-04`** | Kích hoạt quyền lợi gói: gói gia hạn (`PREMIUM`) cộng dồn từ `MAX(utcNow, expiresAt cũ)`; gói `PRO` kích hoạt ngay tại `utcNow`; chặn mua gói thấp hơn khi đang dùng gói cao hơn; xóa cache `sub_entitlements:{userId:N}` ngay lập tức. |
 | **`BR-PAY-05`** | Bảo vệ danh mục: giữ nguyên cấu hình giá `0đ`/`0 ngày` của gói mặc định `BASIC`, cấm tắt gói `BASIC`, cấm đổi `PackageCode` khi đã có đơn hàng, và bảo toàn giá/đặc quyền cũ (`Snapshot` Grandfathering) cho thuê bao đang chạy. |
 | **`BR-PAY-06`** | Đối soát dòng tiền Admin (`A-11`): hỗ trợ 5 hành động đối soát (`ApproveAndActivate`, `ManualMatchOrder`, `MarkRefunded`, `MarkExcessRefunded`, `CloseAnomaly`) kèm biên bản lý do $\ge 10$ ký tự. |

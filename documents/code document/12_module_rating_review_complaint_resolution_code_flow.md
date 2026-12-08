@@ -3,7 +3,7 @@
 **Mã Module:** `M-11` (`FE-10`: `U-10`, `U-11`, `S-05`)  
 **Vai trò tham gia (RBAC):**
 - `Public / [AllowAnonymous]`: `GET /api/v1/recyclers/{recyclerId:guid}/reviews`.
-- `Authenticated` (`[Authorize]`): toàn bộ `ReviewsController` (trừ endpoint public) và `ComplaintsController` (Citizen & Recycler).
+- `Authenticated` (`[Authorize]`): toàn bộ `ReviewsController` (trừ endpoint public) và `ComplaintsController` (User & Recycler).
 - `Staff / Admin` có `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission(StaffPermissions.HandleComplaint)]` (`HANDLE_COMPLAINT`): toàn bộ `StaffComplaintsController`.
 
 ---
@@ -82,7 +82,7 @@ flowchart LR
 | Lớp | Constructor Parameters | Trách nhiệm chính |
 | :--- | :--- | :--- |
 | **`ReviewsController`** | `IReviewService reviewService`, `ICurrentUserService currentUser`, `IValidator<CreateReviewRequest> createValidator`, `IValidator<ReportReviewRequest> reportValidator` | Cung cấp API đánh giá sao 1–5 sau hoàn tất bàn giao, xem đánh giá công khai của Recycler, xem đánh giá cá nhân, tự xóa đánh giá và báo cáo đánh giá vi phạm. |
-| **`ComplaintsController`** | `IComplaintService complaintService`, `ICurrentUserService currentUser`, `IValidator<SubmitComplaintRequest> submitValidator` | Tải ảnh bằng chứng lên R2 (`complaint-evidences`), gửi phiếu khiếu nại 2 chiều (Citizen/Recycler) và tra cứu khiếu nại cá nhân. |
+| **`ComplaintsController`** | `IComplaintService complaintService`, `ICurrentUserService currentUser`, `IValidator<SubmitComplaintRequest> submitValidator` | Tải ảnh bằng chứng lên R2 (`complaint-evidences`), gửi phiếu khiếu nại 2 chiều (User/Recycler) và tra cứu khiếu nại cá nhân. |
 | **`StaffComplaintsController`** | `IReviewService reviewService`, `IComplaintService complaintService`, `ICurrentUserService currentUser`, `IValidator<ModerateReviewRequest> moderateValidator`, `IValidator<ResolveComplaintRequest> resolveValidator` | Cổng Staff `HANDLE_COMPLAINT`: ẩn/khôi phục review bị báo cáo, xem hàng đợi khiếu nại, mở Hồ sơ Trọng tài 360° và ban hành phán quyết giải quyết khiếu nại. |
 | **`ReviewService`** | `ApplicationDbContext db`, `IAuditLogService auditLogService`, `ILogger<ReviewService> logger` | Kiểm tra cửa sổ 14 ngày, chống trùng đánh giá theo `(RequestId, ReviewerId)`, che tên tác giả công khai (`MaskAuthorName`), tính lại `AverageRating` và `TotalReviews` trên `RecyclerProfile`, ghi `AuditLog`. |
 | **`ComplaintService`** | `ApplicationDbContext db`, `IFileStorageService fileStorage`, `IAuditLogService auditLogService`, `IReviewService reviewService`, `ILogger<ComplaintService> logger`, `IPointsService? pointsService = null`, `IEventBus? eventBus = null` | Kiểm tra cửa sổ 7 ngày, sinh mã `CMP-yyyyMMdd-xxxx`, tổng hợp Dossier 360° (Đơn + Vật phẩm + Biên nhận + Chat log), thực thi phán quyết trọng tài trong DB Transaction (thu hồi điểm, xác nhận biên nhận, cảnh cáo `AccountModerationLog`), phát `SystemNotificationDispatchedEvent`. |
@@ -141,7 +141,7 @@ flowchart LR
 | Entity & `DbSet<T>` | Bảng PostgreSQL | Thuộc tính chính & Ràng buộc DB |
 | :--- | :--- | :--- |
 | **`TransactionReview`** (`TransactionReviews`) | `transaction_reviews` | `Id`, `RequestId`, `ReviewerId`, `RecyclerId`, `RatingStars` (check `BETWEEN 1 AND 5`), `Comment` (`varchar(1000)`), `Status` (`ReviewStatus`: `Visible=1`, `Reported=2`, `Hidden=3`, `Deleted=4`), `ReportCount`, `LastReportReason`, `ReportedByUserId`, `ModeratedByStaffId`, `ModeratedAt`, `ModerationReason`. RowVersion `xmin`. Unique index `uq_transaction_reviews_request_reviewer` trên `(RequestId, ReviewerId)`. |
-| **`TransactionComplaint`** (`TransactionComplaints`) | `transaction_complaints` | `Id`, `ComplaintCode` (Unique `uq_transaction_complaints_code`), `RequestId`, `ReceiptId`, `ComplainantId`, `ComplainantRole` (`"Citizen"` \| `"Recycler"`), `RespondentId`, `Category` (`ComplaintCategory`), `Description`, `EvidenceUrlsJson` (`jsonb`), `Status` (`ComplaintStatus`: `Open=1`, `Investigating=2`, `Resolved=3`, `Dismissed=4`), `AssignedStaffId`, `TakenAt`, `ResolutionOutcome` (`ComplaintResolutionOutcome?`), `ResolutionNote`, `ResolvedByStaffId`, `ResolvedAt`, `PointsRevoked`, `WarningLogged`. RowVersion `xmin`. Partial Unique Index `uq_transaction_complaints_active_request` (`status IN ('Open', 'Investigating') AND is_deleted = FALSE`) chặn tạo quá 1 khiếu nại đang mở trên cùng đơn (`BR-DSP-01`). |
+| **`TransactionComplaint`** (`TransactionComplaints`) | `transaction_complaints` | `Id`, `ComplaintCode` (Unique `uq_transaction_complaints_code`), `RequestId`, `ReceiptId`, `ComplainantId`, `ComplainantRole` (`"User"` \| `"Recycler"`), `RespondentId`, `Category` (`ComplaintCategory`), `Description`, `EvidenceUrlsJson` (`jsonb`), `Status` (`ComplaintStatus`: `Open=1`, `Investigating=2`, `Resolved=3`, `Dismissed=4`), `AssignedStaffId`, `TakenAt`, `ResolutionOutcome` (`ComplaintResolutionOutcome?`), `ResolutionNote`, `ResolvedByStaffId`, `ResolvedAt`, `PointsRevoked`, `WarningLogged`. RowVersion `xmin`. Partial Unique Index `uq_transaction_complaints_active_request` (`status IN ('Open', 'Investigating') AND is_deleted = FALSE`) chặn tạo quá 1 khiếu nại đang mở trên cùng đơn (`BR-DSP-01`). |
 | **Bảng liên kết bị đọc/ghi** | `handover_requests`, `handover_receipts`, `recycler_profiles`, `chat_messages`, `users`, `account_moderation_logs`, `user_eco_profiles`, `user_point_wallets`, `point_transactions`, `audit_logs` | Cập nhật `AverageRating`/`TotalReviews` trên `RecyclerProfile`; hoàn tất hoặc hủy `HandoverRequest`; trừ điểm `ClawBackPointsSafeAsync` trên `UserEcoProfile` & `UserPointWallet` & `PointTransaction`; ghi `AccountModerationLog` (`ActionType = "WARN"`) và tăng `User.WarningCount`. |
 
 ### 3.3. Response DTOs
@@ -159,7 +159,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Citizen / Recycler
+    actor User as User / Recycler
     actor Staff as Staff (HANDLE_COMPLAINT)
     participant RevCtrl as ReviewsController
     participant CmpCtrl as ComplaintsController
@@ -243,7 +243,7 @@ sequenceDiagram
 2. **Gửi khiếu nại (`SubmitComplaintAsync`):**
    - Validate `SubmitComplaintRequestValidator` (`Description` 15..2000 ký tự, tối đa 5 URL hợp lệ).
    - `ComplaintService.SubmitComplaintAsync`:
-     - Tải `HandoverRequest`. Xác định vai trò 2 chiều: nếu `callerUserId == handover.UserId` $\rightarrow$ `ComplainantRole = "Citizen"`, `RespondentId = handover.RecyclerId`; nếu `callerUserId == handover.RecyclerId` $\rightarrow$ `ComplainantRole = "Recycler"`, `RespondentId = handover.UserId`; ngược lại ném `ForbiddenAccessException("BR-DSP-01", "MSG-ADM-04", ...)`.
+     - Tải `HandoverRequest`. Xác định vai trò 2 chiều: nếu `callerUserId == handover.UserId` $\rightarrow$ `ComplainantRole = "User"`, `RespondentId = handover.RecyclerId`; nếu `callerUserId == handover.RecyclerId` $\rightarrow$ `ComplainantRole = "Recycler"`, `RespondentId = handover.UserId`; ngược lại ném `ForbiddenAccessException("BR-DSP-01", "MSG-ADM-04", ...)`.
      - Kiểm tra `handover.Status == HandoverStatus.Completed` và trong cửa sổ `ComplaintWindowDays = 7` ngày kể từ `receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt`; vi phạm ném `BusinessRuleException("BR-DSP-01", "MSG-DSP-03", ...)`.
      - Kiểm tra chưa có khiếu nại `Open` / `Investigating` trên cùng `RequestId` (cộng thêm bắt `DbUpdateException` nếu đụng partial unique index `uq_transaction_complaints_active_request`) $\rightarrow$ vi phạm ném `ConflictException("BR-DSP-01", "MSG-DSP-04", ...)`.
      - Sinh mã duy nhất `CMP-{yyyyMMdd}-{4 digits}` theo giờ ICT (`+7h`).
@@ -260,7 +260,7 @@ sequenceDiagram
     "requestId": "9a12b3c4-0000-4000-8000-111122223333",
     "requestCode": "REQ-20261130-0012",
     "handoverStatus": "Completed",
-    "complainantRole": "Citizen",
+    "complainantRole": "User",
     "category": "ScaleDiscrepancy",
     "status": "Open",
     "evidencePhotoUrls": ["https://cdn.ecolink.vn/complaint-evidences/2026/11/proof.jpg"],
@@ -321,7 +321,7 @@ sequenceDiagram
   - `BR-RVW-01`: Chỉ chủ đơn (`UserId`) được đánh giá đơn `Completed` trong vòng 14 ngày; tối đa 1 đánh giá active trên mỗi đơn.
   - `BR-RVW-02`: Không chỉnh sửa số sao trực tiếp; tính `AverageRating` làm tròn 2 chữ số từ các review `Visible`/`Reported`.
   - `BR-RVW-03`: Chỉ tác giả được xóa đánh giá của mình; không thể tự báo cáo đánh giá bản thân; Staff `HANDLE_COMPLAINT` có quyền ẩn/khôi phục (`Hide`/`Restore`).
-  - `BR-DSP-01`: Khiếu nại hai chiều (`Citizen` hoặc `Recycler`) chỉ gửi được sau khi đơn `Completed` trong vòng 7 ngày; tối đa 1 phiếu `Open`/`Investigating` cho mỗi `HandoverRequest` (`uq_transaction_complaints_active_request`).
+  - `BR-DSP-01`: Khiếu nại hai chiều (`User` hoặc `Recycler`) chỉ gửi được sau khi đơn `Completed` trong vòng 7 ngày; tối đa 1 phiếu `Open`/`Investigating` cho mỗi `HandoverRequest` (`uq_transaction_complaints_active_request`).
   - `BR-DSP-02`: Tối đa 5 URL ảnh bằng chứng HTTP/HTTPS mỗi phiếu khiếu nại.
   - `BR-DSP-04`: Biên bản giải trình phán quyết (`ResolutionNote`) bắt buộc 10–2000 ký tự; không giải quyết lại phiếu đã `Resolved`/`Dismissed`.
   - `BR-DSP-06`: Cô lập truy vấn khiếu nại cá nhân và tổng hợp Hồ sơ Trọng tài 360° kèm lịch sử chat bất biến.

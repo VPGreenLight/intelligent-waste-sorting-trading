@@ -13,7 +13,7 @@
 
 | STT | Inventory ID | Phương thức | Endpoint URI | Quyền truy cập | Chức năng nghiệp vụ | Mã thông báo chính |
 |:---:|:---:|:---:|:---|:---:|:---|:---|
-| 1 | `001` | `POST` | `/api/v1/auth/register` | Public (`Guest`) | Đăng ký tài khoản Người dân (`Citizen`) kèm khởi tạo Hồ sơ Sinh thái (`UserEcoProfile`). | `MSG-AUTH-08`, `MSG-AUTH-01`, `MSG-GEN-01` |
+| 1 | `001` | `POST` | `/api/v1/auth/register` | Public (`Guest`) | Đăng ký tài khoản Người dân (`User`) kèm khởi tạo Hồ sơ Sinh thái (`UserEcoProfile`). | `MSG-AUTH-08`, `MSG-AUTH-01`, `MSG-GEN-01` |
 | 2 | `002` | `POST` | `/api/v1/auth/register-recycler` | Public (Legacy) | Đăng ký nhanh tài khoản Recycler kèm tọa độ GPS & hồ sơ cơ sở (Legacy Compatibility). | `MSG-GEN-01`, `MSG-AUTH-01` |
 | 3 | `003` | `POST` | `/api/v1/auth/login` | Public (`Guest`) | Đăng nhập bằng Username/Email & Mật khẩu (khóa tạm thời 15 phút sau 5 lần sai). | `MSG-GEN-01`, `MSG-AUTH-01`, `MSG-AUTH-03`, `MSG-AUTH-04` |
 | 4 | `004` | `GET` | `/api/v1/auth/google-config` | Public (`Guest`) | Trả về cấu hình công khai `{ enabled, clientId }` của Google OAuth 2.0 cho Frontend. | `MSG-GEN-01` |
@@ -25,14 +25,14 @@
 | 10 | `010` | `POST` | `/api/v1/auth/change-password` | Authenticated (`Bearer`/`Cookie`) | Đổi mật khẩu đang đăng nhập và thu hồi các Refresh Token trên thiết bị khác (`SU-02`). | `MSG-GEN-01`, `MSG-NTF-01` |
 | 11 | `011` | `POST` | `/api/v1/auth/logout` | Public / Cookie | Thu hồi Refresh Token hiện tại và xóa toàn bộ HttpOnly Cookies (`accessToken`, `refreshToken`, `ecolink_session_active`). | `MSG-GEN-01` |
 | 12 | `012` | `GET` | `/api/v1/auth/me` | Authenticated (`Bearer`/`Cookie`/`Query`) | Lấy thông tin chi tiết tài khoản hiện tại, Điểm Xanh (`CurrentGreenPoints`, `TreeLevel`) và gói dịch vụ (`CurrentTier`). | `200 OK` / `401 Unauthorized` |
-| 13 | `013` | `GET` | `/api/v1/auth/demo-users` | Public (Dev/Test) | Lấy danh sách tài khoản mẫu (`citizen`, `recycler`, `staff`, `admin`) để kiểm thử nhanh. | `200 OK` |
+| 13 | `013` | `GET` | `/api/v1/auth/demo-users` | Public (Dev/Test) | Lấy danh sách tài khoản mẫu (`user`, `recycler`, `staff`, `admin`) để kiểm thử nhanh. | `200 OK` |
 | 14 | `014` | `POST` | `/api/v1/auth/vietqr-token` | Public (Partner Basic Auth) | Sinh Bearer mock token `24h` theo chuẩn Basic Auth cho webhook/đối tác VietQR / TingoPay. | `200 OK` / `401 Unauthorized` |
 
 > [!NOTE]
 > **Cơ chế Xác thực Kép (`Dual Auth`: HttpOnly Cookie + Bearer JWT):**
 > * `AuthController.SetAuthCookies` đính kèm `refreshToken` (`HttpOnly`, `SameSite=Lax`, `Path=/`, `7 ngày`).
 > * Khi request có header `X-EcoLink-Auth-Mode`, `Origin`, hoặc đang mang cookie `accessToken` / `ecolink_session_active` (trừ khi gửi `X-EcoLink-No-Cookie: 1` hoặc `true`), server đính kèm thêm `accessToken` (`HttpOnly`, `SameSite=Lax`, hết hạn theo `expiresAt` hoặc `30 phút`) và `ecolink_session_active="1"` (`HttpOnly=false`, `7 ngày`) để trình duyệt SPA xác thực tự động mà không lưu JWT trong `localStorage`.
-> * **Đăng ký tài khoản:** `POST /api/v1/auth/register` và `POST /api/v1/auth/google` khởi tạo vai trò **`Citizen`** (`User`). Để nâng cấp trở thành Cơ sở thu gom (**`Recycler`**), người dùng đăng nhập và nộp hồ sơ tại [**Module 2 (`02_module_recycler_onboarding_api.md`)**](./02_module_recycler_onboarding_api.md) (`POST /api/v1/auth/register-recycler` chỉ giữ để tương thích ngược).
+> * **Đăng ký tài khoản:** `POST /api/v1/auth/register` và `POST /api/v1/auth/google` khởi tạo vai trò **`User`**. Để nâng cấp trở thành Cơ sở thu gom (**`Recycler`**), người dùng đăng nhập và nộp hồ sơ tại [**Module 2 (`02_module_recycler_onboarding_api.md`)**](./02_module_recycler_onboarding_api.md) (`POST /api/v1/auth/register-recycler` chỉ giữ để tương thích ngược).
 
 ---
 
@@ -42,7 +42,7 @@
 
 ### 2.1. Đăng ký tài khoản Người dân (`POST /api/v1/auth/register`)
 
-* **Mô tả:** Cho phép khách (`Guest`) tạo tài khoản mới với vai trò mặc định là `Citizen` (`Status = Active`), tự động băm mật khẩu bằng `BCrypt`, khởi tạo bảng `UserEcoProfiles` (`CurrentGreenPoints = 0`, `TreeLevel = 1`), và cấp ngay cặp `AccessToken` + `RefreshToken`.
+* **Mô tả:** Cho phép khách (`Guest`) tạo tài khoản mới với vai trò mặc định là `User` (`Status = Active`), tự động băm mật khẩu bằng `BCrypt`, khởi tạo bảng `UserEcoProfiles` (`CurrentGreenPoints = 0`, `TreeLevel = 1`), và cấp ngay cặp `AccessToken` + `RefreshToken`.
 * **Quy tắc nghiệp vụ áp dụng:** `BR-AUTH-01` (Mỗi email và username là duy nhất trên toàn hệ thống).
 
 #### a. Request Parameters (`application/json` – `RegisterUserRequestDto`)
@@ -88,7 +88,7 @@
 | `fullName` | `string` | Họ và tên đầy đủ. |
 | `phoneNumber` | `string?` | Số điện thoại liên hệ. |
 | `avatarUrl` | `string?` | Đường dẫn ảnh đại diện. |
-| `role` | `string` | Vai trò hiện tại: `"Citizen"`, `"Recycler"`, `"Staff"`, hoặc `"Admin"`. |
+| `role` | `string` | Vai trò hiện tại: `"User"`, `"Recycler"`, `"Staff"`, hoặc `"Admin"`. |
 | `status` | `string` | Trạng thái tài khoản: `"Active"`, `"PendingVerification"`, `"Suspended"`, `"Deactivated"`. |
 | `isGoogleAuth` | `boolean` | `true` nếu tài khoản liên kết Google OAuth, ngược lại `false`. |
 | `currentGreenPoints` | `integer` | Số dư Điểm Xanh hiện có (`0` khi mới tạo). |
@@ -98,7 +98,7 @@
 | `isAdFree` | `boolean` | `true` nếu người dùng đang có gói miễn quảng cáo (`ServicePackage`). |
 | `hasVerifiedBadge` | `boolean` | `true` nếu cơ sở thu gom được cấp huy hiệu xác thực nổi bật. |
 | `isFeaturedMapMarker` | `boolean` | `true` nếu cơ sở thu gom được ghim nổi bật trên bản đồ GPS. |
-| `permissions` | `string[]` | Danh sách mã quyền RBAC đối với tài khoản `Staff` (`VERIFY_RECYCLER`, `HANDLE_COMPLAINT`, `MANAGE_INVENTORY`, `REVIEW_AI`, `CURATE_DATASET`, `MANAGE_BLOG`, `MANAGE_ACCOUNTS`); rỗng (`[]`) với `Citizen`/`Recycler` hoặc `Admin`. |
+| `permissions` | `string[]` | Danh sách mã quyền RBAC đối với tài khoản `Staff` (`VERIFY_RECYCLER`, `HANDLE_COMPLAINT`, `MANAGE_INVENTORY`, `REVIEW_AI`, `CURATE_DATASET`, `MANAGE_BLOG`, `MANAGE_ACCOUNTS`); rỗng (`[]`) với `User`/`Recycler` hoặc `Admin`. |
 
 ##### Ví dụ Response Thành công (`201 Created`):
 ```json
@@ -119,7 +119,7 @@
       "fullName": "Nguyễn Văn A",
       "phoneNumber": "0901234567",
       "avatarUrl": null,
-      "role": "Citizen",
+      "role": "User",
       "status": "Active",
       "isGoogleAuth": false,
       "currentGreenPoints": 0,
@@ -167,8 +167,8 @@
 ##### Ví dụ Request Body:
 ```json
 {
-  "usernameOrEmail": "citizen",
-  "password": "citizen123"
+  "usernameOrEmail": "user",
+  "password": "user123"
 }
 ```
 
@@ -193,7 +193,7 @@
 ### 2.3. Đăng nhập / Đăng ký qua Google OAuth 2.0 (`POST /api/v1/auth/google`)
 
 * **Mô tả:** Xác minh chữ ký số của `idToken` trực tiếp với máy chủ Google (`GoogleJsonWebSignature.ValidateAsync`) theo `ClientId` đã cấu hình.
-  * Nếu email chưa tồn tại: Tự động khởi tạo tài khoản mới với vai trò `Citizen` (`BR-AUTH-07`). Nếu `email_verified = true`, kích hoạt `Status = Active` ngay (`BR-AUTH-02`); nếu `false`, đặt `Status = PendingVerification`.
+  * Nếu email chưa tồn tại: Tự động khởi tạo tài khoản mới với vai trò `User` (`BR-AUTH-07`). Nếu `email_verified = true`, kích hoạt `Status = Active` ngay (`BR-AUTH-02`); nếu `false`, đặt `Status = PendingVerification`.
   * Nếu email đã tồn tại: Tự động liên kết `GoogleSubjectId` vào tài khoản hiện có (`BR-AUTH-01`).
 
 #### a. Request Parameters (`application/json` – `GoogleAuthRequestDto`)
@@ -367,12 +367,12 @@
 ```json
 {
   "id": "10000000-0000-0000-0000-000000000001",
-  "username": "citizen",
-  "email": "citizen@ecolink.vn",
+  "username": "user",
+  "email": "user@ecolink.vn",
   "fullName": "Nguyễn Văn Xanh (Người dân)",
   "phoneNumber": "0901112222",
   "avatarUrl": null,
-  "role": "Citizen",
+  "role": "User",
   "status": "Active",
   "isGoogleAuth": false,
   "currentGreenPoints": 150,
@@ -432,7 +432,7 @@
 
 * **`GET /api/v1/auth/google-config` (`STT 004`, Public):** Trả về `ApiResponse<object>` chứa `{ "enabled": true|false, "clientId": "..." }` từ `GoogleAuth:ClientId` (bỏ qua các giá trị rỗng hoặc placeholder `mock`).
 * **`POST /api/v1/auth/register-recycler` (`STT 002`, Public Legacy):** Tiếp nhận `RegisterRecyclerRequestDto` (`username`, `email`, `password`, `fullName`, `phoneNumber`, `facilityName`, `representativeName`, `businessAddress`, `latitude`, `longitude`, `operatingHours`, `contactPhone`, `description`, `recyclerType` [`"Facility"` | `"Individual"`], `legalPermitUrl`, `businessPhotoUrl`, `businessPhotoUrls`, `identityCardFrontUrl`, `identityCardBackUrl`), đồng thời gọi `SetAuthCookies(result)`. Luồng nâng cấp chuẩn của hệ thống vẫn đi qua Module 2 (`POST /api/v1/recycler-applications`).
-* **`GET /api/v1/auth/demo-users` (`STT 013`, Public Dev/Test):** Trả về danh sách tài khoản mẫu (`citizen / citizen123`, `recycler / recycler123`, `staff / staff123`, `admin / admin123`).
+* **`GET /api/v1/auth/demo-users` (`STT 013`, Public Dev/Test):** Trả về danh sách tài khoản mẫu (`user / user123`, `recycler / recycler123`, `staff / staff123`, `admin / admin123`).
 * **`POST /api/v1/auth/vietqr-token` (`STT 014`, Basic Auth):** Kiểm tra Header `Authorization: Basic ...`; nếu thiếu trả `401`, nếu hợp lệ trả `{ "access_token", "token_type": "Bearer", "expires_in": 86400, "message" }`.
 
 

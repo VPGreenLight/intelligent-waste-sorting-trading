@@ -329,7 +329,7 @@ Hệ thống đã tích hợp sẵn cơ chế **Auto-Seed** tại [`AuthService.
 
 | Loại vai trò (Role) | Tên đăng nhập (Username) | Mật khẩu (Password) | Email | Ghi chú quyền hạn |
 |:---|:---|:---|:---|:---|
-| **Người dân (Citizen)** | `citizen` | `citizen123` | `citizen@ecolink.vn` | Quét rác AI, tạo đơn thu gom, tích điểm xanh |
+| **Người dân (User)** | `user` | `user123` | `user@ecolink.vn` | Quét rác AI, tạo đơn thu gom, tích điểm xanh |
 | **Cơ sở thu gom (Collector)**| `collector` | `collector123` | `collector@ecolink.vn` | Nhận đơn thu gom, xác nhận khối lượng phế liệu |
 | **Quản trị viên (Admin)** | `admin` | `admin123` | `admin@ecolink.vn` | Quản trị quy tắc phân loại, duyệt hồ sơ cơ sở |
 
@@ -341,8 +341,8 @@ Hệ thống đã tích hợp sẵn cơ chế **Auto-Seed** tại [`AuthService.
 2. Mở endpoint `POST /api/v1/auth/login`, bấm **Try it out**, điền:
    ```json
    {
-     "usernameOrEmail": "citizen",
-     "password": "citizen123"
+     "usernameOrEmail": "user",
+     "password": "user123"
    }
    ```
 3. Bấm **Execute**. Sao chép chuỗi mã `accessToken` trong JSON phản hồi.
@@ -402,5 +402,5 @@ Hệ thống đã tích hợp sẵn cơ chế **Auto-Seed** tại [`AuthService.
 - [ ] Docker container `ecolink-db` và `ecolink-redis` đang ở trạng thái `Up`.
 - [ ] Dịch vụ AI Vision Service mở được Swagger tại `http://127.0.0.1:8000/docs`.
 - [ ] Dịch vụ Core Web API mở được Swagger tại `http://localhost:5000`.
-- [ ] Đăng nhập thử thành công bằng 3 tài khoản mẫu: `citizen`, `collector`, `admin`.
+- [ ] Đăng nhập thử thành công bằng 3 tài khoản mẫu: `user`, `collector`, `admin`.
 - [ ] Gọi thử API phân loại rác `POST /api/v1/waste-scans/classify` kèm 1 file ảnh rác và nhận được phản hồi phân loại + hướng dẫn tái chế hợp lệ.

@@ -2,7 +2,7 @@
 
 **Mã Module:** `M-13` (`FE-15`: `U-04`, `S-01`, `S-02`, `S-03`)  
 **Vai trò tham gia (RBAC):**
-- `Authenticated` (`User`, `Citizen`, `Recycler`, `Staff`, `Admin`): `POST /api/v1/waste-scan/classify`, `GET /api/v1/waste-scan/history`, `POST /api/v1/waste-scan/feedback`, `GET /api/v1/waste-scan/feedback/me`.
+- `Authenticated` (`User`, `Recycler`, `Staff`, `Admin`): `POST /api/v1/waste-scan/classify`, `GET /api/v1/waste-scan/history`, `POST /api/v1/waste-scan/feedback`, `GET /api/v1/waste-scan/feedback/me`.
 - `Staff / Admin` có `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission(StaffPermissions.ReviewAi)]` (`REVIEW_AI`): toàn bộ `StaffAiFeedbackController` (`S-01`, `S-02`).
 - `Staff / Admin` có `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission(StaffPermissions.CurateDataset)]` (`CURATE_DATASET`): toàn bộ `StaffDatasetCurationController` (`S-03`).
 
@@ -258,7 +258,7 @@ sequenceDiagram
    - Chuẩn hóa nhãn dự đoán qua `AiCategoryNormalizer.NormalizeCode(predictedRaw)` (trừ `"unknown"`).
    - Xác định `isOod = aiResult.IsOutOfDistribution || confidence < aiResult.ConfidenceThreshold`.
    - Khởi tạo entity `AiScanHistory` (`ScanStatus = isOod ? "LowConfidence" : "Completed"`), thêm vào `_db.AiScanHistories` và gọi `SaveChangesAsync(ct)`.
-   - **Liên thông Gamification (`M-10`):** Nếu `userId.HasValue && !isOod && scan.PredictedLabel != "unknown"`, gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync(_db, userId.Value, ct)` để thưởng `+1` túi phân bón Cây Ảo (tối đa 1 lần/ngày cho tài khoản Citizen).
+   - **Liên thông Gamification (`M-10`):** Nếu `userId.HasValue && !isOod && scan.PredictedLabel != "unknown"`, gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync(_db, userId.Value, ct)` để thưởng `+1` túi phân bón Cây Ảo (tối đa 1 lần/ngày cho tài khoản User).
    - **Active Learning (`BR-CLS-03`):** Nếu `isOod == true`, kiểm tra `_db.AiDatasetItems.IgnoreQueryFilters().FirstOrDefaultAsync(i => i.ImageSha256 == sha256, ct)`. Nếu chưa tồn tại, tạo `AiDatasetItem` với `SourceType = DatasetItemSourceType.LowConfidenceAuto`, `Status = DatasetItemStatus.Unlabeled`, `CreatedBy = "ActiveLearningAuto"` và lưu DB.
 3. **Đầu ra:** Trả về tuple `(Guid ScanId, string ImageUrl)` để `WasteScanController` gắn vào `WasteScanResponseDto`.
 
@@ -353,7 +353,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | **Upstream $\rightarrow$ `M-13`** | `M-02` / `M-03` (AI Waste Scan & Sorting Rules) | `WasteScanController` gọi `IAiFeedbackService.RecordScanHistoryAsync`, `SubmitFeedbackAsync`, `GetMyScanHistoryAsync`, `GetMyFeedbackReportsAsync` | Lưu vết lịch sử quét SHA-256, nhận báo cáo sai, đọc lịch sử quét kèm hướng dẫn phân loại. |
 | **`M-13` $\rightarrow$ `M-03`** | Rule Engine & Danh mục rác | `AiFeedbackService` & `AiDatasetCurationService` đọc `ApplicationDbContext.WasteCategories`, `IWasteRuleEngineService.GetSortingGuideAsync` | Chuẩn hóa nhãn rác hợp lệ và gắn hướng dẫn phân loại vào lịch sử quét. |
-| **`M-13` $\rightarrow$ `M-10`** | Gamification (Cây Ảo) | `AiFeedbackService` gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync(_db, userId, ct)` | Tặng `+1` túi phân bón Cây Ảo mỗi ngày khi Citizen quét rác AI thành công (`!isOod`). |
+| **`M-13` $\rightarrow$ `M-10`** | Gamification (Cây Ảo) | `AiFeedbackService` gọi `TreeCareShared.TryAwardDailyScanFertilizerAsync(_db, userId, ct)` | Tặng `+1` túi phân bón Cây Ảo mỗi ngày khi User quét rác AI thành công (`!isOod`). |
 | **`M-13` $\rightarrow$ `M-15`** | Governance & Audit Trail | `IAuditLogService.LogAsync(...)` | Ghi log bất biến các hành động `REVIEW_AI_FEEDBACK`, `ASSIGN_GROUND_TRUTH_LABEL`, `BATCH_ASSIGN_AI_LABELS`, `CREATE_AI_DATASET_VERSION`, `EXPORT_AI_DATASET_VERSION`. |
 | **`M-13` $\rightarrow$ Notification (`M-09`)** | Notification & SignalR | `IEventBus.PublishAsync(new SystemNotificationDispatchedEvent(..., "AI_FEEDBACK_REVIEWED", "AIFeedbackLog", log.Id))` | Gửi thông báo bất đồng bộ qua `EventBackgroundWorker` $\rightarrow$ `NotificationService` $\rightarrow$ `NotificationHub` tới người gửi phản hồi. |
 | **`M-13` $\rightarrow$ Infra / External** | Cloudflare R2 & Python FastAPI | `IFileStorageService.UploadRecyclerDocumentAsync`, `IAiVisionClient.SubmitFeedbackAsync`, `IAiVisionClient.CurateDatasetAsync` | Lưu ảnh gốc quét rác lên R2 (`ai-scans/...`), đồng bộ feedback và dataset manifest sang `Ecolink.AiService`. |

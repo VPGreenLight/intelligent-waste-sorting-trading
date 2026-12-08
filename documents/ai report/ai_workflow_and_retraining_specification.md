@@ -299,8 +299,8 @@ EcoLink áp dụng **Batch Retraining theo phiên bản (`AiDatasetVersion`)** t
 
 | Mã SRS | Tên Use Case | Actor & Quyền | API Chính & Mô Tả Ngắn |
 |:---:|:---|:---|:---|
-| **`U-01`..`U-03`** | Quét rác AI & Xem hướng dẫn phân loại | Citizen / Recycler (`[Authorize]`) | `POST /api/v1/waste-scan/classify`, `GET /api/v1/waste-scan/rules`, `GET /api/v1/waste-scan/history`, `GET /api/v1/waste-categories` — nhận diện đa vật thể, lọc `Inactive`, lưu `SHA-256` & R2. |
-| **`U-04`** | Báo cáo AI phân loại sai & Theo dõi | Citizen / Recycler (`[Authorize]`) | `POST /api/v1/waste-scan/feedback`, `GET /api/v1/waste-scan/feedback/me` — gửi nhãn đúng đề xuất, chuẩn hóa 10 lớp YOLO, chống gửi trùng `scanId`. |
+| **`U-01`..`U-03`** | Quét rác AI & Xem hướng dẫn phân loại | User / Recycler (`[Authorize]`) | `POST /api/v1/waste-scan/classify`, `GET /api/v1/waste-scan/rules`, `GET /api/v1/waste-scan/history`, `GET /api/v1/waste-categories` — nhận diện đa vật thể, lọc `Inactive`, lưu `SHA-256` & R2. |
+| **`U-04`** | Báo cáo AI phân loại sai & Theo dõi | User / Recycler (`[Authorize]`) | `POST /api/v1/waste-scan/feedback`, `GET /api/v1/waste-scan/feedback/me` — gửi nhãn đúng đề xuất, chuẩn hóa 10 lớp YOLO, chống gửi trùng `scanId`. |
 | **`S-01`** | Duyệt báo cáo phân loại sai | `Staff [REVIEW_AI]` / `Admin` | `GET /api/v1/staff/ai-feedback`, `GET /.../{id}`, `PATCH /.../{id}/review` — quyết định `ApproveAndLabel`, `ApproveToQueue` hoặc `Reject` (`BR-CLS-06`). |
 | **`S-02`** | Gán nhãn Ground-Truth & Mẫu OOD `< 60%` | `Staff [REVIEW_AI]` / `Admin` | `GET /api/v1/staff/ai-labeling/queue`, `PUT /api/v1/staff/ai-labeling/{id}`, `POST /api/v1/staff/ai-labeling/batch-assign` — gán nhãn 10 lớp & box YOLO `[0, 1]`. |
 | **`S-03`** | Đóng gói Dataset & Nạp nóng Model | `Staff [CURATE_DATASET]` / `Admin` / Dev | `GET /api/v1/staff/ai-datasets`, `POST /api/.../versions` (`70/20/10`), `GET /.../export`, `POST /api/v1/datasets/curate`, `POST /api/v1/models/reload`. |
@@ -337,7 +337,7 @@ src/Ecolink.AiService/models/
 
 ## 10. Ma Trận Trách Nhiệm (RACI Matrix)
 
-| Hoạt động | User (`Citizen`/`Recycler`) | Staff `[REVIEW_AI]` | Staff `[CURATE_DATASET]` | Developer | Admin |
+| Hoạt động | User (`User`/`Recycler`) | Staff `[REVIEW_AI]` | Staff `[CURATE_DATASET]` | Developer | Admin |
 |:---|:---:|:---:|:---:|:---:|:---:|
 | Chụp / upload ảnh phân loại rác (`U-01`) | **R** | – | – | – | – |
 | Gửi báo cáo AI nhận diện sai (`U-04`) | **R** | I | – | – | – |

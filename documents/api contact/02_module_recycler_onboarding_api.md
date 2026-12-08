@@ -15,8 +15,8 @@
 | STT | Inventory ID | Phương thức | Endpoint URI | Quyền truy cập | Use Case | Chức năng nghiệp vụ | Mã thông báo chính |
 |:---:|:---:|:---:|:---|:---:|:---:|:---|:---|
 | 1 | `015` | `POST` | `/api/v1/recycler-applications/upload-document` | Public (`[AllowAnonymous]`) | `U-17` | Tải tệp Giấy phép kinh doanh, 5 ảnh mặt tiền kho bãi hoặc ảnh CCCD 2 mặt lên **Cloudflare R2 Object Storage** (hỗ trợ cả form đăng ký công khai `/join-recycler` lẫn người dân nâng cấp). | `MSG-GEN-01` |
-| 2 | `016` | `POST` | `/api/v1/recycler-applications` | `[Authorize]` (`Citizen`) | `U-17` | Nộp mới hoặc nộp lại hồ sơ đăng ký nâng cấp từ `Citizen` lên `Recycler` kèm tọa độ GPS PostGIS (`SRID 4326`). | `MSG-MTH-03`, `MSG-MTH-04`, `MSG-GEN-01`, `MSG-AUTH-04` |
-| 3 | `017` | `GET` | `/api/v1/recycler-applications/me` | `[Authorize]` (`Citizen`/`Recycler`) | `U-17` | Xem trạng thái hồ sơ đăng ký nâng cấp của chính mình (`Pending`, `Verified`, `Rejected` kèm lý do). | `MSG-GEN-01`, `MSG-NOT-FOUND` |
+| 2 | `016` | `POST` | `/api/v1/recycler-applications` | `[Authorize]` (`User`) | `U-17` | Nộp mới hoặc nộp lại hồ sơ đăng ký nâng cấp từ `User` lên `Recycler` kèm tọa độ GPS PostGIS (`SRID 4326`). | `MSG-MTH-03`, `MSG-MTH-04`, `MSG-GEN-01`, `MSG-AUTH-04` |
+| 3 | `017` | `GET` | `/api/v1/recycler-applications/me` | `[Authorize]` (`User`/`Recycler`) | `U-17` | Xem trạng thái hồ sơ đăng ký nâng cấp của chính mình (`Pending`, `Verified`, `Rejected` kèm lý do). | `MSG-GEN-01`, `MSG-NOT-FOUND` |
 | 4 | `018` | `GET` | `/api/v1/recycler-applications` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Lấy danh sách phân trang các hồ sơ đăng ký `Recycler` (lọc theo `status`, `keyword`, sắp xếp ưu tiên đơn nộp trước FIFO). | `200 OK`, `403 Forbidden` |
 | 5 | `019` | `GET` | `/api/v1/recycler-applications/{userId:guid}` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Xem chi tiết hồ sơ, giấy phép pháp lý, ảnh cơ sở và tọa độ GPS của một ứng viên cụ thể. | `200 OK`, `403 Forbidden`, `MSG-NOT-FOUND` |
 | 6 | `020` | `PUT` | `/api/v1/recycler-applications/{userId:guid}/verification` | `[Authorize(Roles = "Staff,Admin")]` + `[HasPermission("VERIFY_RECYCLER")]` | `S-04` | Phê duyệt (`Approve` $\rightarrow$ nâng `User.Role = Recycler`) hoặc Từ chối (`Reject` bắt buộc kèm lý do `BR-MTH-02`). | `MSG-MTH-04`, `MSG-MTH-05`, `MSG-GEN-01`, `403 Forbidden` |
@@ -25,7 +25,7 @@
 
 ## 2. LUỒNG NGHIỆP VỤ TỔNG THỂ (`U-17` $\rightarrow$ `S-04`)
 
-1. **Bước 1 (`U-17` – Chọn loại hình & Upload chứng từ KYB):** Người dùng đã đăng nhập với vai trò `Citizen` chọn loại hình `recyclerType` (`"Facility"` hoặc `"Individual"`) và gọi `POST /upload-document` để tải chứng từ tương ứng:
+1. **Bước 1 (`U-17` – Chọn loại hình & Upload chứng từ KYB):** Người dùng đã đăng nhập với vai trò `User` chọn loại hình `recyclerType` (`"Facility"` hoặc `"Individual"`) và gọi `POST /upload-document` để tải chứng từ tương ứng:
    * **Cơ sở thu mua cố định / Vựa lớn (`recyclerType = "Facility"` — mặc định):**
      * Giấy phép kinh doanh / Chứng từ pháp lý (`documentType = "permit"`) $\rightarrow$ nhận về `legalPermitUrl`.
      * Đúng **5/5 ảnh thực tế mặt tiền / kho bãi** (`documentType = "facility-photo"`) $\rightarrow$ tập hợp vào mảng `businessPhotoUrls` (`5` phần tử), trong đó `businessPhotoUrl` lưu ảnh đại diện đầu tiên.
@@ -34,7 +34,7 @@
 2. **Bước 2 (`U-17` – Nộp đơn nâng cấp):** Gọi `POST /api/v1/recycler-applications` kèm tọa độ GPS (`latitude`, `longitude`), `recyclerType` và các URL chứng từ ở Bước 1. Hệ thống lưu bản ghi `RecyclerProfile` với `VerificationStatus = Pending`, `ActiveStatus = Hidden` (`BR-MTH-01`: chưa xuất hiện trên bản đồ tìm kiếm). Ảnh CCCD chỉ lưu nội bộ phục vụ `Staff` hậu kiểm, tuyệt đối không trả ra API bản đồ công khai.
 3. **Bước 3 (`S-04` – Staff thẩm định):** Nhân viên vận hành (`Staff` / `Admin`) gọi `GET /api/v1/recycler-applications?status=Pending` để xem hàng đợi và gọi `PUT /{userId}/verification`:
    * **Nếu Phê duyệt (`isApproved = true`):** Hệ thống chuyển `VerificationStatus = Verified`, `ActiveStatus = Available`, nâng cấp **`User.Role = Recycler`**, và gửi email chúc mừng (`MSG-MTH-04`).
-   * **Nếu Từ chối (`isApproved = false`):** Bắt buộc nhập `rejectionReason` ($\ge 10$ ký tự, `BR-MTH-02`), hệ thống chuyển `VerificationStatus = Rejected`, giữ nguyên `User.Role = Citizen`, và gửi email thông báo lý do từ chối để người dùng sửa và nộp lại (`MSG-MTH-05`).
+   * **Nếu Từ chối (`isApproved = false`):** Bắt buộc nhập `rejectionReason` ($\ge 10$ ký tự, `BR-MTH-02`), hệ thống chuyển `VerificationStatus = Rejected`, giữ nguyên `User.Role = User`, và gửi email thông báo lý do từ chối để người dùng sửa và nộp lại (`MSG-MTH-05`).
 
 ---
 
@@ -95,7 +95,7 @@
 
 ### 3.2. Nộp / Nộp lại Hồ sơ Đăng ký Nâng cấp Recycler (`POST /api/v1/recycler-applications`)
 
-* **Mô tả:** Cho phép người dùng (`Citizen`) gửi hồ sơ đăng ký cơ sở thu gom phế liệu (`U-17`).
+* **Mô tả:** Cho phép người dùng (`User`) gửi hồ sơ đăng ký cơ sở thu gom phế liệu (`U-17`).
   * Nếu nộp lần đầu: Tạo mới `RecyclerProfile` với tọa độ không gian PostGIS `Point(Longitude, Latitude) { SRID = 4326 }`, đặt `VerificationStatus = Pending` và `ActiveStatus = Hidden`.
   * Nếu hồ sơ trước đó bị từ chối (`VerificationStatus == Rejected`): Cho phép cập nhật thông tin/chứng từ mới, xóa `RejectionReason` cũ và chuyển trạng thái về lại `Pending` (`BR-MTH-02`).
 * **Quy tắc nghiệp vụ áp dụng:** `BR-MTH-01`, `BR-MTH-02`, `BR-AUTH-05`.
@@ -151,7 +151,7 @@
 | `username` | `string` | Tên đăng nhập của người nộp đơn. |
 | `email` | `string` | Địa chỉ email của người nộp đơn. |
 | `applicantFullName` | `string` | Họ và tên chủ tài khoản. |
-| `currentRole` | `string` | Vai trò hiện tại của tài khoản (`"Citizen"` khi đang chờ duyệt, `"Recycler"` sau khi được duyệt). |
+| `currentRole` | `string` | Vai trò hiện tại của tài khoản (`"User"` khi đang chờ duyệt, `"Recycler"` sau khi được duyệt). |
 | `facilityName` | `string` | Tên cơ sở thu gom. |
 | `representativeName` | `string?` | Tên người đại diện pháp luật. |
 | `businessAddress` | `string` | Địa chỉ kinh doanh. |
@@ -181,10 +181,10 @@
   "message": "Hồ sơ cơ sở của bạn đang được xem xét và sẽ xuất hiện trong tìm kiếm sau khi được duyệt.",
   "data": {
     "userId": "10000000-0000-0000-0000-000000000001",
-    "username": "citizen",
-    "email": "citizen@ecolink.vn",
+    "username": "user",
+    "email": "user@ecolink.vn",
     "applicantFullName": "Nguyễn Văn Xanh (Người dân)",
-    "currentRole": "Citizen",
+    "currentRole": "User",
     "facilityName": "Vựa Phế Liệu Xanh Thủ Đức",
     "representativeName": "Trần Văn Thu Gom",
     "businessAddress": "245 Võ Văn Ngân, Phường Linh Chiểu, TP. Thủ Đức, TP.HCM",
@@ -231,7 +231,7 @@
 
 ### 3.3. Xem trạng thái Hồ sơ của Chính mình (`GET /api/v1/recycler-applications/me`)
 
-* **Mô tả:** Người dùng (`Citizen` hoặc `Recycler`) kiểm tra tiến độ xét duyệt hồ sơ nâng cấp của mình (`Pending`, `Verified`, hoặc `Rejected` kèm `rejectionReason` để chỉnh sửa và nộp lại).
+* **Mô tả:** Người dùng (`User` hoặc `Recycler`) kiểm tra tiến độ xét duyệt hồ sơ nâng cấp của mình (`Pending`, `Verified`, hoặc `Rejected` kèm `rejectionReason` để chỉnh sửa và nộp lại).
 * **Header bắt buộc:** `Authorization: Bearer <accessToken>`
 
 #### a. Request Parameters
@@ -283,10 +283,10 @@ Authorization: Bearer <staff_or_admin_jwt_token>
     "items": [
       {
         "userId": "10000000-0000-0000-0000-000000000001",
-        "username": "citizen",
-        "email": "citizen@ecolink.vn",
+        "username": "user",
+        "email": "user@ecolink.vn",
         "applicantFullName": "Nguyễn Văn Xanh (Người dân)",
-        "currentRole": "Citizen",
+        "currentRole": "User",
         "facilityName": "Vựa Phế Liệu Xanh Thủ Đức",
         "representativeName": "Trần Văn Thu Gom",
         "businessAddress": "245 Võ Văn Ngân, Phường Linh Chiểu, TP. Thủ Đức, TP.HCM",
@@ -359,13 +359,13 @@ Authorization: Bearer <staff_or_admin_jwt_token>
 * **Mô tả:** Thực hiện quyết định thẩm định của `Staff` / `Admin` (`Use Case S-04`):
   * **Khi `isApproved = true` (Phê duyệt):**
     1. Chuyển `RecyclerProfile.VerificationStatus = Verified`, `ActiveStatus = Available`, xóa `RejectionReason = null`.
-    2. Nâng cấp vai trò tài khoản ứng viên từ `Citizen` $\rightarrow$ **`User.Role = Recycler`** (`User.Status = Active`).
+    2. Nâng cấp vai trò tài khoản ứng viên từ `User` $\rightarrow$ **`User.Role = Recycler`** (`User.Status = Active`).
     3. Ghi vết kiểm toán (`UpdatedAt`, `UpdatedBy` = username của Staff/Admin theo `BR-ADM-05`).
     4. Gửi email thông báo phê duyệt tới ứng viên (`BR-NTF-02`).
   * **Khi `isApproved = false` (Từ chối):**
     1. Bắt buộc kiểm tra `rejectionReason` không được để trống và tối thiểu 10 ký tự (`BR-MTH-02`).
     2. Chuyển `RecyclerProfile.VerificationStatus = Rejected`, `ActiveStatus = Hidden`, lưu `RejectionReason`.
-    3. Giữ nguyên `User.Role = Citizen` để người dùng có thể chỉnh sửa và nộp lại qua `POST /api/v1/recycler-applications`.
+    3. Giữ nguyên `User.Role = User` để người dùng có thể chỉnh sửa và nộp lại qua `POST /api/v1/recycler-applications`.
     4. Gửi email thông báo kèm lý do từ chối tới ứng viên.
 * **Phân quyền:** `[Authorize(Roles = "Staff,Admin")]` kết hợp `[HasPermission(StaffPermissions.VerifyRecycler)]` (`"VERIFY_RECYCLER"` — `Admin` có toàn quyền mặc định; tài khoản `Staff` bắt buộc phải được cấp quyền `VERIFY_RECYCLER`, nếu thiếu sẽ trả `403 Forbidden`).
 
@@ -403,8 +403,8 @@ Authorization: Bearer <staff_or_admin_jwt_token>
   "message": "Hồ sơ cơ sở của bạn đã được duyệt và hiện hiển thị với người dùng.",
   "data": {
     "userId": "10000000-0000-0000-0000-000000000001",
-    "username": "citizen",
-    "email": "citizen@ecolink.vn",
+    "username": "user",
+    "email": "user@ecolink.vn",
     "applicantFullName": "Nguyễn Văn Xanh (Người dân)",
     "currentRole": "Recycler",
     "facilityName": "Vựa Phế Liệu Xanh Thủ Đức",
@@ -437,10 +437,10 @@ Authorization: Bearer <staff_or_admin_jwt_token>
   "message": "Hồ sơ cơ sở của bạn chưa được duyệt: Ảnh chụp giấy phép đăng ký hộ kinh doanh bị mờ dấu mộc đỏ. Vui lòng cập nhật và gửi lại.",
   "data": {
     "userId": "10000000-0000-0000-0000-000000000001",
-    "username": "citizen",
-    "email": "citizen@ecolink.vn",
+    "username": "user",
+    "email": "user@ecolink.vn",
     "applicantFullName": "Nguyễn Văn Xanh (Người dân)",
-    "currentRole": "Citizen",
+    "currentRole": "User",
     "facilityName": "Vựa Phế Liệu Xanh Thủ Đức",
     "verificationStatus": "Rejected",
     "activeStatus": "Hidden",

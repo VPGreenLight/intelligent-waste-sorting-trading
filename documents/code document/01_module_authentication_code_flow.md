@@ -109,7 +109,7 @@ classDiagram
 | Lớp | Tham số Constructor (DI) | Trách nhiệm chính |
 | :--- | :--- | :--- |
 | **`AuthController`** | `IAuthService`, `IConfiguration`, `ILogger<AuthController>`, cùng **8 FluentValidation Validators** (`RegisterUserRequestDto`, `RegisterRecyclerRequestDto`, `LoginRequestDto`, `GoogleAuthRequestDto`, `ForgotPasswordRequestDto`, `ResetPasswordRequestDto`, `UpdateUserProfileRequestDto`, `ChangePasswordRequestDto`) | Kiểm tra đầu vào qua `ValidateRequestAsync`, trích xuất `ClaimTypes.NameIdentifier` / `"sub"` và IP client (`X-Forwarded-For`), gọi `IAuthService`, thiết lập/xóa HttpOnly Cookies (`refreshToken`, `accessToken`, `ecolink_session_active`) và bọc kết quả vào `ApiResponse<T>`. |
-| **`AuthService`** (`Scoped`) | `ApplicationDbContext`, `ITokenService`, `IEmailService`, `IConfiguration`, `ILogger<AuthService>` (kèm `static readonly HttpClient GoogleHttpClient` timeout 10s) | Thực thi 10 nghiệp vụ xác thực, tạo tài khoản Citizen/Recycler, chống brute-force (`BR-AUTH-04`), Google OAuth 2.0 (ID Token + Access Token), Token Rotation & Replay Attack Detection (`BR-AUTH-05`), quên/đổi mật khẩu (`BR-AUTH-06`, `BR-AUTH-09`), nạp quyền lợi gói VIP & `StaffPermissions`, seed dữ liệu demo. |
+| **`AuthService`** (`Scoped`) | `ApplicationDbContext`, `ITokenService`, `IEmailService`, `IConfiguration`, `ILogger<AuthService>` (kèm `static readonly HttpClient GoogleHttpClient` timeout 10s) | Thực thi 10 nghiệp vụ xác thực, tạo tài khoản User/Recycler, chống brute-force (`BR-AUTH-04`), Google OAuth 2.0 (ID Token + Access Token), Token Rotation & Replay Attack Detection (`BR-AUTH-05`), quên/đổi mật khẩu (`BR-AUTH-06`, `BR-AUTH-09`), nạp quyền lợi gói VIP & `StaffPermissions`, seed dữ liệu demo. |
 | **`JwtTokenService`** (`Scoped`) | `IConfiguration` | Sinh JWT Access Token (`HMAC-SHA256`, TTL 30 phút mặc định), sinh Refresh Token ngẫu nhiên 64-byte URL-safe Base64, băm token bằng `SHA-256` hex chữ thường, giải mã Claims từ token cũ (`GetPrincipalFromExpiredToken`). |
 | **`GmailSmtpEmailService`** (`Scoped`) | `IConfiguration`, `ILogger<GmailSmtpEmailService>` | Kết xuất email HTML + Plain Text (`multipart/alternative`), in `ResetToken` & `ResetUrl` ra Terminal log (`BR-NTF-06`), gửi qua `MailKit.Net.Smtp.SmtpClient` (`StartTls`, cổng `587`) và nuốt ngoại lệ mạng để không làm sập API (`BR-NTF-06`). |
 
@@ -159,8 +159,8 @@ Prefix route của `AuthController`: `api/v1/auth` (`[ApiController]`).
 
 | `DbSet<T>` / Entity | Trường cốt lõi & Kiểu dữ liệu | Quan hệ & Ghi chú |
 | :--- | :--- | :--- |
-| **`Users` (`User : BaseAuditableEntity`)** | `Id: Guid`, `Username: string`, `Email: string`, `PasswordHash: string?`, `FullName: string`, `PhoneNumber: string?`, `AvatarUrl: string?`, `Role: UserRole` (`Citizen`/`User=1`, `Recycler=2`, `Staff=3`, `Admin=4`), `IsGoogleAuth: bool`, `Status: UserStatus` (`Active=1`, `Locked=2`, `Suspended=3`, `PendingVerification=4`, `Deactivated=5`), `FailedLoginAttempts: int`, `LockoutUntil: DateTime?`, `WarningCount: int`, `ModerationReason: string?`, `ModeratedAt: DateTime?`, `ModeratedBy: Guid?` | Quan hệ 1-1 với `UserEcoProfile`, `RecyclerProfile`, `StaffProfile`; 1-N với `RefreshToken`, `PasswordResetToken`. |
-| **`UserEcoProfiles` (`UserEcoProfile : BaseEntity`)** | `UserId: Guid`, `CurrentGreenPoints: int`, `TotalLifetimePoints: int`, `TreeLevel: int`, `TreeExperience: int`, `TotalWasteScanned: int`, `TotalRecycledKg: decimal` | Khởi tạo đồng thời khi đăng ký Citizen mới (`TreeLevel = 1`). |
+| **`Users` (`User : BaseAuditableEntity`)** | `Id: Guid`, `Username: string`, `Email: string`, `PasswordHash: string?`, `FullName: string`, `PhoneNumber: string?`, `AvatarUrl: string?`, `Role: UserRole` (`User=1`, `Recycler=2`, `Staff=3`, `Admin=4`), `IsGoogleAuth: bool`, `Status: UserStatus` (`Active=1`, `Locked=2`, `Suspended=3`, `PendingVerification=4`, `Deactivated=5`), `FailedLoginAttempts: int`, `LockoutUntil: DateTime?`, `WarningCount: int`, `ModerationReason: string?`, `ModeratedAt: DateTime?`, `ModeratedBy: Guid?` | Quan hệ 1-1 với `UserEcoProfile`, `RecyclerProfile`, `StaffProfile`; 1-N với `RefreshToken`, `PasswordResetToken`. |
+| **`UserEcoProfiles` (`UserEcoProfile : BaseEntity`)** | `UserId: Guid`, `CurrentGreenPoints: int`, `TotalLifetimePoints: int`, `TreeLevel: int`, `TreeExperience: int`, `TotalWasteScanned: int`, `TotalRecycledKg: decimal` | Khởi tạo đồng thời khi đăng ký User mới (`TreeLevel = 1`). |
 | **`RecyclerProfiles` (`RecyclerProfile : BaseAuditableEntity`)** | `UserId: Guid`, `FacilityName`, `RepresentativeName`, `BusinessAddress`, `Latitude: decimal`, `Longitude: decimal`, `Location: Point?` (PostGIS `SRID = 4326`), `RecyclerType: RecyclerType`, `LegalPermitUrl`, `BusinessPhotoUrl`, `BusinessPhotoUrlsJson`, `IdentityCardFrontUrl`, `IdentityCardBackUrl`, `VerificationStatus: VerificationStatus`, `ActiveStatus: RecyclerActiveStatus` | Dùng khi `RegisterRecyclerAsync` tạo hồ sơ ban đầu ở trạng thái `Pending` / `Offline`. |
 | **`RefreshTokens` (`RefreshToken`)** | `Id: Guid`, `UserId: Guid`, `TokenHash: string` (SHA-256 hex), `ExpiresAt: DateTime`, `IsRevoked: bool`, `ReplacedByTokenHash: string?`, `CreatedAt: DateTime`, `CreatedByIp: string?` | Hỗ trợ Token Rotation & Replay Detection (`BR-AUTH-05`). |
 | **`PasswordResetTokens` (`PasswordResetToken`)** | `Id: Guid`, `UserId: Guid`, `TokenHash: string` (SHA-256 hex), `ExpiresAt: DateTime` (15 phút), `UsedAt: DateTime?`, `CreatedAt: DateTime` | Hỗ trợ `BR-AUTH-06` & rate-limit 1 phút (`BR-AUTH-09`). |
@@ -240,7 +240,7 @@ sequenceDiagram
    - Chuẩn hóa `normalizedEmail = request.Email.Trim().ToLowerInvariant()` và `normalizedUsername = request.Username.Trim().ToLowerInvariant()`.
    - Kiểm tra trùng lặp trên `_dbContext.Users` (`AnyAsync`): nếu trùng email hoặc username $\rightarrow$ ném `BusinessRuleException("BR-AUTH-01", "MSG-AUTH-01", ...)`.
    - Băm mật khẩu qua `BCrypt.Net.BCrypt.HashPassword(request.Password)`.
-   - Khởi tạo `User` (`Role = UserRole.Citizen`, `Status = UserStatus.Active`, `IsGoogleAuth = false`) kèm `EcoProfile` (`TreeLevel = 1`, các chỉ số = `0`), gọi `SaveChangesAsync(ct)`.
+   - Khởi tạo `User` (`Role = UserRole.User`, `Status = UserStatus.Active`, `IsGoogleAuth = false`) kèm `EcoProfile` (`TreeLevel = 1`, các chỉ số = `0`), gọi `SaveChangesAsync(ct)`.
    - Gọi helper `GenerateAuthResponseAsync(user, ct: ct)`: sinh Access Token (`_tokenService.GenerateAccessToken`), sinh cặp `(rawRefreshToken, refreshTokenHash)`, lưu bản ghi `RefreshToken` mới vào DB, ánh xạ `MapToUserInfoDto(user)` và gọi `PopulateUserEntitlementsAsync(userDto, ct)` (truy vấn `UserSubscriptions` đang hiệu lực qua `ServicePackageHelpers.AggregateEntitlements` và nạp `Permissions`).
 4. **Đầu ra & JSON trả về (`201 Created`):**
 ```json
@@ -259,7 +259,7 @@ sequenceDiagram
       "username": "nguyenvana",
       "email": "nguyenvana@gmail.com",
       "fullName": "Nguyễn Văn A",
-      "role": "Citizen",
+      "role": "User",
       "status": "Active",
       "currentTier": "Basic",
       "isAdFree": false,
@@ -302,7 +302,7 @@ sequenceDiagram
    - Nếu `idToken` bắt đầu bằng `"mock-"`: tạo payload giả lập để phục vụ test.
    - Nếu `idToken.Count(c => c == '.') == 2` (JWT ID Token): xác thực qua `GoogleJsonWebSignature.ValidateAsync(idToken, settings)` với `Audience = clientId`.
    - Ngược lại (OAuth 2.0 Access Token từ Account Chooser): gọi private helper `ValidateGoogleOAuthAccessTokenAsync` gửi HTTP GET tới `https://oauth2.googleapis.com/tokeninfo?access_token=...` (kiểm tra `aud`/`azp` khớp `expectedClientId`) và `https://www.googleapis.com/oauth2/v3/userinfo` (với Bearer token) để lấy `email`, `name`, `picture`, `email_verified`. Lỗi bất kỳ $\rightarrow$ ném `BusinessRuleException("BR-AUTH-07", "MSG-AUTH-01", ...)`.
-   - Nếu email chưa có trong DB: tự động tạo `User` mới (`Username = emailPrefix + "_" + 4 ký tự Guid`, `IsGoogleAuth = true`, `Role = Citizen`, `Status = Active` nếu `EmailVerified`, kèm `UserEcoProfile`).
+   - Nếu email chưa có trong DB: tự động tạo `User` mới (`Username = emailPrefix + "_" + 4 ký tự Guid`, `IsGoogleAuth = true`, `Role = User`, `Status = Active` nếu `EmailVerified`, kèm `UserEcoProfile`).
    - Nếu đã tồn tại: kiểm tra `user.Status == UserStatus.Suspended` $\rightarrow$ ném `BusinessRuleException("BR-AUTH-05", "MSG-AUTH-04", ...)`; cập nhật `IsGoogleAuth = true` và `AvatarUrl` nếu đang trống.
    - Lưu DB và gọi `GenerateAuthResponseAsync(user, "MSG-AUTH-09", ct: ct)`. Trả `200 OK` (`"MSG-AUTH-09"`).
 
@@ -356,7 +356,7 @@ sequenceDiagram
 
 - **Business Rules:**
   - `BR-AUTH-01`: Kiểm tra tính duy nhất của `Email` và `Username` khi đăng ký.
-  - `BR-AUTH-02`: Kích hoạt tài khoản Citizen ngay (`UserStatus.Active`) khi đăng ký thường hoặc Google email đã xác minh.
+  - `BR-AUTH-02`: Kích hoạt tài khoản User ngay (`UserStatus.Active`) khi đăng ký thường hoặc Google email đã xác minh.
   - `BR-AUTH-03`: JWT Access Token 30 phút, Refresh Token 7 ngày; kiểm tra mật khẩu BCrypt và mật khẩu hiện tại khi đổi mật khẩu.
   - `BR-AUTH-04`: Khóa tài khoản tạm thời **15 phút** (`UserStatus.Locked`) khi đăng nhập sai mật khẩu **5 lần** liên tiếp; tự động mở khóa khi hết hạn hoặc đặt lại mật khẩu.
   - `BR-AUTH-05`: Chặn tài khoản `Suspended`/`Deactivated` và phát hiện **Refresh Token Replay Attack** (thu hồi toàn bộ chuỗi `RefreshTokens` của user nếu token đã bị revoke được dùng lại).

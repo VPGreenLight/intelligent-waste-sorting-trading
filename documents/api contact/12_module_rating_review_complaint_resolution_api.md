@@ -5,7 +5,7 @@
 * **Phiên bản tài liệu:** `v2.7.0` (Cập nhật đồng bộ với mã nguồn `Ecolink.WebApi` / `.NET 10` & PostgreSQL 16)
 * **Use Cases bao phủ:**
   * `U-10`: Rate Recycler (*Chấm `1–5` sao, tự xóa bài, báo cáo vi phạm & kiểm duyệt ẩn/khôi phục*)
-  * `U-11`: Submit Complaint (*Khiếu nại 2 chiều `Citizen` / `Recycler` + ảnh R2 & hợp nhất `DisputeAsync` từ biên nhận*)
+  * `U-11`: Submit Complaint (*Khiếu nại 2 chiều `User` / `Recycler` + ảnh R2 & hợp nhất `DisputeAsync` từ biên nhận*)
   * `S-05`: Handle Complaints (*Hồ sơ Trọng tài 360°, phán quyết ràng buộc, thu hồi `GreenPoints` an toàn `>= 0`, cảnh cáo `AccountModerationLog` & `AuditLog`*)
 * **Controllers liên quan:** `ReviewsController` (`STT 121–125`), `StaffComplaintsController` (`STT 126, 130–132`), `ComplaintsController` (`STT 127–129`)
 * **Phạm vi Endpoint:** `12` REST APIs (`STT 121` – `STT 132`) trong [`00_api_inventory_and_endpoint_statistics.md`](./00_api_inventory_and_endpoint_statistics.md)
@@ -22,7 +22,7 @@
    * **Bất biến đánh giá (`BR-RVW-02`):** Không hỗ trợ `PUT`/`PATCH` chỉnh sửa điểm sao hay nhận xét sau khi đăng.
    * **Tự xóa & Kiểm duyệt (`BR-RVW-03`):** Tác giả được quyền xóa vĩnh viễn bài đánh giá của mình (`DELETE /api/v1/reviews/{reviewId}`); bên bị đánh giá (`Recycler`) và người ngoài bị chặn `403 Forbidden`. Tài khoản đã đăng nhập có thể báo cáo vi phạm (`POST /report`) để Staff `[HANDLE_COMPLAINT]` hoặc Admin xem xét ẩn (`Hide`) / khôi phục (`Restore`), tính lại tức thời `AverageRating` & `TotalReviews` vào bảng `recycler_profiles` cho `GeoMatchingService`.
 2. **Đường ống Khiếu nại 2 Chiều & Chống Trùng Mức PostgreSQL (`U-11`, `BR-DSP-01`, `BR-DSP-02`):**
-   * Hỗ trợ cả `Citizen` lẫn `Recycler` gửi khiếu nại (`ScaleDiscrepancy`, `PaymentIssue`, `NoShow`, `Misconduct`, `Other`) trong thời hạn `7 ngày`, kèm `0..5` ảnh bằng chứng tải qua `POST /api/v1/complaints/upload-evidence` (`complaint-evidences`).
+   * Hỗ trợ cả `User` lẫn `Recycler` gửi khiếu nại (`ScaleDiscrepancy`, `PaymentIssue`, `NoShow`, `Misconduct`, `Other`) trong thời hạn `7 ngày`, kèm `0..5` ảnh bằng chứng tải qua `POST /api/v1/complaints/upload-evidence` (`complaint-evidences`).
    * Chỉ mục duy nhất có điều kiện `uq_transaction_complaints_active_request ON transaction_complaints (request_id) WHERE status IN ('Open', 'Investigating') AND is_deleted = FALSE` khóa cứng tối đa `1` phiếu khiếu nại đang hoạt động trên mỗi đơn bàn giao (`409 Conflict`, `MSG-DSP-04`).
    * Tự động hợp nhất từ [`HandoverReceiptService.DisputeAsync`](../../src/Ecolink.Backend/Ecolink.Infrastructure/Services/HandoverReceiptService.cs#L177-L265): khi người dân khiếu nại biên nhận ở trạng thái `AwaitingConfirmation`, hệ thống tự sinh phiếu `TransactionComplaint` (`ScaleDiscrepancy`, `Open`) đưa thẳng vào hàng đợi `S-05`.
 3. **Hồ sơ Trọng tài 360° & Phán quyết Đa phân hệ (`S-05`, `BR-DSP-04`, `BR-DSP-06`, `BR-GAM-01`, `BR-GAM-03`, `BR-ADM-05`):**
@@ -34,14 +34,14 @@
 
 | STT | Phương thức | Tuyến đường Endpoint | Controller / Action | Phân quyền (`RBAC`) |
 |:---:|:---:|:---|:---|:---|
-| **121** | `POST` | `/api/v1/handover-requests/{requestId:guid}/reviews` | `ReviewsController.CreateReview` | `Authorize` (Chủ đơn `Citizen`) |
+| **121** | `POST` | `/api/v1/handover-requests/{requestId:guid}/reviews` | `ReviewsController.CreateReview` | `Authorize` (Chủ đơn `User`) |
 | **122** | `GET` | `/api/v1/recyclers/{recyclerId:guid}/reviews` | `ReviewsController.GetRecyclerReviews` | `AllowAnonymous` |
 | **123** | `GET` | `/api/v1/reviews/me` | `ReviewsController.GetMyReviews` | `Authorize` |
 | **124** | `DELETE` | `/api/v1/reviews/{reviewId:guid}` | `ReviewsController.DeleteMyReview` | `Authorize` (Chỉ tác giả) |
 | **125** | `POST` | `/api/v1/reviews/{reviewId:guid}/report` | `ReviewsController.ReportReview` | `Authorize` |
 | **126** | `PATCH` | `/api/v1/staff/reviews/{reviewId:guid}/moderate` | `StaffComplaintsController.ModerateReview` | `Staff [HANDLE_COMPLAINT]`, `Admin` |
 | **127** | `POST` | `/api/v1/complaints/upload-evidence` | `ComplaintsController.UploadEvidence` | `Authorize` |
-| **128** | `POST` | `/api/v1/complaints` | `ComplaintsController.SubmitComplaint` | `Authorize` (`Citizen` / `Recycler` đơn) |
+| **128** | `POST` | `/api/v1/complaints` | `ComplaintsController.SubmitComplaint` | `Authorize` (`User` / `Recycler` đơn) |
 | **129** | `GET` | `/api/v1/complaints/me` | `ComplaintsController.GetMyComplaints` | `Authorize` (Cô lập 2 bên đơn) |
 | **130** | `GET` | `/api/v1/staff/complaints` | `StaffComplaintsController.GetComplaintQueue` | `Staff [HANDLE_COMPLAINT]`, `Admin` |
 | **131** | `GET` | `/api/v1/staff/complaints/{complaintId:guid}` | `StaffComplaintsController.GetComplaintDossier` | `Staff [HANDLE_COMPLAINT]`, `Admin` |
@@ -107,7 +107,7 @@
 * **Responses:**
   * `201 Created` (`MSG-DSP-01`): `ComplaintDetailDto` (`complaintCode = "CMP-yyyyMMdd-XXXX"`, `status = "Open"`).
   * `400 Bad Request` (`MSG-DSP-03`): Quá `7 ngày` hoặc trạng thái đơn không cho phép.
-  * `403 Forbidden` (`MSG-ADM-04`): Người gọi không phải `Citizen` hay `Recycler` của đơn.
+  * `403 Forbidden` (`MSG-ADM-04`): Người gọi không phải `User` hay `Recycler` của đơn.
   * `409 Conflict` (`MSG-DSP-04`): Đơn đã có phiếu khiếu nại `Open` hoặc `Investigating`.
 
 #### `[STT 129]` `GET /api/v1/complaints/me`

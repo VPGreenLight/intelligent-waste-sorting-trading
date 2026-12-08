@@ -55,7 +55,7 @@
 
 ## 2. ĐẶC TẢ CHI TIẾT CÁC ENDPOINTS (`STT 148` – `STT 157`, `021`, `024`, `216`, `217`)
 
-### 2.1. Nhóm Citizen Quét & Báo cáo AI Sai (`WasteScanController`)
+### 2.1. Nhóm User Quét & Báo cáo AI Sai (`WasteScanController`)
 
 #### [STT 021 Nâng cấp] Quét phân loại rác & lưu vết phiên quét `SHA-256`
 * **Endpoint:** `POST /api/v1/waste-scan/classify` (`multipart/form-data`: `file`, `model`)

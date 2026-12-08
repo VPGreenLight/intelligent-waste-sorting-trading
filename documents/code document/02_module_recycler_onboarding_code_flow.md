@@ -143,7 +143,7 @@ Prefix route của `RecyclerApplicationsController`: `api/v1/recycler-applicatio
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Citizen
+    actor User
     actor Staff
     participant Ctrl as RecyclerApplicationsController
     participant R2 as CloudflareR2StorageService
@@ -152,21 +152,21 @@ sequenceDiagram
     participant Mail as GmailSmtpEmailService
     participant Bus as InMemoryChannelEventBus
 
-    Citizen->>Ctrl: POST /api/v1/recycler-applications/upload-document (file, documentType)
+    User->>Ctrl: POST /api/v1/recycler-applications/upload-document (file, documentType)
     Ctrl->>Ctrl: Kiểm tra file != null và đuôi ảnh cho facility-photo/cccd-front/cccd-back
     Ctrl->>R2: UploadRecyclerDocumentAsync(stream, fileName, contentType, folderPrefix, ct)
     R2->>R2: Kiểm tra ext (.jpg/.png/.webp/.pdf) & size <= 10MB, ký AWS SigV4 PUT
     R2-->>Ctrl: RecyclerDocumentUploadResponseDto (FileUrl, ObjectKey, SizeBytes)
-    Ctrl-->>Citizen: HTTP 200 ApiResponse<RecyclerDocumentUploadResponseDto> ("MSG-GEN-01")
+    Ctrl-->>User: HTTP 200 ApiResponse<RecyclerDocumentUploadResponseDto> ("MSG-GEN-01")
 
-    Citizen->>Ctrl: POST /api/v1/recycler-applications (ApplyRecyclerUpgradeRequest)
+    User->>Ctrl: POST /api/v1/recycler-applications (ApplyRecyclerUpgradeRequest)
     Ctrl->>Ctrl: _applyValidator.ValidateAsync(request) + GetCurrentUserId()
     Ctrl->>Svc: SubmitUpgradeApplicationAsync(userId, request, ct)
     Svc->>DB: Users.Include(RecyclerProfile).FirstOrDefaultAsync(userId)
     Svc->>Svc: Tạo Point(Longitude, Latitude) SRID=4326 + RecyclerKybPhotoHelper.NormalizeFacilityPhotos
     Svc->>DB: Insert hoặc Update RecyclerProfile (VerificationStatus=Pending) -> SaveChangesAsync
     Svc-->>Ctrl: RecyclerApplicationDetailDto
-    Ctrl-->>Citizen: HTTP 201 ApiResponse<RecyclerApplicationDetailDto> ("MSG-MTH-03")
+    Ctrl-->>User: HTTP 201 ApiResponse<RecyclerApplicationDetailDto> ("MSG-MTH-03")
 
     Staff->>Ctrl: PUT /api/v1/recycler-applications/{userId}/verification (VerifyRecyclerApplicationRequest)
     Ctrl->>Ctrl: [HasPermission("VERIFY_RECYCLER")] + _verifyValidator.ValidateAsync(request)
@@ -278,7 +278,7 @@ sequenceDiagram
 | Hướng giao tiếp | Thành phần / Module liên kết | Cơ chế & Mục đích |
 | :--- | :--- | :--- |
 | **M-02 $\rightarrow$ M-04 / M-05** | `RecyclerProfiles`, `RecyclerPrices`, `WasteCategories` | Khi `VerifyApplicationAsync` duyệt hồ sơ, dữ liệu `RecyclerProfile` (`VerificationStatus = Verified`, `ActiveStatus = Online`, `Location` PostGIS) và `RecyclerPrices` trở thành nguồn dữ liệu đầu vào để `M-04` (`RecyclerManagementService`) quản lý tiếp và `M-05` (`GeoMatchingService`) tìm kiếm theo bán kính `ST_DWithin`. |
-| **M-02 $\rightarrow$ M-01** | `Users.Role`, `Users.Status`, `IEmailService` | Phê duyệt KYB nâng `User.Role` từ `Citizen` lên `Recycler`; đồng thời tái sử dụng `IEmailService` (`GmailSmtpEmailService`) và `RecyclerKybPhotoHelper` (chia sẻ nội bộ giữa `AuthService` và `RecyclerOnboardingService`). |
+| **M-02 $\rightarrow$ M-01** | `Users.Role`, `Users.Status`, `IEmailService` | Phê duyệt KYB nâng `User.Role` từ `User` lên `Recycler`; đồng thời tái sử dụng `IEmailService` (`GmailSmtpEmailService`) và `RecyclerKybPhotoHelper` (chia sẻ nội bộ giữa `AuthService` và `RecyclerOnboardingService`). |
 | **M-02 $\rightarrow$ Notification (`EventBus`)** | `IEventBus.PublishAsync(SystemNotificationDispatchedEvent)` | Phát thông báo `"KYB_VERIFICATION"` tới `EventBackgroundWorker` $\rightarrow$ `NotificationService` $\rightarrow$ `NotificationHub` (`/hubs/notifications`) cập nhật realtime cho người nộp hồ sơ. |
 | **M-02 $\rightarrow$ Cloudflare R2** | `IFileStorageService` (`CloudflareR2StorageService`) | Ký AWS SigV4 lưu ảnh kho bãi, CCCD và giấy phép kinh doanh lên R2 Object Storage. Dịch vụ này cũng được dùng chung bởi `M-03`, `M-08`, `M-14`. |
 

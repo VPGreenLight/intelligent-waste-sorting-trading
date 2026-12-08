@@ -16,7 +16,7 @@
 
 | STT | Inventory ID | Phương thức | Endpoint URI | Quyền truy cập (`[Authorize]` / `[HasPermission]`) | Use Case | Chức năng nghiệp vụ | Quy tắc / Mã thông báo |
 |:---:|:---:|:---:|:---|:---|:---:|:---|:---|
-| 1 | `STT 173` | `GET` | `/api/v1/admin/analytics/kpi-summary` | `Admin` | `A-01` | Tổng hợp KPI điều hành (Citizen tích cực, Recycler xác minh, sản lượng kg/tấn, doanh thu VietQR, chất lượng AI, tồn đọng). | `BR-ADM-07`, `MSG-GEN-01` |
+| 1 | `STT 173` | `GET` | `/api/v1/admin/analytics/kpi-summary` | `Admin` | `A-01` | Tổng hợp KPI điều hành (User tích cực, Recycler xác minh, sản lượng kg/tấn, doanh thu VietQR, chất lượng AI, tồn đọng). | `BR-ADM-07`, `MSG-GEN-01` |
 | 2 | `STT 174` | `GET` | `/api/v1/admin/analytics/charts` | `Admin` | `A-01` | Dữ liệu biểu đồ xu hướng theo tháng, cơ cấu nhóm phế liệu và hiệu năng AI theo nhóm. | `BR-ADM-07`, `MSG-GEN-01` |
 | 3 | `STT 175` | `GET` | `/api/v1/admin/reports/export` | `Admin` | `A-02` | Trích xuất báo cáo `csv` (UTF-8 BOM) hoặc `xlsx` che PII và tự động ghi nhật ký `EXPORT_REPORT`. | `BR-ADM-05`, `BR-ADM-06`, `MSG-ADM-02` |
 | 4 | `STT 176` | `GET` | `/api/v1/admin/audit-logs` | `Admin` | `A-02` | Tra cứu nhật ký kiểm toán bất biến (Append-Only Audit Trail, chỉ đọc). | `BR-ADM-05`, `MSG-GEN-01` |
@@ -116,7 +116,7 @@
 
 ---
 
-### Nhóm 2: Kiểm duyệt Tài khoản Citizen & Recycler (`StaffAccountsController` – `S-06`, `S-07`)
+### Nhóm 2: Kiểm duyệt Tài khoản User & Recycler (`StaffAccountsController` – `S-06`, `S-07`)
 
 > **Kiểm soát truy cập:** `[HasPermission(StaffPermissions.ManageAccounts)]` — Cho phép `Admin` hoặc `Staff` có mã quyền `MANAGE_ACCOUNTS`. Nếu `Staff` không có quyền $\rightarrow$ `403 Forbidden` (`BR-ADM-02`, `MSG-ADM-04`). Tự động loại trừ tài khoản `Staff` và `Admin` khỏi danh sách bên ngoài (`BR-ADM-03`).
 
