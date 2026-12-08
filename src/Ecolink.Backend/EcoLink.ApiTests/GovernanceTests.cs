@@ -65,7 +65,7 @@ public class GovernanceTests
     {
         (await Api.GetAsync("/api/v1/admin/analytics/kpi-summary")).ShouldBe(401);
 
-        var citizenToken = await Tokens.GetAsync("citizen");
+        var citizenToken = await Tokens.GetAsync("user");
         (await Api.GetAsync("/api/v1/admin/analytics/kpi-summary", citizenToken)).ShouldBe(403);
         (await Api.GetAsync("/api/v1/admin/staff", citizenToken)).ShouldBe(403);
 

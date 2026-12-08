@@ -175,10 +175,10 @@ public class RecyclerOnboardingUnitTests
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_up_08",
-            Email = "citizen08@ecolink.vn",
+            Username = "user_up_08",
+            Email = "user08@ecolink.vn",
             FullName = "Đỗ Văn Hùng",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         db.Users.Add(user);
@@ -204,10 +204,10 @@ public class RecyclerOnboardingUnitTests
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_resub_09",
-            Email = "citizen09@ecolink.vn",
+            Username = "user_resub_09",
+            Email = "user09@ecolink.vn",
             FullName = "Nguyễn Văn Nộp Lại",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -238,10 +238,10 @@ public class RecyclerOnboardingUnitTests
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_pending_10",
-            Email = "citizen10@ecolink.vn",
+            Username = "user_pending_10",
+            Email = "user10@ecolink.vn",
             FullName = "Đang Chờ Duyệt",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -301,7 +301,7 @@ public class RecyclerOnboardingUnitTests
             Username = "suspended_12",
             Email = "suspended12@ecolink.vn",
             FullName = "Bị Đình Chỉ",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Suspended
         };
         db.Users.Add(user);
@@ -331,10 +331,10 @@ public class RecyclerOnboardingUnitTests
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_get_14",
-            Email = "citizen14@ecolink.vn",
+            Username = "user_get_14",
+            Email = "user14@ecolink.vn",
             FullName = "Người Dùng 14",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         db.Users.Add(user);
@@ -363,7 +363,7 @@ public class RecyclerOnboardingUnitTests
             Username = "filter_target_15",
             Email = "unique_filter15@ecolink.vn",
             FullName = "Trần Văn Lọc",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -402,7 +402,7 @@ public class RecyclerOnboardingUnitTests
             Username = "applicant_approve_16",
             Email = "approve16@ecolink.vn",
             FullName = "Chủ Cơ Sở 16",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.PendingVerification,
             RecyclerProfile = new RecyclerProfile
             {
@@ -443,7 +443,7 @@ public class RecyclerOnboardingUnitTests
             Username = "applicant_reject_17",
             Email = "reject17@ecolink.vn",
             FullName = "Chủ Cơ Sở 17",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -466,7 +466,7 @@ public class RecyclerOnboardingUnitTests
         res.VerificationStatus.Should().Be(VerificationStatus.Rejected.ToString());
         res.RejectionReason.Should().Be("Giấy phép kinh doanh hết hạn hiệu lực");
         res.ActiveStatus.Should().Be(RecyclerActiveStatus.Offline.ToString());
-        res.CurrentRole.Should().Be(UserRole.Citizen.ToString());
+        res.CurrentRole.Should().Be(UserRole.User.ToString());
         await emailService.Received(1).SendEmailAsync(applicant.Email, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
@@ -480,7 +480,7 @@ public class RecyclerOnboardingUnitTests
             Username = "applicant_noreason_18",
             Email = "noreason18@ecolink.vn",
             FullName = "Chủ Cơ Sở 18",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -550,7 +550,7 @@ public class RecyclerOnboardingUnitTests
             Username = "smtp_fail_20",
             Email = "smtpfail20@ecolink.vn",
             FullName = "Chủ Cơ Sở 20",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             RecyclerProfile = new RecyclerProfile
             {
@@ -585,7 +585,7 @@ public class RecyclerOnboardingUnitTests
             Username = "individual_collector_21",
             Email = "collector21@ecolink.vn",
             FullName = "Đỗ Anh Tuấn",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         db.Users.Add(user);
@@ -617,7 +617,7 @@ public class RecyclerOnboardingUnitTests
             Username = "facility_five_22",
             Email = "facility22@ecolink.vn",
             FullName = "Lê Văn Kho",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         db.Users.Add(user);

@@ -29,7 +29,7 @@ public static class HandoverHelper
     public const string PhotoUrl = "https://example.com/photos/scrap-1.jpg";
     public static Guid? RecyclerIdCache;
 
-    public static Task<string> Citizen() => Tokens.GetAsync("citizen");
+    public static Task<string> Citizen() => Tokens.GetAsync("user");
     public static Task<string> Collector() => Tokens.GetAsync("recycler");
 
     /// <summary>Id của Recycler demo = userId trong claim JWT (lấy từ /auth/me hoặc hồ sơ).</summary>

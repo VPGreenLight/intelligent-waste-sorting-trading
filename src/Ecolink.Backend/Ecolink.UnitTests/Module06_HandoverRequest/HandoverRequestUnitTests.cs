@@ -33,11 +33,11 @@ public class HandoverRequestUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_hnd",
-            Email = "citizen_hnd@ecolink.vn",
+            Username = "user_hnd",
+            Email = "user_hnd@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
             PhoneNumber = "0901112233",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
 

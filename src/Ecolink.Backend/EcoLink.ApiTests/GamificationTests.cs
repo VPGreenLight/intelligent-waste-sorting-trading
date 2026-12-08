@@ -36,7 +36,7 @@ public static class GamRoutes
 
 /// <summary>
 /// Hàm tiện ích cho test Gamification &amp; Rewards. Cần: tài khoản Staff (xem seed_staff.sql của module Blog; mặc định
-/// blogstaff / citizen123, đổi bằng ECOLINK_STAFF_USER / ECOLINK_STAFF_PASSWORD) và đã nối cộng điểm vào biên nhận (GAMIFICATION_README.md).
+/// blogstaff / staff123, đổi bằng ECOLINK_STAFF_USER / ECOLINK_STAFF_PASSWORD) và đã nối cộng điểm vào biên nhận (GAMIFICATION_README.md).
 /// Test dùng người dùng đăng ký mới cho mỗi kịch bản cần ví điểm "sạch".
 /// </summary>
 public static class GamHelper
@@ -53,7 +53,7 @@ public static class GamHelper
 
     public static Task<string> Staff() => StaffTokenLazy.Value;
     public static Task<string> Admin() => Tokens.GetAsync("admin");
-    public static Task<string> Citizen() => Tokens.GetAsync("citizen");
+    public static Task<string> Citizen() => Tokens.GetAsync("user");
     public static Task<string> Collector() => Tokens.GetAsync("recycler");
 
     /// <summary>Đăng ký một người dùng mới và đăng nhập: ví điểm / cây / điểm danh đều bắt đầu từ trạng thái sạch.</summary>

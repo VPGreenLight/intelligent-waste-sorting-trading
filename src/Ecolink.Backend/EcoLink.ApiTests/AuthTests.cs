@@ -164,7 +164,7 @@ public class AuthTests
     [Fact]
     public async Task Login_ReturnsExpectedResponseShape()
     {
-        var (user, password) = Tokens.Accounts["citizen"];
+        var (user, password) = Tokens.Accounts["user"];
         var result = (await Api.PostJsonAsync(Routes.Login,
             new { usernameOrEmail = user, password })).ShouldBe(200);
 
@@ -179,7 +179,7 @@ public class AuthTests
     [Fact]
     public async Task Login_TokenExpiry_IsInTheFuture()
     {
-        var (user, password) = Tokens.Accounts["citizen"];
+        var (user, password) = Tokens.Accounts["user"];
         var result = (await Api.PostJsonAsync(Routes.Login,
             new { usernameOrEmail = user, password })).ShouldBe(200);
 
@@ -193,7 +193,7 @@ public class AuthTests
     public async Task Login_WithWrongPassword_Fails()
     {
         var result = (await Api.PostJsonAsync(Routes.Login,
-            new { usernameOrEmail = "citizen", password = "wrong-password" })).ShouldBe(400);
+            new { usernameOrEmail = "user", password = "wrong-password" })).ShouldBe(400);
 
         Assert.False(result.Body.GetProperty("success").GetBoolean());
         Assert.Null(Api.ExtractToken(result.Body));
@@ -212,7 +212,7 @@ public class AuthTests
     {
         // Thông báo lỗi của "sai mật khẩu" và "không tồn tại user" phải giống nhau
         var wrongPassword = await Api.PostJsonAsync(Routes.Login,
-            new { usernameOrEmail = "citizen", password = "wrong" });
+            new { usernameOrEmail = "user", password = "wrong" });
         var wrongUser = await Api.PostJsonAsync(Routes.Login,
             new { usernameOrEmail = $"nouser_{TestData.Unique()}", password = "wrong" });
 
@@ -224,10 +224,10 @@ public class AuthTests
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("{\"usernameOrEmail\":\"citizen\"}")]
-    [InlineData("{\"password\":\"citizen123\"}")]
-    [InlineData("{\"usernameOrEmail\":\"\",\"password\":\"citizen123\"}")]
-    [InlineData("{\"usernameOrEmail\":\"citizen\",\"password\":\"\"}")]
+    [InlineData("{\"usernameOrEmail\":\"user\"}")]
+    [InlineData("{\"password\":\"user123\"}")]
+    [InlineData("{\"usernameOrEmail\":\"\",\"password\":\"user123\"}")]
+    [InlineData("{\"usernameOrEmail\":\"user\",\"password\":\"\"}")]
     public async Task Login_WithInvalidBody_Returns400(string rawJson) =>
         (await Api.PostRawJsonAsync(Routes.Login, rawJson)).ShouldBe(400);
 
@@ -290,7 +290,7 @@ public class AuthTests
     [Fact]
     public async Task Me_WithTamperedToken_Returns401()
     {
-        var token = await Tokens.GetAsync("citizen");
+        var token = await Tokens.GetAsync("user");
         var tampered = token[..^4] + (token.EndsWith("AAAA") ? "BBBB" : "AAAA");
         (await Api.GetAsync(Routes.Me, query: new Dictionary<string, string> { ["token"] = tampered }))
             .ShouldBe(401);
@@ -321,7 +321,7 @@ public class AuthTests
     [Fact]
     public async Task VietQrToken_WithUserBearerToken_Returns401()
     {
-        var token = await Tokens.GetAsync("citizen");
+        var token = await Tokens.GetAsync("user");
         (await Api.PostEmptyAsync(Routes.VietQrToken, token)).ShouldBe(401);
     }
 

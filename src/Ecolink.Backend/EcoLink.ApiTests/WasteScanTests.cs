@@ -7,7 +7,7 @@ namespace EcoLink.ApiTests;
 [Trait("Category", "WasteScan")]
 public class WasteScanTests
 {
-    private static Task<string> CitizenToken() => Tokens.GetAsync("citizen");
+    private static Task<string> CitizenToken() => Tokens.GetAsync("user");
 
     private static MultipartFormDataContent Multipart(
         byte[]? file, string fileName = "scan.png", string mime = "image/png", string? model = null)

@@ -37,10 +37,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_chat",
-            Email = "citizen_chat@ecolink.vn",
+            Username = "user_chat",
+            Email = "user_chat@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -179,7 +179,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
 
-        var thread = await sut.GetOrderChatThreadAsync(order.Id, citizen.Id, "Citizen", 1, 50);
+        var thread = await sut.GetOrderChatThreadAsync(order.Id, citizen.Id, "User", 1, 50);
 
         thread.OrderId.Should().Be(order.Id);
         thread.CitizenUserId.Should().Be(citizen.Id);
@@ -194,13 +194,13 @@ public class NegotiationChatUnitTests
         var (sut, _, _, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
         var strangerId = Guid.NewGuid();
 
-        var act = () => sut.GetOrderChatThreadAsync(order.Id, strangerId, "Citizen");
+        var act = () => sut.GetOrderChatThreadAsync(order.Id, strangerId, "User");
 
         var ex = await act.Should().ThrowAsync<ForbiddenAccessException>();
         ex.Which.RuleCode.Should().Be("BR-NEG-01");
         ex.Which.MessageCode.Should().Be("MSG-NEG-FORBIDDEN");
 
-        var hasAccess = await sut.VerifyChatRoomAccessAsync(order.Id, strangerId, "Citizen");
+        var hasAccess = await sut.VerifyChatRoomAccessAsync(order.Id, strangerId, "User");
         hasAccess.Should().BeFalse();
     }
 
@@ -226,7 +226,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Accepted);
 
-        var (msg, notification) = await sut.SendMessageAsync(order.Id, citizen.Id, "Citizen", new SendChatMessageRequest
+        var (msg, notification) = await sut.SendMessageAsync(order.Id, citizen.Id, "User", new SendChatMessageRequest
         {
             MessageType = "Text",
             MessageContent = "  Anh đến cổng phụ KTX nhé!  "
@@ -243,7 +243,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Cancelled);
 
-        var act = () => sut.SendMessageAsync(order.Id, citizen.Id, "Citizen", new SendChatMessageRequest
+        var act = () => sut.SendMessageAsync(order.Id, citizen.Id, "User", new SendChatMessageRequest
         {
             MessageType = "Text",
             MessageContent = "Tin nhắn sau khi hủy"
@@ -262,7 +262,7 @@ public class NegotiationChatUnitTests
         var (proposalMsg, superseded, toast, notification) = await sut.SendProposalAsync(
             order.Id,
             citizen.Id,
-            "Citizen",
+            "User",
             new SendProposalRequest
             {
                 ProposedPricePerKg = 7500m,
@@ -288,7 +288,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, db, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
 
-        var (firstProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (firstProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 8000m,
             ProposedWeightKg = 8.0m,
@@ -315,7 +315,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Accepted);
 
-        var act = () => sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var act = () => sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 8000m,
             ProposedWeightKg = 5.0m,
@@ -342,7 +342,7 @@ public class NegotiationChatUnitTests
             order.Id,
             proposalMsg.Id,
             citizen.Id,
-            "Citizen",
+            "User",
             new RespondProposalRequest { IsAccepted = true });
 
         res.ProposalStatus.Should().Be(ProposalStatus.Accepted.ToString());
@@ -363,7 +363,7 @@ public class NegotiationChatUnitTests
     public async Task UTC013_RespondToProposalAsync_CounterpartyRejectsProposal_KeepsOrderInNegotiatingAndLogsReason()
     {
         var (sut, db, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 9000m,
             ProposedWeightKg = 5.0m,
@@ -394,7 +394,7 @@ public class NegotiationChatUnitTests
     public async Task UTC014_RespondToProposalAsync_SenderAttemptsToRespondToOwnProposal_ThrowsBrNeg03SelfResponse()
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7500m,
             ProposedWeightKg = 5.0m,
@@ -405,7 +405,7 @@ public class NegotiationChatUnitTests
             order.Id,
             proposalMsg.Id,
             citizen.Id,
-            "Citizen",
+            "User",
             new RespondProposalRequest { IsAccepted = true });
 
         var ex = await act.Should().ThrowAsync<BusinessRuleException>();
@@ -417,7 +417,7 @@ public class NegotiationChatUnitTests
     public async Task UTC015_RespondToProposalAsync_AttemptingToAcceptSupersededProposal_ThrowsBrNeg03Superseded()
     {
         var (sut, _, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        var (oldProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (oldProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7500m,
             ProposedWeightKg = 5.0m,
@@ -446,7 +446,7 @@ public class NegotiationChatUnitTests
     public async Task UTC016_RespondToProposalAsync_ProposalAlreadyRejected_ThrowsBrNeg03AlreadyResponded()
     {
         var (sut, _, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (proposalMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 8000m,
             ProposedWeightKg = 5.0m,
@@ -485,7 +485,7 @@ public class NegotiationChatUnitTests
     {
         var (sut, _, citizen, _, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
 
-        var act = () => sut.AcceptOrderInitialTermsAsync(order.Id, citizen.Id, "Citizen");
+        var act = () => sut.AcceptOrderInitialTermsAsync(order.Id, citizen.Id, "User");
 
         var ex = await act.Should().ThrowAsync<ForbiddenAccessException>();
         ex.Which.RuleCode.Should().Be("BR-NEG-05");
@@ -496,7 +496,7 @@ public class NegotiationChatUnitTests
     public async Task UTC019_AcceptOrderInitialTermsAsync_WithPendingCitizenProposal_AutoAcceptsLatestCitizenProposal()
     {
         var (sut, _, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        var (citizenProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (citizenProposal, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7400m,
             ProposedWeightKg = 6.0m,
@@ -516,8 +516,8 @@ public class NegotiationChatUnitTests
     public async Task UTC020_MarkMessagesAsReadAsync_MarksOnlyCounterpartyUnreadMessagesAsRead()
     {
         var (sut, db, citizen, recyclerUser, _, order) = await CreateSeededChatSutAsync(OrderStatus.Pending);
-        await sut.SendMessageAsync(order.Id, citizen.Id, "Citizen", new SendChatMessageRequest { MessageType = "Text", MessageContent = "Tin 1 từ Citizen" });
-        await sut.SendMessageAsync(order.Id, citizen.Id, "Citizen", new SendChatMessageRequest { MessageType = "Text", MessageContent = "Tin 2 từ Citizen" });
+        await sut.SendMessageAsync(order.Id, citizen.Id, "User", new SendChatMessageRequest { MessageType = "Text", MessageContent = "Tin 1 từ Citizen" });
+        await sut.SendMessageAsync(order.Id, citizen.Id, "User", new SendChatMessageRequest { MessageType = "Text", MessageContent = "Tin 2 từ Citizen" });
         await sut.SendMessageAsync(order.Id, recyclerUser.Id, "Recycler", new SendChatMessageRequest { MessageType = "Text", MessageContent = "Tin 1 từ Recycler" });
 
         // Recycler đọc tin nhắn -> chỉ đánh dấu đã đọc 2 tin của Citizen
@@ -536,10 +536,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_hl",
-            Email = "citizen_hl@ecolink.vn",
+            Username = "user_hl",
+            Email = "user_hl@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -616,10 +616,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_draft",
-            Email = "citizen_draft@ecolink.vn",
+            Username = "user_draft",
+            Email = "user_draft@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -686,7 +686,7 @@ public class NegotiationChatUnitTests
         var (proposalMsg, _, _, _) = await sut.SendProposalAsync(
             order.Id,
             citizen.Id,
-            "Citizen",
+            "User",
             new SendProposalRequest
             {
                 ProposedPricePerKg = 24000m,
@@ -714,10 +714,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_upg",
-            Email = "citizen_upg@ecolink.vn",
+            Username = "user_upg",
+            Email = "user_upg@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -794,7 +794,7 @@ public class NegotiationChatUnitTests
         });
         inquiry.IsInquiryOnly.Should().BeTrue();
 
-        var threadBefore = await chatService.GetOrderChatThreadAsync(inquiry.Id, citizen.Id, "Citizen");
+        var threadBefore = await chatService.GetOrderChatThreadAsync(inquiry.Id, citizen.Id, "User");
         threadBefore.IsInquiryOnly.Should().BeTrue();
         threadBefore.AgreedPricePerKg.Should().BeNull();
 
@@ -819,7 +819,7 @@ public class NegotiationChatUnitTests
         var handoverItem = await db.HandoverRequestItems.FirstAsync(i => i.RequestId == upgraded.Id);
         handoverItem.AgreedPricePerKg.Should().BeNull();
 
-        var threadAfter = await chatService.GetOrderChatThreadAsync(upgraded.Id, citizen.Id, "Citizen");
+        var threadAfter = await chatService.GetOrderChatThreadAsync(upgraded.Id, citizen.Id, "User");
         threadAfter.IsInquiryOnly.Should().BeFalse();
         threadAfter.AgreedPricePerKg.Should().BeNull();
         threadAfter.IsProposalLocked.Should().BeFalse();
@@ -832,10 +832,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_slot_check",
-            Email = "citizen_slot@ecolink.vn",
+            Username = "user_slot_check",
+            Email = "user_slot@ecolink.vn",
             FullName = "Nguyễn Văn Tùng",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -926,7 +926,7 @@ public class NegotiationChatUnitTests
         var day31Str = todayLocal.AddDays(31).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         var day30Str = todayLocal.AddDays(30).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
-        var pastAct = () => sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var pastAct = () => sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7500m,
             ProposedWeightKg = 5m,
@@ -934,7 +934,7 @@ public class NegotiationChatUnitTests
         });
         (await pastAct.Should().ThrowAsync<BusinessRuleException>()).Which.RuleCode.Should().Be("BR-NEG-04");
 
-        var tooFarAct = () => sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var tooFarAct = () => sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7500m,
             ProposedWeightKg = 5m,
@@ -942,7 +942,7 @@ public class NegotiationChatUnitTests
         });
         (await tooFarAct.Should().ThrowAsync<BusinessRuleException>()).Which.RuleCode.Should().Be("BR-NEG-04");
 
-        var (okMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "Citizen", new SendProposalRequest
+        var (okMsg, _, _, _) = await sut.SendProposalAsync(order.Id, citizen.Id, "User", new SendProposalRequest
         {
             ProposedPricePerKg = 7500m,
             ProposedWeightKg = 5m,
@@ -960,10 +960,10 @@ public class NegotiationChatUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_list",
-            Email = "citizen_list@ecolink.vn",
+            Username = "user_list",
+            Email = "user_list@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User
@@ -1031,7 +1031,7 @@ public class NegotiationChatUnitTests
             {
                 TradeOrderId = quietOrder.Id,
                 SenderUserId = citizen.Id,
-                SenderRole = "Citizen",
+                SenderRole = "User",
                 MessageType = ChatMessageType.Text,
                 MessageContent = "Chào vựa",
                 IsRead = false,

@@ -97,8 +97,8 @@ public class AiFeedbackCurationTests
     {
         var citizen = new User
         {
-            Username = "citizen_u04",
-            Email = "citizen_u04@ecolink.vn",
+            Username = "user_u04",
+            Email = "user_u04@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
             Role = UserRole.User,
             Status = UserStatus.Active
@@ -261,9 +261,9 @@ public class AiFeedbackCurationTests
         var (citizenA, staff) = await SeedUsersAndCategoriesAsync(db);
         var citizenB = new User
         {
-            Username = "citizen_b",
-            Email = "citizen_b@ecolink.vn",
-            FullName = "Citizen B",
+            Username = "user_b",
+            Email = "user_b@ecolink.vn",
+            FullName = "User B",
             Role = UserRole.User,
             Status = UserStatus.Active
         };

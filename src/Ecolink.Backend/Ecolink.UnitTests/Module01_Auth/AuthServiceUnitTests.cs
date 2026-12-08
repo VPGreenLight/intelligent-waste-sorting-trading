@@ -60,8 +60,8 @@ public class AuthServiceUnitTests
         var (sut, db, _, _) = CreateSut();
         var req = new RegisterUserRequestDto
         {
-            Username = "new_citizen_01",
-            Email = "new_citizen_01@ecolink.vn",
+            Username = "new_user_01",
+            Email = "new_user_01@ecolink.vn",
             Password = "Password@123",
             FullName = "Nguyễn Công Dân",
             PhoneNumber = "0901112233"
@@ -72,7 +72,7 @@ public class AuthServiceUnitTests
         res.Success.Should().BeTrue();
         res.AccessToken.Should().NotBeNullOrWhiteSpace();
         res.RefreshToken.Should().NotBeNullOrWhiteSpace();
-        res.User.Role.Should().Be(UserRole.Citizen.ToString());
+        res.User.Role.Should().Be(UserRole.User.ToString());
         res.User.Status.Should().Be(UserStatus.Active.ToString());
         res.User.CurrentGreenPoints.Should().Be(0);
         res.User.TreeLevel.Should().Be(1);
@@ -90,7 +90,7 @@ public class AuthServiceUnitTests
         var req = new RegisterUserRequestDto
         {
             Username = "unique_user_99",
-            Email = "citizen@ecolink.vn", // trùng email demo citizen
+            Email = "user@ecolink.vn", // trùng email demo user
             Password = "Password@123",
             FullName = "Trùng Email"
         };
@@ -108,8 +108,8 @@ public class AuthServiceUnitTests
         var (sut, _, _, _) = CreateSut();
         var req = new RegisterUserRequestDto
         {
-            Username = "citizen", // trùng username demo citizen
-            Email = "unique_citizen_99@ecolink.vn",
+            Username = "user", // trùng username demo user
+            Email = "unique_user_99@ecolink.vn",
             Password = "Password@123",
             FullName = "Trùng Username"
         };
@@ -214,7 +214,7 @@ public class AuthServiceUnitTests
             Email = "login07@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("ValidPass@123"),
             FullName = "User 07",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             FailedLoginAttempts = 3
         });
@@ -263,7 +263,7 @@ public class AuthServiceUnitTests
             Email = "user09@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("CorrectPass@123"),
             FullName = "User 09",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             FailedLoginAttempts = 2
         });
@@ -296,7 +296,7 @@ public class AuthServiceUnitTests
             Email = "user10@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("CorrectPass@123"),
             FullName = "User 10",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             FailedLoginAttempts = 4
         });
@@ -330,7 +330,7 @@ public class AuthServiceUnitTests
             Email = "user11@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("CorrectPass@123"),
             FullName = "User 11",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Locked,
             FailedLoginAttempts = 5,
             LockoutUntil = DateTime.UtcNow.AddMinutes(10)
@@ -360,7 +360,7 @@ public class AuthServiceUnitTests
             Email = "user12@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("CorrectPass@123"),
             FullName = "User 12",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Locked,
             FailedLoginAttempts = 5,
             LockoutUntil = DateTime.UtcNow.AddMinutes(-1)
@@ -391,7 +391,7 @@ public class AuthServiceUnitTests
             Email = "user13@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("CorrectPass@123"),
             FullName = "User 13",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Suspended
         });
         await db.SaveChangesAsync();
@@ -419,7 +419,7 @@ public class AuthServiceUnitTests
             PasswordHash = null,
             IsGoogleAuth = true,
             FullName = "Google User 14",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         });
         await db.SaveChangesAsync();
@@ -444,7 +444,7 @@ public class AuthServiceUnitTests
 
         res.Success.Should().BeTrue();
         res.User.Email.Should().Be("newgoogle15@gmail.com");
-        res.User.Role.Should().Be(UserRole.Citizen.ToString());
+        res.User.Role.Should().Be(UserRole.User.ToString());
         res.User.Status.Should().Be(UserStatus.Active.ToString());
         res.User.IsGoogleAuth.Should().BeTrue();
 
@@ -463,7 +463,7 @@ public class AuthServiceUnitTests
             Username = "suspended_google_16",
             Email = "suspended16@gmail.com",
             FullName = "Suspended Google",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Suspended,
             IsGoogleAuth = true
         });
@@ -498,7 +498,7 @@ public class AuthServiceUnitTests
             Username = "refresh_user_18",
             Email = "refresh18@ecolink.vn",
             FullName = "Refresh User 18",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var oldToken = new RefreshToken
@@ -535,7 +535,7 @@ public class AuthServiceUnitTests
             Username = "replay_user_19",
             Email = "replay19@ecolink.vn",
             FullName = "Replay User 19",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var revokedToken = new RefreshToken
@@ -580,7 +580,7 @@ public class AuthServiceUnitTests
             Username = "expired_token_user_20",
             Email = "expired20@ecolink.vn",
             FullName = "Expired User 20",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var expiredToken = new RefreshToken
@@ -616,7 +616,7 @@ public class AuthServiceUnitTests
             Username = "forgot_rate_21",
             Email = "forgot21@ecolink.vn",
             FullName = "Forgot User 21",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         db.Users.Add(user);
@@ -649,7 +649,7 @@ public class AuthServiceUnitTests
             Email = "reset22@ecolink.vn",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("OldPass@123"),
             FullName = "Reset User 22",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Locked,
             FailedLoginAttempts = 5,
             LockoutUntil = DateTime.UtcNow.AddMinutes(10)
@@ -775,8 +775,8 @@ public class AuthServiceUnitTests
 
         var citizenLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "citizen",
-            Password = "citizen123"
+            UsernameOrEmail = "user",
+            Password = "user123"
         });
         citizenLogin.User!.Permissions.Should().BeEmpty();
     }

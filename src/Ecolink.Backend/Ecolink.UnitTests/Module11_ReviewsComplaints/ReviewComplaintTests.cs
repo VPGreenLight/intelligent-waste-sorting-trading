@@ -27,7 +27,7 @@ public class ReviewComplaintTests
         ReviewService ReviewSvc,
         ComplaintService ComplaintSvc,
         IFileStorageService StorageMock)
-        CreateServices(ApplicationDbContext db, Guid actorUserId, string role = "Citizen")
+        CreateServices(ApplicationDbContext db, Guid actorUserId, string role = "User")
     {
         var currentUser = Substitute.For<ICurrentUserService>();
         currentUser.UserId.Returns((Guid?)actorUserId);
@@ -84,10 +84,10 @@ public class ReviewComplaintTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = $"citizen_{Guid.NewGuid():N}"[..16],
-            Email = $"citizen_{Guid.NewGuid():N}@ecolink.vn",
+            Username = $"user_{Guid.NewGuid():N}"[..16],
+            Email = $"user_{Guid.NewGuid():N}@ecolink.vn",
             FullName = "Nguyễn Văn An",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active,
             EcoProfile = new UserEcoProfile
             {
@@ -215,7 +215,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
 
         var dto = await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest
         {
@@ -238,16 +238,16 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx1 = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc1, _, _) = CreateServices(db, ctx1.Citizen.Id, "Citizen");
+        var (reviewSvc1, _, _) = CreateServices(db, ctx1.Citizen.Id, "User");
         await reviewSvc1.CreateReviewAsync(ctx1.Citizen.Id, ctx1.Handover.Id, new CreateReviewRequest { RatingStars = 5 });
 
         var secondCitizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_two",
+            Username = "user_two",
             Email = "citizentwo@ecolink.vn",
             FullName = "Lê Thị Bình",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var h2 = new HandoverRequest
@@ -265,7 +265,7 @@ public class ReviewComplaintTests
         db.HandoverRequests.Add(h2);
         await db.SaveChangesAsync();
 
-        var (reviewSvc2, _, _) = CreateServices(db, secondCitizen.Id, "Citizen");
+        var (reviewSvc2, _, _) = CreateServices(db, secondCitizen.Id, "User");
         var secondDto = await reviewSvc2.CreateReviewAsync(secondCitizen.Id, h2.Id, new CreateReviewRequest
         {
             RatingStars = 4,
@@ -288,7 +288,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest
         {
             RatingStars = 3,
@@ -327,7 +327,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest
         {
             RatingStars = 1,
@@ -362,7 +362,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest { RatingStars = 5 });
 
         var (staffSvc, _, _) = CreateServices(db, ctx.Staff.Id, "Staff");
@@ -388,7 +388,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed, receiptPoints: 0);
-        var (_, complaintSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, complaintSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
 
         var complaint = await complaintSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
@@ -399,7 +399,7 @@ public class ReviewComplaintTests
         });
 
         complaint.ComplaintCode.Should().StartWith("CMP-");
-        complaint.ComplainantRole.Should().Be("Citizen");
+        complaint.ComplainantRole.Should().Be("User");
         complaint.RespondentId.Should().Be(ctx.RecyclerUser.Id);
         complaint.Category.Should().Be("ScaleDiscrepancy");
         complaint.Status.Should().Be("Open");
@@ -476,14 +476,14 @@ public class ReviewComplaintTests
             Id = Guid.NewGuid(),
             TradeOrderId = ctx.Handover.Id,
             SenderUserId = ctx.Citizen.Id,
-            SenderRole = "Citizen",
+            SenderRole = "User",
             MessageType = ChatMessageType.Text,
             MessageContent = "Anh cân giúp em phần carton riêng nhé.",
             SentAt = DateTime.UtcNow.AddMinutes(-20)
         });
         await db.SaveChangesAsync();
 
-        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await userCmpSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
             HandoverRequestId = ctx.Handover.Id,
@@ -509,7 +509,7 @@ public class ReviewComplaintTests
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed, citizenPoints: 120, receiptPoints: 50);
 
-        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await userCmpSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
             HandoverRequestId = ctx.Handover.Id,
@@ -552,7 +552,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Accepted, withReceipt: false);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
 
         var act = () => reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest
         {
@@ -569,7 +569,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
         await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest { RatingStars = 5 });
 
         var act = () => reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest { RatingStars = 4 });
@@ -583,7 +583,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest { RatingStars = 2 });
 
         var (recyclerSvc, _, _) = CreateServices(db, ctx.RecyclerUser.Id, "Recycler");
@@ -597,7 +597,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (_, cmpSvc, _) = CreateServices(db, ctx.Staff.Id, "Citizen");
+        var (_, cmpSvc, _) = CreateServices(db, ctx.Staff.Id, "User");
 
         var act = () => cmpSvc.SubmitComplaintAsync(Guid.NewGuid(), new SubmitComplaintRequest
         {
@@ -614,7 +614,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (_, citizenCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, citizenCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
         await citizenCmpSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
             HandoverRequestId = ctx.Handover.Id,
@@ -639,7 +639,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed, completedAt: DateTime.UtcNow.AddDays(-8));
-        var (_, cmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, cmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
 
         var act = () => cmpSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
@@ -658,7 +658,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
-        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (_, userCmpSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
         var created = await userCmpSvc.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
         {
             HandoverRequestId = ctx.Handover.Id,
@@ -687,7 +687,7 @@ public class ReviewComplaintTests
     {
         using var db = TestDbContextFactory.Create();
         var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed, completedAt: DateTime.UtcNow.AddDays(-15));
-        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "Citizen");
+        var (reviewSvc, _, _) = CreateServices(db, ctx.Citizen.Id, "User");
 
         var act = () => reviewSvc.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest
         {
@@ -770,7 +770,7 @@ public class ReviewComplaintTests
         using var db = TestDbContextFactory.Create();
         // Citizen đã tiêu điểm chỉ còn 20 điểm (< 50 điểm cần thu hồi) -> kẹp chặt về 0 không bao giờ âm (BR-GAM-03)
         var ctx1 = await SeedHandoverAsync(db, HandoverStatus.Completed, citizenPoints: 20, receiptPoints: 50);
-        var (_, cmpSvc1, _) = CreateServices(db, ctx1.Citizen.Id, "Citizen");
+        var (_, cmpSvc1, _) = CreateServices(db, ctx1.Citizen.Id, "User");
         var c1 = await cmpSvc1.SubmitComplaintAsync(ctx1.Citizen.Id, new SubmitComplaintRequest
         {
             HandoverRequestId = ctx1.Handover.Id,

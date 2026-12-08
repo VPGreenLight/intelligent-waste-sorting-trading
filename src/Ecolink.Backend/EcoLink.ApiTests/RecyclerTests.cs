@@ -47,7 +47,7 @@ public class RecyclerTests
         get
         {
             var data = new TheoryData<string, string, string>();
-            foreach (var role in new[] { "citizen", "admin" })
+            foreach (var role in new[] { "user", "admin" })
                 foreach (var (method, path) in RecyclerEndpoints)
                     data.Add(role, method, path);
             return data;
@@ -85,7 +85,7 @@ public class RecyclerTests
     }
 
     [Theory]
-    [InlineData("citizen")]
+    [InlineData("user")]
     [InlineData("recycler")]
     [InlineData("admin")]
     public async Task Categories_WithAnyAuthenticatedRole_Returns200(string role)

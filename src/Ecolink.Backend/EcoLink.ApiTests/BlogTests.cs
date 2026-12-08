@@ -20,7 +20,7 @@ public static class BlogRoutes
 
 /// <summary>
 /// Hàm tiện ích cho test Blog Content Management. Cần tài khoản Staff (xem BLOG_README.md, script seed_staff.sql):
-/// mặc định blogstaff / citizen123, đổi bằng biến môi trường ECOLINK_STAFF_USER, ECOLINK_STAFF_PASSWORD.
+/// mặc định blogstaff / staff123, đổi bằng biến môi trường ECOLINK_STAFF_USER, ECOLINK_STAFF_PASSWORD.
 /// </summary>
 public static class BlogHelper
 {
@@ -38,7 +38,7 @@ public static class BlogHelper
 
     public static Task<string> Staff() => StaffTokenLazy.Value;
     public static Task<string> Admin() => Tokens.GetAsync("admin");
-    public static Task<string> Citizen() => Tokens.GetAsync("citizen");
+    public static Task<string> Citizen() => Tokens.GetAsync("user");
 
     public static string UniqueTitle(string prefix = "Bài viết kiểm thử") => $"{prefix} {TestData.Unique(12)}";
 

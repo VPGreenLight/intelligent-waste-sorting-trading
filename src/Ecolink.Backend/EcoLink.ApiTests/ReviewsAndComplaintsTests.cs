@@ -329,7 +329,7 @@ public class ReviewsAndComplaintsTests
         var data = cmpRes.Data();
         Assert.StartsWith("CMP-", data.Str("complaintCode"));
         Assert.Equal("Open", data.Str("status"));
-        Assert.Equal("Citizen", data.Str("complainantRole"));
+        Assert.Equal("User", data.Str("complainantRole"));
         Assert.Single(data.GetProperty("evidencePhotoUrls").EnumerateArray());
     }
 

@@ -55,7 +55,7 @@ public class ServicePackageTests
         (await Api.GetAsync("/api/v1/service-packages/subscriptions/me")).ShouldBe(401);
         (await Api.GetAsync("/api/v1/service-payments/orders")).ShouldBe(401);
 
-        var citizenToken = await Tokens.GetAsync("citizen");
+        var citizenToken = await Tokens.GetAsync("user");
         (await Api.GetAsync("/api/v1/admin/service-packages", citizenToken)).ShouldBe(403);
         (await Api.GetAsync("/api/v1/admin/reconciliations/ledger", citizenToken)).ShouldBe(403);
 

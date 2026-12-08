@@ -351,7 +351,7 @@ public class GamificationAndBlogUnitTests
         db.DailyCheckinLogs.Add(new DailyCheckinLog { UserId = citizen.Id, CheckinDate = todayIct, StreakCount = 4, PointsAwarded = 8 });
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, citizen.Id, "Citizen");
+        var suite = CreateSuite(db, citizen.Id, "User");
         var profile = await suite.Gamification.GetUserProfileAsync(citizen.Id);
 
         profile.UserId.Should().Be(citizen.Id);
@@ -371,7 +371,7 @@ public class GamificationAndBlogUnitTests
     public async Task UTC009_ComplaintService_CancelDisputedOrder_ShouldClawBackBothEcoProfileAndPointWallet()
     {
         using var db = TestDbContextFactory.Create();
-        var citizen = MakeUser("Citizen Khiếu Nại");
+        var citizen = MakeUser("User Khiếu Nại");
         citizen.EcoProfile = new UserEcoProfile { UserId = citizen.Id, CurrentGreenPoints = 120, TotalLifetimePoints = 120, TotalRecycledKg = 8m };
         var recycler = MakeUser("Vựa Thu Gom", UserRole.Recycler);
         recycler.EcoProfile = new UserEcoProfile { UserId = recycler.Id, CurrentGreenPoints = 80, TotalLifetimePoints = 80, TotalRecycledKg = 8m };
@@ -384,7 +384,7 @@ public class GamificationAndBlogUnitTests
 
         var req = new HandoverRequest { Id = Guid.NewGuid(), RequestCode = "HND-CMP-1", UserId = citizen.Id, RecyclerId = recycler.Id, PickupAddress = "Hà Nội", ProposedTimeSlot = DateTime.UtcNow, Status = HandoverStatus.Disputed };
         var rec = new HandoverReceipt { Id = Guid.NewGuid(), RequestId = req.Id, ReceiptCode = "RCP-CMP-1", UserId = citizen.Id, RecyclerId = recycler.Id, TotalWeightKg = 5m, TotalAmountCash = 35000m, PointsAwarded = 50, ScaleProofPhotoUrl = "[]" };
-        var cmp = new TransactionComplaint { Id = Guid.NewGuid(), ComplaintCode = "CMP-TEST-001", RequestId = req.Id, ReceiptId = rec.Id, ComplainantId = citizen.Id, ComplainantRole = "Citizen", RespondentId = recycler.Id, Category = ComplaintCategory.ScaleDiscrepancy, Description = "Cân thiếu khối lượng", Status = ComplaintStatus.Open };
+        var cmp = new TransactionComplaint { Id = Guid.NewGuid(), ComplaintCode = "CMP-TEST-001", RequestId = req.Id, ReceiptId = rec.Id, ComplainantId = citizen.Id, ComplainantRole = "User", RespondentId = recycler.Id, Category = ComplaintCategory.ScaleDiscrepancy, Description = "Cân thiếu khối lượng", Status = ComplaintStatus.Open };
         db.HandoverRequests.Add(req);
         db.HandoverReceipts.Add(rec);
         db.TransactionComplaints.Add(cmp);
@@ -410,7 +410,7 @@ public class GamificationAndBlogUnitTests
     public async Task UTC010_ComplaintService_CancelDisputedOrder_WhenWalletLowerThanRevoke_ShouldClampToZero()
     {
         using var db = TestDbContextFactory.Create();
-        var citizen = MakeUser("Citizen Đã Tiêu");
+        var citizen = MakeUser("User Đã Tiêu");
         citizen.EcoProfile = new UserEcoProfile { UserId = citizen.Id, CurrentGreenPoints = 15, TotalLifetimePoints = 100 };
         var recycler = MakeUser("Vựa 2", UserRole.Recycler);
         var staff = MakeUser("Staff", UserRole.Staff);
@@ -419,7 +419,7 @@ public class GamificationAndBlogUnitTests
 
         var req = new HandoverRequest { Id = Guid.NewGuid(), RequestCode = "HND-CMP-2", UserId = citizen.Id, RecyclerId = recycler.Id, PickupAddress = "Hà Nội", ProposedTimeSlot = DateTime.UtcNow, Status = HandoverStatus.Disputed };
         var rec = new HandoverReceipt { Id = Guid.NewGuid(), RequestId = req.Id, ReceiptCode = "RCP-CMP-2", UserId = citizen.Id, RecyclerId = recycler.Id, TotalWeightKg = 5m, TotalAmountCash = 35000m, PointsAwarded = 50, ScaleProofPhotoUrl = "[]" };
-        var cmp = new TransactionComplaint { Id = Guid.NewGuid(), ComplaintCode = "CMP-TEST-002", RequestId = req.Id, ReceiptId = rec.Id, ComplainantId = citizen.Id, ComplainantRole = "Citizen", RespondentId = recycler.Id, Category = ComplaintCategory.ScaleDiscrepancy, Description = "Sai cân", Status = ComplaintStatus.Open };
+        var cmp = new TransactionComplaint { Id = Guid.NewGuid(), ComplaintCode = "CMP-TEST-002", RequestId = req.Id, ReceiptId = rec.Id, ComplainantId = citizen.Id, ComplainantRole = "User", RespondentId = recycler.Id, Category = ComplaintCategory.ScaleDiscrepancy, Description = "Sai cân", Status = ComplaintStatus.Open };
         db.HandoverRequests.Add(req);
         db.HandoverReceipts.Add(rec);
         db.TransactionComplaints.Add(cmp);
@@ -459,7 +459,7 @@ public class GamificationAndBlogUnitTests
         );
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, userConsecutive.Id, "Citizen");
+        var suite = CreateSuite(db, userConsecutive.Id, "User");
         var statusBefore = await suite.Checkin.GetStatusAsync(userMissed.Id);
         statusBefore.StreakWillReset.Should().BeTrue();
         statusBefore.NextStreak.Should().Be(1);
@@ -482,7 +482,7 @@ public class GamificationAndBlogUnitTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         await suite.Checkin.CheckInAsync(user.Id);
 
         var ex = await FluentActions.Invoking(() => suite.Checkin.CheckInAsync(user.Id))
@@ -537,7 +537,7 @@ public class GamificationAndBlogUnitTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         await suite.Points.CreditAsync(user.Id, 500, PointActionType.HandoverReward, "Test", "1", "IDEM-U14-1", "Thưởng hoàn tất");
 
         var voucherGift = await suite.Gifts.CreateAsync(new SaveGiftRequest { Name = "E-Voucher 50k", Type = "Voucher", PointsRequired = 150, StockQuantity = 3 });
@@ -564,7 +564,7 @@ public class GamificationAndBlogUnitTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         await suite.Points.CreditAsync(user.Id, 20, PointActionType.DailyCheckin, "Test", "1", "IDEM-U15", "Checkin");
 
         var expensive = await suite.Gifts.CreateAsync(new SaveGiftRequest { Name = "Bình Giữ Nhiệt", Type = "Voucher", PointsRequired = 200, StockQuantity = 5 });
@@ -623,7 +623,7 @@ public class GamificationAndBlogUnitTests
         );
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         var expiredCount = await suite.Gifts.ExpireVouchersAsync();
 
         expiredCount.Should().Be(1);
@@ -668,7 +668,7 @@ public class GamificationAndBlogUnitTests
         db.VirtualTreeProgresses.Add(new VirtualTreeProgress { UserId = cappedUser.Id, TreeLevel = 1, DailyWaterCount = 3, LastWaterDate = today });
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, poorUser.Id, "Citizen");
+        var suite = CreateSuite(db, poorUser.Id, "User");
         var exPoor = await FluentActions.Invoking(() => suite.Tree.WaterAndUpgradeAsync(poorUser.Id))
             .Should().ThrowAsync<BusinessRuleException>();
         exPoor.Which.MessageCode.Should().Be("MSG-GAM-03");
@@ -783,7 +783,7 @@ public class GamificationAndBlogUnitTests
         });
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         var initial = await suite.Tree.GetAsync(user.Id);
         initial.IsWilted.Should().BeTrue();
         initial.HydrationPercent.Should().Be(0);
@@ -827,7 +827,7 @@ public class GamificationAndBlogUnitTests
         });
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, user.Id, "Citizen");
+        var suite = CreateSuite(db, user.Id, "User");
         // Độ ẩm 25% < 30% -> chặn bón phân tránh xót rễ
         var exDry = await FluentActions.Invoking(() => suite.Tree.CareAsync(user.Id, "fertilize"))
             .Should().ThrowAsync<BusinessRuleException>();
@@ -902,7 +902,7 @@ public class GamificationAndBlogUnitTests
         db.HandoverReceipts.Add(receipt);
         await db.SaveChangesAsync();
 
-        var suite = CreateSuite(db, citizen.Id, "Citizen");
+        var suite = CreateSuite(db, citizen.Id, "User");
         await suite.Points.AwardHandoverPointsAsync(receipt.Id);
         await suite.Points.AwardHandoverPointsAsync(receipt.Id); // Idempotency: không cộng túi trùng lần 2
 

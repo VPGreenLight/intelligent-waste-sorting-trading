@@ -8,7 +8,7 @@ namespace EcoLink.ApiTests;
 [Trait("Category", "Notifications")]
 public class NotificationTests
 {
-    private static Task<string> CitizenToken() => Tokens.GetAsync("citizen");
+    private static Task<string> CitizenToken() => Tokens.GetAsync("user");
     private static Task<string> AdminToken() => Tokens.GetAsync("admin");
 
     [Fact]

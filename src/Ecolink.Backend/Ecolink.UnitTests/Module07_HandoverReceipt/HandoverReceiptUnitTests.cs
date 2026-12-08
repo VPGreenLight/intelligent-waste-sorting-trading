@@ -39,11 +39,11 @@ public class HandoverReceiptUnitTests
         var citizen = new User
         {
             Id = Guid.NewGuid(),
-            Username = "citizen_rcp",
-            Email = "citizen_rcp@ecolink.vn",
+            Username = "user_rcp",
+            Email = "user_rcp@ecolink.vn",
             FullName = "Nguyễn Văn Dân",
             PhoneNumber = "0901112233",
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active
         };
         var recyclerUser = new User

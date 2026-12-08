@@ -68,7 +68,7 @@ public class GovernanceModuleTests
 
         db.Users.AddRange(
             new User { Id = adminId, Username = "admin1", Email = "admin@ecolink.vn", FullName = "Admin", PasswordHash = "h", Role = UserRole.Admin, Status = UserStatus.Active },
-            new User { Id = citizenId, Username = "citizen1", Email = "citizen@email.vn", FullName = "Citizen One", PasswordHash = "h", Role = UserRole.User, Status = UserStatus.Active },
+            new User { Id = citizenId, Username = "user_acc1", Email = "user_acc1@email.vn", FullName = "User One", PasswordHash = "h", Role = UserRole.User, Status = UserStatus.Active },
             new User { Id = verifiedRecyclerId, Username = "rec_ok", Email = "rec_ok@thugom.vn", FullName = "Vựa Minh Khai", PasswordHash = "h", Role = UserRole.Recycler, Status = UserStatus.Active },
             new User { Id = pendingRecyclerId, Username = "rec_wait", Email = "rec_wait@thugom.vn", FullName = "Vựa Chờ Duyệt", PasswordHash = "h", Role = UserRole.Recycler, Status = UserStatus.Active }
         );
@@ -345,7 +345,7 @@ public class GovernanceModuleTests
         db.Users.AddRange(
             new User { Id = adminId, Username = "admin_ext", Email = "admin@ecolink.vn", FullName = "Admin", PasswordHash = "h", Role = UserRole.Admin },
             new User { Id = staffId, Username = "staff_ext", Email = "staff@ecolink.vn", FullName = "Staff", PasswordHash = "h", Role = UserRole.Staff },
-            new User { Id = citizenId, Username = "an_citizen", Email = "an@email.vn", FullName = "Nguyễn An", PasswordHash = "h", Role = UserRole.User, WarningCount = 1 },
+            new User { Id = citizenId, Username = "an_user", Email = "an@email.vn", FullName = "Nguyễn An", PasswordHash = "h", Role = UserRole.User, WarningCount = 1 },
             new User { Id = recyclerId, Username = "rec_ext", Email = "rec@thugom.vn", FullName = "Vựa Xanh", PasswordHash = "h", Role = UserRole.Recycler }
         );
         db.UserEcoProfiles.Add(new UserEcoProfile { UserId = citizenId, CurrentGreenPoints = 150, TreeLevel = 3 });
@@ -581,7 +581,7 @@ public class GovernanceModuleTests
 
         db.Users.AddRange(
             new User { Id = adminId, Username = "admin", Email = "admin@ecolink.vn", FullName = "Admin", PasswordHash = "h", Role = UserRole.Admin },
-            new User { Id = citizenId, Username = "citizen_hist", Email = "hist@email.vn", FullName = "Người Dân Có Giao Dịch", PasswordHash = "h", Role = UserRole.User, Status = UserStatus.Active },
+            new User { Id = citizenId, Username = "user_hist", Email = "hist@email.vn", FullName = "Người Dân Có Giao Dịch", PasswordHash = "h", Role = UserRole.User, Status = UserStatus.Active },
             new User { Id = recyclerId, Username = "recycler_hist", Email = "rec@thugom.vn", FullName = "Vựa Thu Gom", PasswordHash = "h", Role = UserRole.Recycler, Status = UserStatus.Active }
         );
 
@@ -1156,11 +1156,11 @@ public class GovernanceModuleTests
     [Fact]
     public void UTC028_MaskSensitivePii_RedactsPhoneAndEmailWhilePreservingOrderCode()
     {
-        const string raw = "Đơn ECO20261120 (150,000 VNĐ) của khách 0912345678 / citizen.user@ecolink.vn đã hoàn tất.";
+        const string raw = "Đơn ECO20261120 (150,000 VNĐ) của khách 0912345678 / client.user@ecolink.vn đã hoàn tất.";
         var masked = NotificationService.MaskSensitivePii(raw);
 
         masked.Should().NotContain("0912345678");
-        masked.Should().NotContain("citizen.user@ecolink.vn");
+        masked.Should().NotContain("client.user@ecolink.vn");
         masked.Should().Contain("091***78");
         masked.Should().Contain("c***@ecolink.vn");
         masked.Should().Contain("ECO20261120");
