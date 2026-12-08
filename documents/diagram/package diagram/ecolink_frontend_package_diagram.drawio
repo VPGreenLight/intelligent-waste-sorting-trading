@@ -1,207 +1,195 @@
-<mxfile host="app.diagrams.net" modified="2026-11-30T22:16:00.000Z" agent="EcoLink Frontend Architecture Generator" version="24.7.5">
-  <diagram id="ecolink-frontend-package-diagram" name="Frontend Package Diagram">
-    <mxGraphModel dx="1680" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#ffffff" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-
-        <!-- Root System Folder -->
-        <mxCell id="sys_boundary" parent="1" value="EcoLink Web Frontend (React 19 + TypeScript + Vite)" style="shape=folder;fontStyle=1;tabWidth=330;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=6;fontSize=13;fontColor=#212121;" vertex="1">
-          <mxGeometry x="30" y="25" width="1550" height="960" as="geometry" />
-        </mxCell>
-
-        <!-- Layer 1: Presentation, Routing & Role Guard -->
-        <mxCell id="pkg_presentation" parent="sys_boundary" value="Presentation, Routing &amp;amp; Role Guard" style="shape=folder;fontStyle=1;tabWidth=245;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" vertex="1">
-          <mxGeometry x="35" y="50" width="870" height="285" as="geometry" />
-        </mxCell>
-
-        <mxCell id="guard_router" parent="pkg_presentation" value="&lt;b&gt;App.tsx &amp;amp; RequireRole.tsx&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;(Global Router &amp;amp; RBAC Guard)&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="275" y="52" width="280" height="62" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_auth_routes" parent="pkg_presentation" value="&lt;b&gt;src/pages/ (Auth)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Login, Register, ResetPassword, Google OAuth&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="25" y="188" width="230" height="72" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_public_user_routes" parent="pkg_presentation" value="&lt;b&gt;src/pages/ &amp;amp; pages/{user,account}&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Public, Scanner, Map, Handover, Payout&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="285" y="188" width="265" height="72" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_dashboard_routes" parent="pkg_presentation" value="&lt;b&gt;src/pages/{recycler,staff,admin}&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Role Portals &amp;amp; Admin Governance&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="580" y="188" width="265" height="72" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_guard_auth" parent="pkg_presentation" source="guard_router" target="pkg_auth_routes" value="redirect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_guard_public" parent="pkg_presentation" source="guard_router" target="pkg_public_user_routes" value="authorize" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_guard_dash" parent="pkg_presentation" source="guard_router" target="pkg_dashboard_routes" value="authorize" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Layer 2: UI & Design System -->
-        <mxCell id="pkg_ui_layer" parent="sys_boundary" value="UI &amp;amp; Design System" style="shape=folder;fontStyle=1;tabWidth=175;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" vertex="1">
-          <mxGeometry x="1145" y="195" width="375" height="450" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_comp_biz" parent="pkg_ui_layer" value="&lt;b&gt;src/components/ (Business UI)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;LeafletMap, VietQR, SponsoredEcoAd, CheckIn&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="35" y="58" width="305" height="74" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_comp_ui" parent="pkg_ui_layer" value="&lt;b&gt;src/components/admin/ &amp;amp; Layout.tsx&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;AdminShell (Shell.tsx), PlatformPoliciesTab, ui.tsx&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="35" y="200" width="305" height="74" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_assets" parent="pkg_ui_layer" value="&lt;b&gt;public/ &amp;amp; src/index.css&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Static Media, Icons &amp;amp; CSS Styles&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="50" y="350" width="275" height="72" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_biz_ui" parent="pkg_ui_layer" source="pkg_comp_biz" target="pkg_comp_ui" value="base" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_ui_assets" parent="pkg_ui_layer" source="pkg_comp_ui" target="pkg_assets" value="icons / styles" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Layer 3: Logic, State & Scoped Logic -->
-        <mxCell id="pkg_logic_layer" parent="sys_boundary" value="Logic, State &amp;amp; Scoped Logic" style="shape=folder;fontStyle=1;tabWidth=210;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" vertex="1">
-          <mxGeometry x="265" y="485" width="850" height="160" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_state_session" parent="pkg_logic_layer" value="&lt;b&gt;src/lib/session.ts, popupAuth.ts &amp;amp; virtualTree.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Auth, Entitlements &amp;amp; Citizen Tree State&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10;fontColor=#212121;" vertex="1">
-          <mxGeometry x="20" y="60" width="205" height="76" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_state_signalr" parent="pkg_logic_layer" value="&lt;b&gt;chatApi.ts &amp;amp; notificationsApi.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;SignalR Realtime Client&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" vertex="1">
-          <mxGeometry x="240" y="60" width="195" height="76" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_state_scoped" parent="pkg_logic_layer" value="&lt;b&gt;src/lib/hydration.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;initApiState, initApiLoading &amp;amp; SSR Guard&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10;fontColor=#212121;" vertex="1">
-          <mxGeometry x="450" y="60" width="195" height="76" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_hooks" parent="pkg_logic_layer" value="&lt;b&gt;src/hooks/&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;useDebouncedValue.ts&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" vertex="1">
-          <mxGeometry x="660" y="60" width="170" height="76" as="geometry" />
-        </mxCell>
-
-        <!-- Layer 4: Service & Infrastructure -->
-        <mxCell id="pkg_infra_layer" parent="sys_boundary" value="Service &amp;amp; Infrastructure" style="shape=folder;fontStyle=1;tabWidth=190;tabHeight=22;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" vertex="1">
-          <mxGeometry x="55" y="700" width="1240" height="235" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_api_client" parent="pkg_infra_layer" value="&lt;b&gt;src/lib/api.ts &amp;amp; 12 Domain *Api.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Typed Fetcher, Auto-Refresh &amp;amp; Endpoints&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" vertex="1">
-          <mxGeometry x="165" y="50" width="320" height="72" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_tokens" parent="pkg_infra_layer" value="&lt;b&gt;src/lib/session.ts (Persistence)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;AccessToken, Cookie &amp;amp; LocalStorage&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" vertex="1">
-          <mxGeometry x="25" y="152" width="240" height="66" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_types" parent="pkg_infra_layer" value="&lt;b&gt;src/lib/*Api.ts (DTO Contracts)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Request/Response Types &amp;amp; ApiError&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" vertex="1">
-          <mxGeometry x="355" y="152" width="250" height="66" as="geometry" />
-        </mxCell>
-
-        <mxCell id="pkg_data_config" parent="pkg_infra_layer" value="&lt;b&gt;src/data/ &amp;amp; vite-env.d.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;Offline Data, rewards.ts (fmt) &amp;amp; Env&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" vertex="1">
-          <mxGeometry x="900" y="152" width="300" height="66" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_api_tokens" parent="pkg_infra_layer" source="pkg_api_client" target="pkg_tokens" value="persist" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_api_types" parent="pkg_infra_layer" source="pkg_api_client" target="pkg_types" value="validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_api_config" parent="pkg_infra_layer" source="pkg_api_client" target="pkg_data_config" value="fallback / env" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Standalone GIS Sovereignty Module -->
-        <mxCell id="pkg_gis_sovereignty" parent="sys_boundary" value="&lt;b&gt;src/lib/vietnamMapSovereignty.ts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;'&gt;(GIS Map Sovereignty Overlay)&lt;/span&gt;" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10;fontColor=#212121;" vertex="1">
-          <mxGeometry x="1325" y="745" width="205" height="74" as="geometry" />
-        </mxCell>
-
-        <!-- Cross-Layer Dependencies -->
-        <mxCell id="e_auth_api" parent="sys_boundary" source="pkg_auth_routes" target="pkg_api_client" value="request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.2;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="175" y="725" />
-              <mxPoint x="284" y="725" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_public_api" parent="sys_boundary" source="pkg_public_user_routes" target="pkg_api_client" value="fetch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;entryX=0.4;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="386" y="455" />
-              <mxPoint x="245" y="455" />
-              <mxPoint x="245" y="680" />
-              <mxPoint x="348" y="680" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_public_session" parent="sys_boundary" source="pkg_public_user_routes" target="pkg_state_session" value="reactive" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.6;exitY=1;entryX=0.5;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="479" y="415" />
-              <mxPoint x="380" y="415" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_public_ui" parent="sys_boundary" source="pkg_public_user_routes" target="pkg_ui_layer" value="use" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.85;exitY=1;entryX=0;entryY=0.45;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="545" y="390" />
-              <mxPoint x="1145" y="390" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_dash_signalr" parent="sys_boundary" source="pkg_dashboard_routes" target="pkg_state_signalr" value="use" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.35;exitY=1;entryX=0.5;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="708" y="440" />
-              <mxPoint x="590" y="440" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_dash_scoped" parent="sys_boundary" source="pkg_dashboard_routes" target="pkg_state_scoped" value="init state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_signalr_api" parent="sys_boundary" source="pkg_state_signalr" target="pkg_api_client" value="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="590" y="680" />
-              <mxPoint x="460" y="680" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_ui_hooks" parent="sys_boundary" source="pkg_ui_layer" target="pkg_hooks" value="logic" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1125" y="555" />
-              <mxPoint x="1125" y="583" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_ui_utils" parent="sys_boundary" source="pkg_ui_layer" target="pkg_gis_sovereignty" value="map overlay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.65;exitY=1;entryX=0.5;entryY=0;" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1389" y="690" />
-              <mxPoint x="1428" y="690" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-      </root>
-    </mxGraphModel>
-  </diagram>
-</mxfile>
+<mxGraphModel dx="1793" dy="1007" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="sys_boundary" parent="1" style="shape=folder;fontStyle=1;tabWidth=330;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=6;fontSize=13;fontColor=#212121;" value=" " vertex="1">
+      <mxGeometry height="960" width="1550" x="30" y="25" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_presentation" parent="sys_boundary" style="shape=folder;fontStyle=1;tabWidth=245;tabHeight=0;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" value="Presentation, Routing &amp;amp; Role Guard" vertex="1">
+      <mxGeometry height="285" width="870" x="35" y="50" as="geometry" />
+    </mxCell>
+    <mxCell id="guard_router" parent="pkg_presentation" style="shape=folder;fontStyle=0;tabWidth=50;tabHeight=0;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;App.tsx &amp;amp; RequireRole.tsx&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;(Global Router &amp;amp; RBAC Guard)&lt;/span&gt;" vertex="1">
+      <mxGeometry height="62" width="280" x="275" y="52" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_auth_routes" parent="pkg_presentation" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/pages/ (Auth)&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Login, Register, ResetPassword, Google OAuth&lt;/span&gt;" vertex="1">
+      <mxGeometry height="72" width="230" x="25" y="188" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_public_user_routes" parent="pkg_presentation" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/pages/ &amp;amp; pages/{user,account}&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Public, Scanner, Map, Handover, Payout&lt;/span&gt;" vertex="1">
+      <mxGeometry height="72" width="265" x="285" y="188" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_dashboard_routes" parent="pkg_presentation" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/pages/{recycler,staff,admin}&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Role Portals &amp;amp; Admin Governance&lt;/span&gt;" vertex="1">
+      <mxGeometry height="72" width="265" x="580" y="188" as="geometry" />
+    </mxCell>
+    <mxCell id="e_guard_auth" edge="1" parent="pkg_presentation" source="guard_router" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" target="pkg_auth_routes" value="redirect">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_guard_public" edge="1" parent="pkg_presentation" source="guard_router" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" target="pkg_public_user_routes" value="authorize">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_guard_dash" edge="1" parent="pkg_presentation" source="guard_router" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" target="pkg_dashboard_routes" value="authorize">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_ui_layer" parent="sys_boundary" style="shape=folder;fontStyle=1;tabWidth=175;tabHeight=0;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" value="UI &amp;amp; Design System" vertex="1">
+      <mxGeometry height="450" width="375" x="1145" y="195" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_comp_biz" parent="pkg_ui_layer" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/components/ (Business UI)&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;LeafletMap, VietQR, SponsoredEcoAd, CheckIn&lt;/span&gt;" vertex="1">
+      <mxGeometry height="74" width="305" x="35" y="58" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_comp_ui" parent="pkg_ui_layer" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/components/admin/ &amp;amp; Layout.tsx&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;AdminShell (Shell.tsx), PlatformPoliciesTab, ui.tsx&lt;/span&gt;" vertex="1">
+      <mxGeometry height="74" width="305" x="35" y="200" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_assets" parent="pkg_ui_layer" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;public/ &amp;amp; src/index.css&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Static Media, Icons &amp;amp; CSS Styles&lt;/span&gt;" vertex="1">
+      <mxGeometry height="72" width="275" x="50" y="350" as="geometry" />
+    </mxCell>
+    <mxCell id="e_biz_ui" edge="1" parent="pkg_ui_layer" source="pkg_comp_biz" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" target="pkg_comp_ui" value="base">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_ui_assets" edge="1" parent="pkg_ui_layer" source="pkg_comp_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;" target="pkg_assets" value="icons / styles">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_logic_layer" parent="sys_boundary" style="shape=folder;fontStyle=1;tabWidth=215;tabHeight=0;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" value="Logic, State &amp;amp; Scoped Logic" vertex="1">
+      <mxGeometry height="160" width="850" x="265" y="485" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_state_session" parent="pkg_logic_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/lib/session.ts &amp;amp; popupAuth.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Global Auth &amp;amp; Entitlements&lt;/span&gt;" vertex="1">
+      <mxGeometry height="76" width="190" x="20" y="60" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_state_signalr" parent="pkg_logic_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/lib/&lt;/b&gt;&lt;b&gt;chatApi.ts &amp;amp;&amp;nbsp;&lt;/b&gt;&lt;b&gt;notificationsApi.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;&quot;&gt;SignalR Realtime Client&lt;/span&gt;" vertex="1">
+      <mxGeometry height="76" width="200" x="225" y="60" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_state_scoped" parent="pkg_logic_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/lib/&lt;/b&gt;&lt;b&gt;virtualTree.ts &amp;amp;&amp;nbsp;&lt;/b&gt;&lt;b&gt;hydration.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;&quot;&gt;Scoped &amp;amp; SSR Smoke State&lt;/span&gt;" vertex="1">
+      <mxGeometry height="76" width="195" x="440" y="60" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_hooks" parent="pkg_logic_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/hooks/&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;useDebouncedValue.ts&lt;/span&gt;" vertex="1">
+      <mxGeometry height="76" width="180" x="650" y="60" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_infra_layer" parent="sys_boundary" style="shape=folder;fontStyle=1;tabWidth=185;tabHeight=0;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=top;align=center;spacingTop=4;fontSize=12;fontColor=#212121;" value="Service &amp;amp; Infrastructure" vertex="1">
+      <mxGeometry height="235" width="1240" x="55" y="700" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_api_client" parent="pkg_infra_layer" style="shape=folder;fontStyle=0;tabWidth=45;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=11;fontColor=#212121;" value="&lt;b&gt;src/lib/api.ts &amp;amp; 12 Domain *Api.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Typed Fetcher, Auto-Refresh &amp;amp; Endpoints&lt;/span&gt;" vertex="1">
+      <mxGeometry height="72" width="320" x="165" y="50" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_tokens" parent="pkg_infra_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/lib/session.ts (Persistence)&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;AccessToken, Cookie &amp;amp; LocalStorage&lt;/span&gt;" vertex="1">
+      <mxGeometry height="66" width="240" x="25" y="152" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_types" parent="pkg_infra_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/lib/*Api.ts (DTO Contracts)&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Request/Response Types &amp;amp; ApiError&lt;/span&gt;" vertex="1">
+      <mxGeometry height="66" width="250" x="355" y="152" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_data_config" parent="pkg_infra_layer" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10.5;fontColor=#212121;" value="&lt;b&gt;src/data/ &amp;amp; vite-env.d.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;Offline Data, rewards.ts (fmt) &amp;amp; Env&lt;/span&gt;" vertex="1">
+      <mxGeometry height="66" width="300" x="900" y="152" as="geometry" />
+    </mxCell>
+    <mxCell id="e_api_tokens" edge="1" parent="pkg_infra_layer" source="pkg_api_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;entryX=0.519;entryY=0.228;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_tokens" value="persist">
+      <mxGeometry relative="1" x="-0.0474" as="geometry" />
+    </mxCell>
+    <mxCell id="e_api_types" edge="1" parent="pkg_infra_layer" source="pkg_api_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;entryX=0.513;entryY=0.228;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_types" value="validate">
+      <mxGeometry relative="1" x="-0.0853" as="geometry" />
+    </mxCell>
+    <mxCell id="e_api_config" edge="1" parent="pkg_infra_layer" source="pkg_api_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;entryX=0.508;entryY=0.234;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_data_config" value="fallback / env">
+      <mxGeometry relative="1" x="-0.026" as="geometry" />
+    </mxCell>
+    <mxCell id="pkg_gis_sovereignty" parent="sys_boundary" style="shape=folder;fontStyle=0;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#212121;strokeWidth=1.2;verticalAlign=middle;align=center;spacingTop=8;fontSize=10;fontColor=#212121;" value="&lt;b&gt;src/lib/vietnamMapSovereignty.ts&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;&#39;&gt;(GIS Map Sovereignty Overlay)&lt;/span&gt;" vertex="1">
+      <mxGeometry height="74" width="205" x="1325" y="745" as="geometry" />
+    </mxCell>
+    <mxCell id="e_auth_api" edge="1" parent="sys_boundary" source="pkg_auth_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.203;entryY=0.201;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_api_client" value="request">
+      <mxGeometry relative="1" x="-0.0239" as="geometry">
+        <Array as="points">
+          <mxPoint x="175" y="725" />
+          <mxPoint x="284" y="725" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_public_api" edge="1" parent="sys_boundary" source="pkg_public_user_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;entryX=0.399;entryY=0.224;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_api_client" value="fetch">
+      <mxGeometry relative="1" x="-0.023" as="geometry">
+        <Array as="points">
+          <mxPoint x="386.3" y="415" />
+          <mxPoint x="245" y="415" />
+          <mxPoint x="245" y="680" />
+          <mxPoint x="347.7" y="680" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_public_session" edge="1" parent="sys_boundary" source="pkg_public_user_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.455;exitY=0.974;entryX=0.503;entryY=0.206;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_state_session" value="reactive">
+      <mxGeometry relative="1" x="0.0751" as="geometry">
+        <mxPoint as="offset" />
+        <Array as="points">
+          <mxPoint x="440.6" y="310" />
+          <mxPoint x="430" y="310" />
+          <mxPoint x="430" y="455" />
+          <mxPoint x="380.6" y="455" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_public_ui" edge="1" parent="sys_boundary" source="pkg_public_user_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;entryX=0.003;entryY=0.407;jumpStyle=gap;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_ui_layer" value="use">
+      <mxGeometry relative="1" x="-0.5457" y="3" as="geometry">
+        <mxPoint y="1" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_dash_signalr" edge="1" parent="sys_boundary" source="pkg_dashboard_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.35;exitY=1;entryX=0.495;entryY=0.183;jumpStyle=gap;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_state_signalr" value="use">
+      <mxGeometry relative="1" x="-0.0401" as="geometry">
+        <Array as="points">
+          <mxPoint x="707.8" y="440" />
+          <mxPoint x="590" y="440" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_dash_scoped" edge="1" parent="sys_boundary" source="pkg_dashboard_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;entryX=0.52;entryY=0.212;jumpStyle=gap;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_state_scoped" value="scoped state">
+      <mxGeometry relative="1" x="-0.074" as="geometry" />
+    </mxCell>
+    <mxCell id="e_signalr_api" edge="1" parent="sys_boundary" source="pkg_state_signalr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.751;entryY=0.209;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_api_client" value="api">
+      <mxGeometry relative="1" x="-0.0502" as="geometry">
+        <Array as="points">
+          <mxPoint x="590" y="680" />
+          <mxPoint x="460.3" y="680" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_ui_hooks" edge="1" parent="sys_boundary" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" value="logic">
+      <mxGeometry relative="1" x="0.0256" y="-3" as="geometry">
+        <mxPoint as="offset" />
+        <Array as="points">
+          <mxPoint x="1123" y="555" />
+          <mxPoint x="1123" y="583" />
+        </Array>
+        <mxPoint x="1143" y="555" as="sourcePoint" />
+        <mxPoint x="1093" y="583" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_ui_utils" edge="1" parent="sys_boundary" source="pkg_ui_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.65;exitY=1;entryX=0.506;entryY=0.184;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_gis_sovereignty" value="map overlay">
+      <mxGeometry relative="1" x="-0.1011" as="geometry">
+        <Array as="points">
+          <mxPoint x="1388.8" y="690" />
+          <mxPoint x="1428.7" y="690" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="hU5f3X33Aa7Os64tEOGL-7" edge="1" parent="sys_boundary" source="pkg_auth_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;entryX=0.003;entryY=0.451;jumpStyle=gap;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_ui_layer" value="use">
+      <mxGeometry relative="1" x="-0.7294" as="geometry">
+        <mxPoint as="offset" />
+        <mxPoint x="760" y="395" as="sourcePoint" />
+        <mxPoint x="1386" y="483" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="hU5f3X33Aa7Os64tEOGL-8" edge="1" parent="sys_boundary" source="pkg_dashboard_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.826;exitY=1.005;jumpStyle=gap;exitDx=0;exitDy=0;exitPerimeter=0;" target="pkg_ui_layer" value="use">
+      <mxGeometry relative="1" x="-0.5277" y="3" as="geometry">
+        <mxPoint y="1" as="offset" />
+        <Array as="points">
+          <mxPoint x="833.9" y="355" />
+        </Array>
+        <mxPoint x="910" y="405" as="sourcePoint" />
+        <mxPoint x="1536" y="493" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="hU5f3X33Aa7Os64tEOGL-9" edge="1" parent="sys_boundary" source="pkg_public_user_routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#212121;strokeWidth=1.2;endArrow=open;endFill=0;fontSize=11;fontColor=#212121;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.376;entryY=0.217;jumpStyle=gap;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="pkg_state_scoped" value="scoped state">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="452.5" y="465" />
+          <mxPoint x="778.3" y="465" />
+        </Array>
+        <mxPoint x="810" y="465" as="sourcePoint" />
+        <mxPoint x="812" y="700" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="hU5f3X33Aa7Os64tEOGL-10" parent="sys_boundary" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="EcoLink Frontend Package" vertex="1">
+      <mxGeometry height="30" width="200" x="630" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>
