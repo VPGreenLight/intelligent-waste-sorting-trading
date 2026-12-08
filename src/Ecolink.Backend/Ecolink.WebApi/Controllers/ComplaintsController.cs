@@ -54,7 +54,7 @@ public class ComplaintsController : ControllerBase
             "MSG-GEN-01"));
     }
 
-    /// <summary>[STT 110] [U-11] Gửi phiếu khiếu nại giao dịch 2 chiều (Citizen hoặc Recycler) trong hạn 7 ngày.</summary>
+    /// <summary>[STT 110] [U-11] Gửi phiếu khiếu nại giao dịch 2 chiều (User hoặc Recycler) trong hạn 7 ngày.</summary>
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<ComplaintDetailDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]

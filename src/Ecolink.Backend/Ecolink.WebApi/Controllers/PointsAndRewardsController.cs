@@ -10,7 +10,7 @@ namespace Ecolink.WebApi.Controllers;
 
 /// <summary>Ví điểm, lịch sử điểm và cửa hàng đổi quà (U-14). Dùng cho cả User và Recycler (BR-GAM-08).</summary>
 [ApiController]
-[Authorize(Roles = "User,Citizen,Recycler,Collector")]
+[Authorize(Roles = "User,Recycler,Collector")]
 [Produces("application/json")]
 public class PointsAndRewardsController : ControllerBase
 {
@@ -63,7 +63,7 @@ public class PointsAndRewardsController : ControllerBase
     public async Task<IActionResult> PublicGifts([FromQuery] string? type, [FromQuery] string? sort, [FromQuery] string? search, CancellationToken ct) =>
         Ok(ApiResponse<List<GiftDto>>.Ok(await _gifts.ListStoreAsync(type, sort, search, ct)));
 
-    /// <summary>[STT 081] Danh mục quà đang mở bán (phiên bản yêu cầu đăng nhập Citizen/Recycler). type = Physical | Voucher; sort = points_asc | points_desc | newest.</summary>
+    /// <summary>[STT 081] Danh mục quà đang mở bán (phiên bản yêu cầu đăng nhập User/Recycler). type = Physical | Voucher; sort = points_asc | points_desc | newest.</summary>
     [HttpGet("api/v1/gifts")]
     [ProducesResponseType(typeof(ApiResponse<List<GiftDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Gifts([FromQuery] string? type, [FromQuery] string? sort, [FromQuery] string? search, CancellationToken ct) =>

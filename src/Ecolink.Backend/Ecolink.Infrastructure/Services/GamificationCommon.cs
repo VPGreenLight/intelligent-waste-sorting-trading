@@ -73,9 +73,9 @@ internal static class TreeCareShared
         CancellationToken ct)
     {
         if (packs <= 0) return;
-        var isCitizen = await db.Users.AsNoTracking()
+        var isUserRole = await db.Users.AsNoTracking()
             .AnyAsync(u => u.Id == userId && u.Role == UserRole.User, ct);
-        if (!isCitizen) return;
+        if (!isUserRole) return;
 
         await EnsureTreeRowAsync(db, userId, ct);
         var now = DateTime.UtcNow;
@@ -101,9 +101,9 @@ internal static class TreeCareShared
         Guid userId,
         CancellationToken ct)
     {
-        var isCitizen = await db.Users.AsNoTracking()
+        var isUserRole = await db.Users.AsNoTracking()
             .AnyAsync(u => u.Id == userId && u.Role == UserRole.User, ct);
-        if (!isCitizen) return;
+        if (!isUserRole) return;
 
         await EnsureTreeRowAsync(db, userId, ct);
         var today = GamTime.Today();

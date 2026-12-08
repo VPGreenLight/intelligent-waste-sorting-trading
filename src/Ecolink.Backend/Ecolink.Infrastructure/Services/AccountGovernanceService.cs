@@ -39,7 +39,7 @@ public class AccountGovernanceService : IAccountGovernanceService
         AccountGovernanceFilterRequest filter,
         CancellationToken ct = default)
     {
-        // Chỉ lấy tài khoản bên ngoài (User / Citizen và Recycler), loại trừ Staff & Admin (BR-ADM-03)
+        // Chỉ lấy tài khoản bên ngoài (User và Recycler), loại trừ Staff & Admin (BR-ADM-03)
         var query = _dbContext.Users
             .Include(u => u.RecyclerProfile)
             .AsNoTracking()
@@ -48,7 +48,7 @@ public class AccountGovernanceService : IAccountGovernanceService
         if (!string.IsNullOrWhiteSpace(filter.Role))
         {
             var r = filter.Role.Trim().ToLowerInvariant();
-            if (r is "user" or "citizen")
+            if (r == "user")
             {
                 query = query.Where(u => u.Role == UserRole.User);
             }
@@ -95,7 +95,7 @@ public class AccountGovernanceService : IAccountGovernanceService
         var userIds = users.Select(u => u.Id).ToList();
 
         // Đếm số đơn bàn giao hoàn tất (Completed) cho tập user trên trang hiện tại
-        var citizenCompletedCounts = await _dbContext.HandoverRequests
+        var userCompletedCounts = await _dbContext.HandoverRequests
             .AsNoTracking()
             .Where(h => userIds.Contains(h.UserId) && h.Status == HandoverStatus.Completed)
             .GroupBy(h => h.UserId)
@@ -113,7 +113,7 @@ public class AccountGovernanceService : IAccountGovernanceService
         {
             var deals = u.Role == UserRole.Recycler
                 ? recyclerCompletedCounts.GetValueOrDefault(u.Id, 0)
-                : citizenCompletedCounts.GetValueOrDefault(u.Id, 0);
+                : userCompletedCounts.GetValueOrDefault(u.Id, 0);
 
             return MapSummary(u, deals);
         }).ToList();

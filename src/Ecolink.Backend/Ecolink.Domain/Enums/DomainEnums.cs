@@ -2,8 +2,7 @@ namespace Ecolink.Domain.Enums;
 
 public enum UserRole
 {
-    User = 1,
-    Citizen = 1,       // Alias cho Người dân
+    User = 1,          // Người dân
     Recycler = 2,
     Collector = 2,     // Alias cho Đối tác thu gom
     Staff = 3,         // Nhân viên vận hành Back-office
@@ -77,7 +76,7 @@ public enum FeedbackStatus
 
 public enum ServiceTargetRole
 {
-    User = 1,       // Dành cho Citizen (U-16)
+    User = 1,       // Dành cho Người dân (U-16)
     Recycler = 2,   // Dành cho Cơ sở thu mua (R-07)
     All = 3
 }

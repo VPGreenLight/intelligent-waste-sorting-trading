@@ -9,7 +9,7 @@ namespace Ecolink.WebApi.Controllers;
 /// <summary>Biên nhận bàn giao phía người dân (UC U-09).</summary>
 [ApiController]
 [Route("api/v1/handover-requests/{requestId:guid}/receipt")]
-[Authorize(Roles = "User,Citizen")]
+[Authorize(Roles = "User")]
 [Produces("application/json")]
 public class HandoverReceiptController : ControllerBase
 {
@@ -62,7 +62,7 @@ public class HandoverReceiptController : ControllerBase
 /// <summary>Lịch sử giao dịch của người dân (UC U-12).</summary>
 [ApiController]
 [Route("api/v1/transactions")]
-[Authorize(Roles = "User,Citizen")]
+[Authorize(Roles = "User")]
 [Produces("application/json")]
 public class TransactionHistoryController : ControllerBase
 {

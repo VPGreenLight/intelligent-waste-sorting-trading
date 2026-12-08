@@ -150,7 +150,7 @@ public class NegotiationChatService : INegotiationChatService
             Id = Guid.NewGuid(),
             TradeOrderId = orderId,
             SenderUserId = senderUserId,
-            SenderRole = context.IsCallerCitizen ? UserRole.Citizen.ToString() : UserRole.Recycler.ToString(),
+            SenderRole = context.IsCallerCitizen ? UserRole.User.ToString() : UserRole.Recycler.ToString(),
             MessageType = isImage ? ChatMessageType.Image : ChatMessageType.Text,
             MessageContent = request.MessageContent?.Trim(),
             AttachmentUrl = isImage ? request.AttachmentUrl?.Trim() : null,
@@ -296,7 +296,7 @@ public class NegotiationChatService : INegotiationChatService
             Id = Guid.NewGuid(),
             TradeOrderId = orderId,
             SenderUserId = senderUserId,
-            SenderRole = context.IsCallerCitizen ? UserRole.Citizen.ToString() : UserRole.Recycler.ToString(),
+            SenderRole = context.IsCallerCitizen ? UserRole.User.ToString() : UserRole.Recycler.ToString(),
             MessageType = ChatMessageType.Proposal,
             MessageContent = request.Note?.Trim()
                              ?? $"Đề xuất thương lượng: {request.ProposedPricePerKg:N0} VNĐ/kg • {request.ProposedWeightKg:N1} kg • Khung giờ: {normalizedTimeSlot}",
@@ -537,7 +537,7 @@ public class NegotiationChatService : INegotiationChatService
                 $"Đơn bàn giao đang ở trạng thái '{context.Order.Status}' nên không thể chốt lại điều khoản.");
         }
 
-        // Nếu đang có đề xuất Pending do Citizen gửi, tự động chấp nhận đề xuất đó
+        // Nếu đang có đề xuất Pending do User gửi, tự động chấp nhận đề xuất đó
         var latestPendingProposal = await _db.ChatMessages
             .Where(m => m.TradeOrderId == orderId
                         && m.MessageType == ChatMessageType.Proposal

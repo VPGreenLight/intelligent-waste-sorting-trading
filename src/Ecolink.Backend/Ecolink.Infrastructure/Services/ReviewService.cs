@@ -130,7 +130,7 @@ public class ReviewService : IReviewService
             ct: ct);
 
         _logger.LogInformation(
-            "Citizen {UserId} đã đánh giá {Stars} sao cho Recycler {RecyclerId} (đơn {RequestId}). Điểm TB mới: {Avg} ({Total} lượt).",
+            "User {UserId} đã đánh giá {Stars} sao cho Recycler {RecyclerId} (đơn {RequestId}). Điểm TB mới: {Avg} ({Total} lượt).",
             callerUserId, review.RatingStars, handover.RecyclerId, requestId, avg, total);
 
         var loaded = await LoadReviewDtoAsync(review.Id, ct);

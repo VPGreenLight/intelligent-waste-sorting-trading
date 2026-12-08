@@ -528,7 +528,7 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
                     ? RecyclerKybPhotoHelper.NormalizeFacilityPhotos(s.PhotoUrls, null)
                     : (null, null);
 
-                hash ??= BCrypt.Net.BCrypt.HashPassword("citizen123");
+                hash ??= BCrypt.Net.BCrypt.HashPassword("user123");
                 var user = new User
                 {
                     Id = s.UserId,

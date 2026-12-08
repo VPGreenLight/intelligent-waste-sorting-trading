@@ -13,7 +13,7 @@ namespace Ecolink.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/trade/orders/{orderId:guid}")]
-[Authorize(Roles = "Citizen,User,Recycler,Collector,Staff,Admin")]
+[Authorize(Roles = "User,Recycler,Collector,Staff,Admin")]
 [Produces("application/json")]
 public class NegotiationChatController : ControllerBase
 {
@@ -81,7 +81,7 @@ public class NegotiationChatController : ControllerBase
     /// Kênh chat thông thường vẫn được giữ mở ngay cả sau khi đơn đã Accepted hoặc Completed để hai bên hỏi đường (BR-NEG-02).
     /// </summary>
     [HttpPost("messages")]
-    [Authorize(Roles = "Citizen,User,Recycler,Collector")]
+    [Authorize(Roles = "User,Recycler,Collector")]
     [ProducesResponseType(typeof(ApiResponse<ChatMessageDto>), StatusCodes.Status201Created)]
     public async Task<IActionResult> SendMessage(
         Guid orderId,
@@ -114,7 +114,7 @@ public class NegotiationChatController : ControllerBase
     /// [U-08 &amp; R-05] Tải ảnh thực tế của phế liệu hoặc điểm hẹn lên Cloudflare R2 để đính kèm vào tin nhắn chat (IMAGE).
     /// </summary>
     [HttpPost("messages/attachments")]
-    [Authorize(Roles = "Citizen,User,Recycler,Collector")]
+    [Authorize(Roles = "User,Recycler,Collector")]
     [ProducesResponseType(typeof(ApiResponse<ChatAttachmentUploadResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> UploadChatAttachment(
         Guid orderId,
@@ -178,7 +178,7 @@ public class NegotiationChatController : ControllerBase
     /// Tự động ghi đè (Superseded) các đề xuất trước đó (BR-NEG-03). Bị khóa sau khi đơn đã chuyển sang Accepted (BR-NEG-02).
     /// </summary>
     [HttpPost("proposals")]
-    [Authorize(Roles = "Citizen,User,Recycler,Collector")]
+    [Authorize(Roles = "User,Recycler,Collector")]
     [ProducesResponseType(typeof(ApiResponse<ChatMessageDto>), StatusCodes.Status201Created)]
     public async Task<IActionResult> SendProposal(
         Guid orderId,
@@ -217,7 +217,7 @@ public class NegotiationChatController : ControllerBase
     /// Khi chấp nhận: lưu cứng đơn giá, khối lượng và khóa khung giờ thu gom chính thức vào đơn (BR-NEG-05, MSG-NEG-03).
     /// </summary>
     [HttpPost("proposals/{messageId:guid}/respond")]
-    [Authorize(Roles = "Citizen,User,Recycler,Collector")]
+    [Authorize(Roles = "User,Recycler,Collector")]
     [ProducesResponseType(typeof(ApiResponse<ProposalAcceptanceResultDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> RespondToProposal(
         Guid orderId,
@@ -277,7 +277,7 @@ public class NegotiationChatController : ControllerBase
     /// [U-08 &amp; R-05] Đánh dấu toàn bộ tin nhắn chưa đọc của đối phương trong đơn bàn giao là đã đọc.
     /// </summary>
     [HttpPut("messages/read")]
-    [Authorize(Roles = "Citizen,User,Recycler,Collector")]
+    [Authorize(Roles = "User,Recycler,Collector")]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
     public async Task<IActionResult> MarkMessagesAsRead(
         Guid orderId,

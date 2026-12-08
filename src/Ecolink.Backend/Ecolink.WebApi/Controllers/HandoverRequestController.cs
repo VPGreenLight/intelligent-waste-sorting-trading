@@ -9,7 +9,7 @@ namespace Ecolink.WebApi.Controllers;
 /// <summary>Yêu cầu bàn giao phế liệu phía người dân (UC U-06, U-07).</summary>
 [ApiController]
 [Route("api/v1/handover-requests")]
-[Authorize(Roles = "User,Citizen")]
+[Authorize(Roles = "User")]
 [Produces("application/json")]
 public class HandoverRequestController : ControllerBase
 {

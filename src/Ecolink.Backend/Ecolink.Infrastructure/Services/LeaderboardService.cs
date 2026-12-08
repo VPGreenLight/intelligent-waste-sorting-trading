@@ -385,7 +385,7 @@ public class LeaderboardService : ILeaderboardService
             .AsNoTracking()
             .Where(u => u.Status == UserStatus.Active && (u.Role == UserRole.User || u.Role == UserRole.Recycler));
 
-        if (normalizedRole is "user" or "citizen")
+        if (normalizedRole == "user")
             usersQuery = usersQuery.Where(u => u.Role == UserRole.User);
         else if (normalizedRole is "recycler" or "collector")
             usersQuery = usersQuery.Where(u => u.Role == UserRole.Recycler);
@@ -439,7 +439,7 @@ public class LeaderboardService : ILeaderboardService
 
         var recycledByUser = new Dictionary<Guid, decimal>();
         var areaByUser = new Dictionary<Guid, string>();
-        var latestCitizenDate = new Dictionary<Guid, DateTime>();
+        var latestUserDate = new Dictionary<Guid, DateTime>();
 
         foreach (var h in completedHandovers)
         {
@@ -447,13 +447,13 @@ public class LeaderboardService : ILeaderboardService
             if (participantSet.Contains(h.UserId))
             {
                 recycledByUser[h.UserId] = recycledByUser.GetValueOrDefault(h.UserId, 0m) + kg;
-                if (!latestCitizenDate.TryGetValue(h.UserId, out var prevDate) || h.UpdatedAt > prevDate)
+                if (!latestUserDate.TryGetValue(h.UserId, out var prevDate) || h.UpdatedAt > prevDate)
                 {
                     var formatted = FormatArea(h.PickupAddress);
                     if (!string.IsNullOrEmpty(formatted))
                     {
                         areaByUser[h.UserId] = formatted;
-                        latestCitizenDate[h.UserId] = h.UpdatedAt;
+                        latestUserDate[h.UserId] = h.UpdatedAt;
                     }
                 }
             }
@@ -471,7 +471,7 @@ public class LeaderboardService : ILeaderboardService
                 areaByUser[rp.UserId] = formatted;
         }
 
-        // Fall back to any HandoverRequest address if Citizen has no Completed order yet
+        // Fall back to any HandoverRequest address if User has no Completed order yet
         var usersWithoutArea = userIds.Where(id => !areaByUser.ContainsKey(id)).ToList();
         if (usersWithoutArea.Count > 0)
         {

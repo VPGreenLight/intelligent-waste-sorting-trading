@@ -135,7 +135,7 @@ public partial class PaymentService : IPaymentService
                 "Gói Basic miễn phí được áp dụng mặc định cho mọi tài khoản, không cần khởi tạo đơn VietQR.");
         }
 
-        // Kiểm tra phân quyền vai trò (U-16 Citizen vs R-07 Recycler)
+        // Kiểm tra phân quyền vai trò (U-16 User vs R-07 Recycler)
         if (package.TargetRole == ServiceTargetRole.Recycler && effectiveRole == UserRole.User)
         {
             throw new ForbiddenAccessException(
@@ -149,7 +149,7 @@ public partial class PaymentService : IPaymentService
             throw new BusinessRuleException(
                 "BR-PAY-03",
                 "MSG-ADM-04",
-                "Gói này chỉ áp dụng cho tài khoản Người dân (Citizen).");
+                "Gói này chỉ áp dụng cho tài khoản Người dân (User).");
         }
 
         // Kiểm tra chống giả mạo số tiền từ phía Client (BR-PAY-01)

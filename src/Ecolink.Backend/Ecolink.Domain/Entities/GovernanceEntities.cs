@@ -30,7 +30,7 @@ public class AuditLog
 }
 
 /// <summary>
-/// Lịch sử xử lý vi phạm tài khoản Citizen / Recycler / Staff (UC S-06, S-07, A-03 - BR-ADM-03, BR-ADM-04).
+/// Lịch sử xử lý vi phạm tài khoản User / Recycler / Staff (UC S-06, S-07, A-03 - BR-ADM-03, BR-ADM-04).
 /// </summary>
 public class AccountModerationLog
 {

@@ -107,7 +107,7 @@ public class StaffAiFeedbackDetailDto
     public string? Note { get; set; }
     public string? ReviewNote { get; set; }
     public string ReporterName { get; set; } = "Ẩn danh";
-    public string ReporterRole { get; set; } = "Citizen";
+    public string ReporterRole { get; set; } = "User";
     public string? ReviewedByStaffName { get; set; }
     public Guid? DatasetItemId { get; set; }
     public string? DatasetItemStatus { get; set; }

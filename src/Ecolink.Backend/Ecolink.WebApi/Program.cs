@@ -143,7 +143,7 @@ builder.Services.AddSwaggerGen(c =>
         Version = "v1",
         Description = "Hệ thống Phân loại rác thông minh kết hợp Giao dịch thu gom & Đổi thưởng phế liệu EcoLink.\n\n" +
                       "- **Tài khoản Demo có sẵn:**\n" +
-                      "  - Người dân: `citizen` / `citizen123`\n" +
+                      "  - Người dân: `user` / `user123`\n" +
                       "  - Cơ sở thu gom (Recycler): `recycler` / `recycler123`\n" +
                       "  - Nhân viên vận hành: `staff` / `staff123`\n" +
                       "  - Quản trị viên: `admin` / `admin123`\n" +

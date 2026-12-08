@@ -5,7 +5,7 @@ namespace Ecolink.Application.Interfaces;
 public interface IAuthService
 {
     /// <summary>
-    /// 1. Đăng ký tài khoản Người dân (Citizen)
+    /// 1. Đăng ký tài khoản Người dân (User)
     /// </summary>
     Task<AuthResponseDto> RegisterUserAsync(RegisterUserRequestDto request, CancellationToken cancellationToken = default);
 

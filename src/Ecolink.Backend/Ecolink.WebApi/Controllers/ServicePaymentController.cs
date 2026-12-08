@@ -41,7 +41,7 @@ public class ServicePaymentController : ControllerBase
     /// [STT 115] Khởi tạo đơn mua gói dịch vụ nội bộ (PREMIUM / PRO) và sinh mã VietQR động (BR-PAY-01, BR-PAY-03).
     /// </summary>
     [HttpPost("create")]
-    [Authorize(Roles = "User,Citizen,Recycler,Collector,Admin")]
+    [Authorize(Roles = "User,Recycler,Collector,Admin")]
     [ProducesResponseType(typeof(ApiResponse<PayInOrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateServicePayment([FromBody] CreatePayInRequest request, CancellationToken ct)
@@ -95,7 +95,7 @@ public class ServicePaymentController : ControllerBase
     /// [STT 122] Hủy đơn thanh toán VietQR đang chờ chuyển khoản (Pending).
     /// </summary>
     [HttpPost("orders/{orderCode}/cancel")]
-    [Authorize(Roles = "User,Citizen,Recycler,Collector,Admin")]
+    [Authorize(Roles = "User,Recycler,Collector,Admin")]
     [ProducesResponseType(typeof(ApiResponse<PayInOrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CancelPendingOrder(string orderCode, CancellationToken ct)

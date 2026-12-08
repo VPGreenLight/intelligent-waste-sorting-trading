@@ -285,7 +285,7 @@ public class TradeTransactionService : ITradeTransactionService
                     .FirstOrDefaultAsync(u => u.Id == effectiveUserId, cancellationToken)
                     ?? await _dbContext.Users
                         .AsNoTracking()
-                        .FirstOrDefaultAsync(u => u.Role == UserRole.Citizen || u.Role == UserRole.User, cancellationToken);
+                        .FirstOrDefaultAsync(u => u.Role == UserRole.User, cancellationToken);
 
                 if (citizenUser != null)
                 {
@@ -798,12 +798,12 @@ public class TradeTransactionService : ITradeTransactionService
 
                 if (callerUserId != Guid.Empty)
                 {
-                    var isCitizenOwner = dbOrder.UserId == callerUserId;
+                    var isUserOwner = dbOrder.UserId == callerUserId;
                     var isRecyclerOwner = dbOrder.RecyclerUserId == callerUserId
                         || dbOrder.PartnerId == callerUserId
                         || (dbOrder.Partner != null && dbOrder.Partner.UserId == callerUserId);
 
-                    if (!isCitizenOwner && !isRecyclerOwner)
+                    if (!isUserOwner && !isRecyclerOwner)
                     {
                         throw new ForbiddenAccessException(
                             "BR-HND-02",
@@ -819,7 +819,7 @@ public class TradeTransactionService : ITradeTransactionService
                             "Chỉ cơ sở thu mua mới có quyền nhận hoặc từ chối đơn bàn giao.");
                     }
 
-                    if (nextStatus == OrderStatus.Cancelled && !isCitizenOwner)
+                    if (nextStatus == OrderStatus.Cancelled && !isUserOwner)
                     {
                         throw new ForbiddenAccessException(
                             "BR-HND-02",

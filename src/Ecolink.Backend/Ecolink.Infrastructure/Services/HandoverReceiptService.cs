@@ -256,7 +256,7 @@ public class HandoverReceiptService : IHandoverReceiptService
                 RequestId = entity.Id,
                 ReceiptId = receipt.Id,
                 ComplainantId = userId,
-                ComplainantRole = "Citizen",
+                ComplainantRole = "User",
                 RespondentId = entity.RecyclerId,
                 Category = ComplaintCategory.ScaleDiscrepancy,
                 Description = reason,

@@ -477,7 +477,7 @@ public class ServicePackageService : IServicePackageService
 
         if (pkg.TargetRole == ServiceTargetRole.User && currentRole == UserRole.Recycler)
         {
-            return (false, "Gói này chỉ dành cho tài khoản Người dân (Citizen).");
+            return (false, "Gói này chỉ dành cho tài khoản Người dân (User).");
         }
 
         if (pkg.RequiresVerifiedKyb)

@@ -51,7 +51,7 @@ public class AuthService : IAuthService
     }
 
     /// <summary>
-    /// 1. Đăng ký tài khoản Người dân (Citizen)
+    /// 1. Đăng ký tài khoản Người dân (User)
     /// </summary>
     public async Task<AuthResponseDto> RegisterUserAsync(RegisterUserRequestDto request, CancellationToken ct = default)
     {
@@ -81,7 +81,7 @@ public class AuthService : IAuthService
             PasswordHash = passwordHash,
             FullName = request.FullName.Trim(),
             PhoneNumber = request.PhoneNumber?.Trim(),
-            Role = UserRole.Citizen,
+            Role = UserRole.User,
             Status = UserStatus.Active, // BR-AUTH-02: User kích hoạt
             IsGoogleAuth = false,
             EcoProfile = new UserEcoProfile
@@ -98,7 +98,7 @@ public class AuthService : IAuthService
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Người dùng Citizen mới đăng ký thành công: {Username} ({Email})", user.Username, user.Email);
+        _logger.LogInformation("Người dùng (User) mới đăng ký thành công: {Username} ({Email})", user.Username, user.Email);
 
         return await GenerateAuthResponseAsync(user, ct: ct);
     }
@@ -330,7 +330,7 @@ public class AuthService : IAuthService
                 FullName = payload.Name ?? "Người dùng Google",
                 AvatarUrl = payload.Picture,
                 IsGoogleAuth = true,
-                Role = UserRole.Citizen,
+                Role = UserRole.User,
                 Status = payload.EmailVerified ? UserStatus.Active : UserStatus.PendingVerification,
                 EcoProfile = new UserEcoProfile
                 {
@@ -927,18 +927,19 @@ public class AuthService : IAuthService
     }
 
     /// <summary>
-    /// Đảm bảo luôn có các tài khoản Demo cho cả 4 vai trò (citizen, recycler, staff, admin),
+    /// Đảm bảo luôn có các tài khoản Demo cho cả 4 vai trò (user, recycler, staff, admin),
     /// Danh mục phế liệu chuẩn và Bảng giá mẫu (BR-MTH-03) sẵn sàng trong PostgreSQL.
     /// </summary>
     internal async Task EnsureDemoUsersAsync(CancellationToken ct, bool includeExtendedAccounts = false)
     {
-        var demoCitizenId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var demoUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
         var demoRecyclerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
         var demoAdminId = Guid.Parse("33333333-3333-3333-3333-333333333333");
         var demoStaffId = Guid.Parse("88888888-8888-8888-8888-888888888888");
 
-        var hasCitizen = await _dbContext.Users.IgnoreQueryFilters()
-            .AnyAsync(u => u.Id == demoCitizenId || u.Username == "citizen", ct);
+        var existingDemoUser = await _dbContext.Users.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Id == demoUserId || u.Username == "user", ct);
+        var hasUser = existingDemoUser != null;
         var existingDemoRecycler = await _dbContext.Users.IgnoreQueryFilters()
             .FirstOrDefaultAsync(u => u.Id == demoRecyclerId || u.Username == "recycler" || u.Username == "collector", ct);
         var hasRecycler = existingDemoRecycler != null;
@@ -946,6 +947,27 @@ public class AuthService : IAuthService
             .AnyAsync(u => u.Id == demoAdminId || u.Username == "admin", ct);
         var hasStaff = await _dbContext.Users.IgnoreQueryFilters()
             .AnyAsync(u => u.Id == demoStaffId || u.Username == "staff", ct);
+
+        if (existingDemoUser != null && existingDemoUser.Id == demoUserId)
+        {
+            var needsUserNormalization =
+                !string.Equals(existingDemoUser.Username, "user", StringComparison.Ordinal) ||
+                !string.Equals(existingDemoUser.Email, "user@ecolink.vn", StringComparison.OrdinalIgnoreCase) ||
+                existingDemoUser.Role != UserRole.User;
+            if (needsUserNormalization)
+            {
+                var userConflict = await _dbContext.Users.IgnoreQueryFilters()
+                    .AnyAsync(u => u.Id != existingDemoUser.Id && (u.Username == "user" || u.Email == "user@ecolink.vn"), ct);
+                if (!userConflict)
+                {
+                    existingDemoUser.Username = "user";
+                    existingDemoUser.Email = "user@ecolink.vn";
+                    existingDemoUser.PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123");
+                    existingDemoUser.Role = UserRole.User;
+                    await _dbContext.SaveChangesAsync(ct);
+                }
+            }
+        }
 
         if (existingDemoRecycler != null)
         {
@@ -976,19 +998,19 @@ public class AuthService : IAuthService
             }
         }
 
-        if (!hasCitizen || !hasRecycler || !hasAdmin || !hasStaff)
+        if (!hasUser || !hasRecycler || !hasAdmin || !hasStaff)
         {
-            if (!hasCitizen)
+            if (!hasUser)
             {
                 _dbContext.Users.Add(new User
                 {
-                    Id = demoCitizenId,
-                    Username = "citizen",
-                    Email = "citizen@ecolink.vn",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("citizen123"),
+                    Id = demoUserId,
+                    Username = "user",
+                    Email = "user@ecolink.vn",
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123"),
                     FullName = "Nguyễn Văn Dân",
                     PhoneNumber = "0901234567",
-                    Role = UserRole.Citizen,
+                    Role = UserRole.User,
                     Status = UserStatus.Active,
                     EcoProfile = new UserEcoProfile
                     {
@@ -1064,7 +1086,7 @@ public class AuthService : IAuthService
             }
 
             await _dbContext.SaveChangesAsync(ct);
-            _logger.LogInformation("Đảm bảo đầy đủ tài khoản Demo (citizen, recycler, staff, admin) trong hệ thống.");
+            _logger.LogInformation("Đảm bảo đầy đủ tài khoản Demo (user, recycler, staff, admin) trong hệ thống.");
         }
 
         // Đảm bảo tài khoản demoStaff luôn có StaffProfile (NV-001) và bộ quyền chuẩn phục vụ vận hành (A-03, A-04)
@@ -1156,25 +1178,27 @@ public class AuthService : IAuthService
             _logger.LogInformation("Đã khởi tạo bảng giá mẫu (recycler_price_list) cho Vựa phế liệu EcoGreen Hòa Lạc (BR-MTH-03).");
         }
 
-        // Bổ sung 3 tài khoản Demo mở rộng trên DB thật (citizen_vip, recycler_pro, staff_support) nếu chưa có
+        // Bổ sung 3 tài khoản Demo mở rộng trên DB thật (user_vip, recycler_pro, staff_support) nếu chưa có
         if (_dbContext.Database.IsRelational() || includeExtendedAccounts)
         {
-            var citizenVipId = Guid.Parse("11111112-1111-1111-1111-111111111112");
+            var userVipId = Guid.Parse("11111112-1111-1111-1111-111111111112");
             var recyclerProId = Guid.Parse("22222223-2222-2222-2222-222222222223");
             var staffSupportId = Guid.Parse("88888889-8888-8888-8888-888888888889");
             var addedRelational = false;
 
-            if (!await _dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Id == citizenVipId || u.Username == "citizen_vip", ct))
+            var existingDemoUserVip = await _dbContext.Users.IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.Id == userVipId || u.Username == "user_vip", ct);
+            if (existingDemoUserVip == null)
             {
                 _dbContext.Users.Add(new User
                 {
-                    Id = citizenVipId,
-                    Username = "citizen_vip",
-                    Email = "citizen_vip@ecolink.vn",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("citizen123"),
+                    Id = userVipId,
+                    Username = "user_vip",
+                    Email = "user_vip@ecolink.vn",
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123"),
                     FullName = "Trần Minh Anh (VIP)",
                     PhoneNumber = "0905556677",
-                    Role = UserRole.Citizen,
+                    Role = UserRole.User,
                     Status = UserStatus.Active,
                     EcoProfile = new UserEcoProfile
                     {
@@ -1187,6 +1211,22 @@ public class AuthService : IAuthService
                     }
                 });
                 addedRelational = true;
+            }
+            else if (existingDemoUserVip.Id == userVipId &&
+                     (!string.Equals(existingDemoUserVip.Username, "user_vip", StringComparison.Ordinal) ||
+                      !string.Equals(existingDemoUserVip.Email, "user_vip@ecolink.vn", StringComparison.OrdinalIgnoreCase) ||
+                      existingDemoUserVip.Role != UserRole.User))
+            {
+                var vipConflict = await _dbContext.Users.IgnoreQueryFilters()
+                    .AnyAsync(u => u.Id != existingDemoUserVip.Id && (u.Username == "user_vip" || u.Email == "user_vip@ecolink.vn"), ct);
+                if (!vipConflict)
+                {
+                    existingDemoUserVip.Username = "user_vip";
+                    existingDemoUserVip.Email = "user_vip@ecolink.vn";
+                    existingDemoUserVip.PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123");
+                    existingDemoUserVip.Role = UserRole.User;
+                    addedRelational = true;
+                }
             }
 
             if (!await _dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Id == recyclerProId || u.Username == "recycler_pro", ct))

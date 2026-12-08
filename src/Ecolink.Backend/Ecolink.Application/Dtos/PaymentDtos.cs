@@ -48,7 +48,7 @@ public class ProEligibilityReportDto
 }
 
 /// <summary>
-/// Thông tin một gói dịch vụ hiển thị trên cửa hàng Citizen / Recycler (STT 120).
+/// Thông tin một gói dịch vụ hiển thị trên cửa hàng User / Recycler (STT 120).
 /// </summary>
 public class ServicePackageCatalogDto
 {

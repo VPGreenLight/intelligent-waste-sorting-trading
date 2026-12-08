@@ -69,8 +69,8 @@ public sealed class DemoDataSeeder
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     // Tài khoản demo cố định đồng bộ với AuthService & Frontend quick-login
-    private static readonly Guid CitizenId = Guid.Parse("11111111-1111-1111-1111-111111111111");
-    private static readonly Guid CitizenVipId = Guid.Parse("11111112-1111-1111-1111-111111111112");
+    private static readonly Guid DemoUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+    private static readonly Guid DemoUserVipId = Guid.Parse("11111112-1111-1111-1111-111111111112");
     private static readonly Guid RecyclerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
     private static readonly Guid RecyclerProId = Guid.Parse("22222223-2222-2222-2222-222222222223");
     private static readonly Guid AdminId = Guid.Parse("33333333-3333-3333-3333-333333333333");
@@ -174,17 +174,17 @@ public sealed class DemoDataSeeder
             await blogSvc.SeedDefaultBlogPostsCoreAsync(ct);
         }
 
-        // 3. Mở rộng cộng đồng Citizen Hòa Lạc, Partner & Bảng giá cho recycler_pro
-        var extraCitizens = await EnsureExtraCitizensAsync(utcNow, ct);
+        // 3. Mở rộng cộng đồng Người dân (User) Hòa Lạc, Partner & Bảng giá cho recycler_pro
+        var extraUsers = await EnsureExtraUsersAsync(utcNow, ct);
         await EnsureRecyclerProPartnerAndPricesAsync(utcNow, ct);
 
         // 4. Gamification: Chu kỳ BXH, Ví điểm, Cây ảo, Điểm danh, Eco Facts, Quà tặng & Đổi quà
         var activeCycle = await EnsureLeaderboardCyclesAsync(utcNow, ct);
         await EnsureEcoFactsAndGiftsAsync(utcNow, ct);
-        await EnsureGamificationWalletsTreesAndCheckinsAsync(utcNow, todayVn, activeCycle, extraCitizens, ct);
+        await EnsureGamificationWalletsTreesAndCheckinsAsync(utcNow, todayVn, activeCycle, extraUsers, ct);
 
         // 5. Đơn bàn giao, Biên nhận, Đơn thương lượng Chat, Đánh giá (52 lượt cho recycler_pro) & Khiếu nại
-        await EnsureHandoversTradeChatsReviewsAndComplaintsAsync(utcNow, extraCitizens, ct);
+        await EnsureHandoversTradeChatsReviewsAndComplaintsAsync(utcNow, extraUsers, ct);
 
         // 6. AI Scan Histories, Feedback Logs & Dataset Curation Version v2.0.0
         await EnsureAiScanFeedbackAndDatasetAsync(utcNow, ct);
@@ -193,7 +193,7 @@ public sealed class DemoDataSeeder
         await EnsureServiceOrdersSubscriptionsAndWebhooksAsync(utcNow, ct);
 
         // 8. Quản trị: Chấm công Staff, Nhật ký kiểm duyệt, Audit Logs & Thông báo
-        await EnsureGovernanceAttendancesModerationAuditAndNotificationsAsync(utcNow, todayVn, extraCitizens, ct);
+        await EnsureGovernanceAttendancesModerationAuditAndNotificationsAsync(utcNow, todayVn, extraUsers, ct);
 
         // 9. Đồng bộ PostgreSQL sequences cho mã đơn & mã biên nhận
         await AdvancePostgresSequencesAsync(ct);
@@ -284,21 +284,21 @@ public sealed class DemoDataSeeder
         await _db.SaveChangesAsync(ct);
     }
 
-    private async Task<List<User>> EnsureExtraCitizensAsync(DateTime utcNow, CancellationToken ct)
+    private async Task<List<User>> EnsureExtraUsersAsync(DateTime utcNow, CancellationToken ct)
     {
         var specs = new (string Key, string Username, string FullName, string Phone, int Points, decimal Kg, int Level)[]
         {
-            ("hl1", "citizen_hl1", "Nguyễn Minh Anh (KTX Hòa Lạc)", "0911001101", 640, 48.0m, 3),
-            ("hl2", "citizen_hl2", "Trần Quốc Bảo (Thạch Hòa)", "0911001102", 510, 39.5m, 3),
-            ("hl3", "citizen_hl3", "Lê Thảo Nhi (Tân Xã)", "0911001103", 430, 34.0m, 3),
-            ("hl4", "citizen_hl4", "Phạm Gia Huy (Đại học FPT)", "0911001104", 320, 26.0m, 2),
-            ("hl5", "citizen_hl5", "Vũ Khánh Linh (Khu CNC Hòa Lạc)", "0911001105", 210, 17.5m, 2),
-            ("hl6", "citizen_hl6", "Hoàng Đức Mạnh (Bình Yên)", "0911001106", 120, 11.0m, 2),
-            ("hl7", "citizen_hl7", "Đỗ Hải Yến (Phú Cát)", "0911001107", 85, 7.5m, 1),
-            ("hl8", "citizen_hl8", "Bùi Tiến Dũng (Thạch Thất)", "0911001108", 60, 5.0m, 1)
+            ("hl1", "user_hl1", "Nguyễn Minh Anh (KTX Hòa Lạc)", "0911001101", 640, 48.0m, 3),
+            ("hl2", "user_hl2", "Trần Quốc Bảo (Thạch Hòa)", "0911001102", 510, 39.5m, 3),
+            ("hl3", "user_hl3", "Lê Thảo Nhi (Tân Xã)", "0911001103", 430, 34.0m, 3),
+            ("hl4", "user_hl4", "Phạm Gia Huy (Đại học FPT)", "0911001104", 320, 26.0m, 2),
+            ("hl5", "user_hl5", "Vũ Khánh Linh (Khu CNC Hòa Lạc)", "0911001105", 210, 17.5m, 2),
+            ("hl6", "user_hl6", "Hoàng Đức Mạnh (Bình Yên)", "0911001106", 120, 11.0m, 2),
+            ("hl7", "user_hl7", "Đỗ Hải Yến (Phú Cát)", "0911001107", 85, 7.5m, 1),
+            ("hl8", "user_hl8", "Bùi Tiến Dũng (Thạch Thất)", "0911001108", 60, 5.0m, 1)
         };
 
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword("citizen123");
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword("user123");
         var existing = await _db.Users.IgnoreQueryFilters()
             .Where(u => specs.Select(s => s.Username).Contains(u.Username))
             .ToDictionaryAsync(u => u.Username, StringComparer.OrdinalIgnoreCase, ct);
@@ -323,12 +323,12 @@ public sealed class DemoDataSeeder
                 PasswordHash = passwordHash,
                 FullName = spec.FullName,
                 PhoneNumber = spec.Phone,
-                Role = UserRole.Citizen,
+                Role = UserRole.User,
                 Status = UserStatus.Active,
-                WarningCount = spec.Username == "citizen_hl8" ? 1 : 0,
-                ModerationReason = spec.Username == "citizen_hl8" ? "Hẹn lịch thu gom nhưng vắng mặt không báo trước." : null,
-                ModeratedAt = spec.Username == "citizen_hl8" ? utcNow.AddDays(-6) : null,
-                ModeratedBy = spec.Username == "citizen_hl8" ? StaffId : null,
+                WarningCount = spec.Username == "user_hl8" ? 1 : 0,
+                ModerationReason = spec.Username == "user_hl8" ? "Hẹn lịch thu gom nhưng vắng mặt không báo trước." : null,
+                ModeratedAt = spec.Username == "user_hl8" ? utcNow.AddDays(-6) : null,
+                ModeratedBy = spec.Username == "user_hl8" ? StaffId : null,
                 EcoProfile = new UserEcoProfile
                 {
                     Id = DeterministicGuid($"eco_profile_{spec.Key}"),
@@ -503,7 +503,7 @@ public sealed class DemoDataSeeder
                     Top3BonusPoints = 150,
                     WinnersSnapshotJson = JsonSerializer.Serialize(new[]
                     {
-                        new { rank = 1, userId = CitizenVipId, fullName = "Trần Minh Anh (VIP)", points = 850, bonus = 500 }
+                        new { rank = 1, userId = DemoUserVipId, fullName = "Trần Minh Anh (VIP)", points = 850, bonus = 500 }
                     }, JsonOptions),
                     CreatedByAdminId = AdminId,
                     FinalizedByAdminId = AdminId,
@@ -615,8 +615,8 @@ public sealed class DemoDataSeeder
             _db.GiftRedemptions.AddRange(
                 new GiftRedemption
                 {
-                    Id = DeterministicGuid("redemption_citizen_kit"),
-                    UserId = CitizenId,
+                    Id = DeterministicGuid("redemption_user_kit"),
+                    UserId = DemoUserId,
                     GiftId = kitId,
                     PointsSpent = 120,
                     Quantity = 1,
@@ -628,8 +628,8 @@ public sealed class DemoDataSeeder
                 },
                 new GiftRedemption
                 {
-                    Id = DeterministicGuid("redemption_citizen_voucher"),
-                    UserId = CitizenId,
+                    Id = DeterministicGuid("redemption_user_voucher"),
+                    UserId = DemoUserId,
                     GiftId = voucherId,
                     PointsSpent = 80,
                     Quantity = 1,
@@ -648,7 +648,7 @@ public sealed class DemoDataSeeder
         DateTime utcNow,
         DateOnly todayVn,
         LeaderboardCycle activeCycle,
-        List<User> extraCitizens,
+        List<User> extraUsers,
         CancellationToken ct)
     {
         if (await _db.UserPointWallets.AsNoTracking().AnyAsync(ct))
@@ -657,18 +657,18 @@ public sealed class DemoDataSeeder
         }
 
         // Đồng bộ UserEcoProfile + UserPointWallet + VirtualTreeProgress
-        var citizenEco = await _db.UserEcoProfiles.FirstOrDefaultAsync(e => e.UserId == CitizenId, ct);
-        if (citizenEco != null)
+        var userEco = await _db.UserEcoProfiles.FirstOrDefaultAsync(e => e.UserId == DemoUserId, ct);
+        if (userEco != null)
         {
-            citizenEco.CurrentGreenPoints = 250;
-            citizenEco.TotalLifetimePoints = 400;
-            citizenEco.TreeLevel = 2;
-            citizenEco.TreeExperience = 100;
-            citizenEco.TotalWasteScanned = 8;
-            citizenEco.TotalRecycledKg = 28.5m;
+            userEco.CurrentGreenPoints = 250;
+            userEco.TotalLifetimePoints = 400;
+            userEco.TreeLevel = 2;
+            userEco.TreeExperience = 100;
+            userEco.TotalWasteScanned = 8;
+            userEco.TotalRecycledKg = 28.5m;
         }
 
-        var vipEco = await _db.UserEcoProfiles.FirstOrDefaultAsync(e => e.UserId == CitizenVipId, ct);
+        var vipEco = await _db.UserEcoProfiles.FirstOrDefaultAsync(e => e.UserId == DemoUserVipId, ct);
         if (vipEco != null)
         {
             vipEco.CurrentGreenPoints = 920;
@@ -679,10 +679,10 @@ public sealed class DemoDataSeeder
             vipEco.TotalRecycledKg = 64.0m;
         }
 
-        var citizenWallet = new UserPointWallet
+        var userWallet = new UserPointWallet
         {
-            Id = DeterministicGuid("wallet_citizen"),
-            UserId = CitizenId,
+            Id = DeterministicGuid("wallet_user"),
+            UserId = DemoUserId,
             CurrentBalance = 250,
             TotalEarned = 400,
             TotalSpent = 150,
@@ -691,8 +691,8 @@ public sealed class DemoDataSeeder
 
         var vipWallet = new UserPointWallet
         {
-            Id = DeterministicGuid("wallet_citizen_vip"),
-            UserId = CitizenVipId,
+            Id = DeterministicGuid("wallet_user_vip"),
+            UserId = DemoUserVipId,
             CurrentBalance = 920,
             TotalEarned = 1120,
             TotalSpent = 200,
@@ -719,14 +719,14 @@ public sealed class DemoDataSeeder
             UpdatedAt = utcNow.AddDays(-1)
         };
 
-        _db.UserPointWallets.AddRange(citizenWallet, vipWallet, recyclerWallet, recyclerProWallet);
+        _db.UserPointWallets.AddRange(userWallet, vipWallet, recyclerWallet, recyclerProWallet);
 
-        // Cây ảo của citizen: sẵn sàng để trình diễn tưới nước & bón phân ngay khi demo
+        // Cây ảo của tài khoản user: sẵn sàng để trình diễn tưới nước & bón phân ngay khi demo
         _db.VirtualTreeProgresses.AddRange(
             new VirtualTreeProgress
             {
-                Id = DeterministicGuid("tree_citizen"),
-                UserId = CitizenId,
+                Id = DeterministicGuid("tree_user"),
+                UserId = DemoUserId,
                 TreeLevel = 2,
                 GrowthPoints = 100,
                 TotalWatered = 6,
@@ -747,8 +747,8 @@ public sealed class DemoDataSeeder
             },
             new VirtualTreeProgress
             {
-                Id = DeterministicGuid("tree_citizen_vip"),
-                UserId = CitizenVipId,
+                Id = DeterministicGuid("tree_user_vip"),
+                UserId = DemoUserVipId,
                 TreeLevel = 4,
                 GrowthPoints = 720,
                 TotalWatered = 24,
@@ -775,8 +775,8 @@ public sealed class DemoDataSeeder
             var pts = 5 + (streak - 1);
             _db.DailyCheckinLogs.Add(new DailyCheckinLog
             {
-                Id = DeterministicGuid($"checkin_citizen_d{streak}"),
-                UserId = CitizenId,
+                Id = DeterministicGuid($"checkin_user_d{streak}"),
+                UserId = DemoUserId,
                 CheckinDate = todayVn.AddDays(-dayOffset),
                 StreakCount = streak,
                 PointsAwarded = pts,
@@ -792,11 +792,11 @@ public sealed class DemoDataSeeder
             {
                 Id = DeterministicGuid("ptx_vip_1"),
                 WalletId = vipWallet.Id,
-                UserId = CitizenVipId,
+                UserId = DemoUserVipId,
                 Points = 480,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                SourceId = DeterministicGuid("tree_citizen_vip").ToString(),
+                SourceId = DeterministicGuid("tree_user_vip").ToString(),
                 IdempotencyKey = "seed-ptx-vip-1",
                 Description = "Thu hoạch Cây Ảo Sống Xanh cấp 4 (chu kỳ tháng)",
                 CreatedAt = windowMid
@@ -805,7 +805,7 @@ public sealed class DemoDataSeeder
             {
                 Id = DeterministicGuid("ptx_vip_2"),
                 WalletId = vipWallet.Id,
-                UserId = CitizenVipId,
+                UserId = DemoUserVipId,
                 Points = 300,
                 ActionType = PointActionType.DailyCheckin,
                 SourceType = "DailyCheckin",
@@ -815,75 +815,75 @@ public sealed class DemoDataSeeder
             },
             new()
             {
-                Id = DeterministicGuid("ptx_citizen_earn_1"),
-                WalletId = citizenWallet.Id,
-                UserId = CitizenId,
+                Id = DeterministicGuid("ptx_user_earn_1"),
+                WalletId = userWallet.Id,
+                UserId = DemoUserId,
                 Points = 220,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                SourceId = DeterministicGuid("tree_citizen").ToString(),
-                IdempotencyKey = "seed-ptx-cit-1",
+                SourceId = DeterministicGuid("tree_user").ToString(),
+                IdempotencyKey = "seed-ptx-user-1",
                 Description = "Thu hoạch Cây Ảo Sống Xanh (đợt 1)",
                 CreatedAt = windowMid.AddDays(1)
             },
             new()
             {
-                Id = DeterministicGuid("ptx_citizen_earn_2"),
-                WalletId = citizenWallet.Id,
-                UserId = CitizenId,
+                Id = DeterministicGuid("ptx_user_earn_2"),
+                WalletId = userWallet.Id,
+                UserId = DemoUserId,
                 Points = 160,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                SourceId = DeterministicGuid("tree_citizen").ToString(),
-                IdempotencyKey = "seed-ptx-cit-2",
+                SourceId = DeterministicGuid("tree_user").ToString(),
+                IdempotencyKey = "seed-ptx-user-2",
                 Description = "Thu hoạch Cây Ảo Sống Xanh (đợt 2)",
                 CreatedAt = windowMid.AddDays(4)
             },
             new()
             {
-                Id = DeterministicGuid("ptx_citizen_checkin"),
-                WalletId = citizenWallet.Id,
-                UserId = CitizenId,
+                Id = DeterministicGuid("ptx_user_checkin"),
+                WalletId = userWallet.Id,
+                UserId = DemoUserId,
                 Points = 20,
                 ActionType = PointActionType.DailyCheckin,
                 SourceType = "DailyCheckin",
-                IdempotencyKey = "seed-ptx-cit-checkin",
+                IdempotencyKey = "seed-ptx-user-checkin",
                 Description = "Chuỗi điểm danh Sống Xanh 3 ngày liên tiếp",
                 CreatedAt = utcNow.AddDays(-1)
             },
             new()
             {
-                Id = DeterministicGuid("ptx_citizen_redeem_1"),
-                WalletId = citizenWallet.Id,
-                UserId = CitizenId,
+                Id = DeterministicGuid("ptx_user_redeem_1"),
+                WalletId = userWallet.Id,
+                UserId = DemoUserId,
                 Points = -120,
                 ActionType = PointActionType.RedeemGift,
                 SourceType = "GiftRedemption",
-                IdempotencyKey = "seed-ptx-cit-redeem-1",
+                IdempotencyKey = "seed-ptx-user-redeem-1",
                 Description = "Đổi quà: Bộ Kit Ươm Mầm Xanh Để Bàn",
                 CreatedAt = utcNow.AddDays(-12)
             },
             new()
             {
-                Id = DeterministicGuid("ptx_citizen_redeem_2"),
-                WalletId = citizenWallet.Id,
-                UserId = CitizenId,
+                Id = DeterministicGuid("ptx_user_redeem_2"),
+                WalletId = userWallet.Id,
+                UserId = DemoUserId,
                 Points = -30,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                IdempotencyKey = "seed-ptx-cit-tree",
+                IdempotencyKey = "seed-ptx-user-tree",
                 Description = "Quy đổi điểm đầu tư dưỡng chất cho Cây Ảo",
                 CreatedAt = utcNow.AddDays(-6)
             }
         };
 
         var ecoMap = await _db.UserEcoProfiles.AsNoTracking()
-            .Where(e => extraCitizens.Select(u => u.Id).Contains(e.UserId))
+            .Where(e => extraUsers.Select(u => u.Id).Contains(e.UserId))
             .ToDictionaryAsync(e => e.UserId, ct);
 
-        for (var i = 0; i < extraCitizens.Count; i++)
+        for (var i = 0; i < extraUsers.Count; i++)
         {
-            var u = extraCitizens[i];
+            var u = extraUsers[i];
             var pts = ecoMap.TryGetValue(u.Id, out var eco) ? eco.CurrentGreenPoints : 100;
             var wId = DeterministicGuid($"wallet_extra_{u.Username}");
             _db.UserPointWallets.Add(new UserPointWallet
@@ -929,7 +929,7 @@ public sealed class DemoDataSeeder
 
     private async Task EnsureHandoversTradeChatsReviewsAndComplaintsAsync(
         DateTime utcNow,
-        List<User> extraCitizens,
+        List<User> extraUsers,
         CancellationToken ct)
     {
         if (await _db.HandoverRequests.AsNoTracking().AnyAsync(ct))
@@ -957,7 +957,7 @@ public sealed class DemoDataSeeder
         void AddSyncedHandover(
             Guid id,
             string code,
-            Guid citizenId,
+            Guid userId,
             Guid recyclerId,
             HandoverStatus status,
             OrderStatus orderStatus,
@@ -980,7 +980,7 @@ public sealed class DemoDataSeeder
             {
                 Id = id,
                 RequestCode = code,
-                UserId = citizenId,
+                UserId = userId,
                 RecyclerId = recyclerId,
                 PickupAddress = address,
                 Latitude = lat,
@@ -1013,7 +1013,7 @@ public sealed class DemoDataSeeder
             tradeOrders.Add(new TradeOrder
             {
                 Id = id,
-                UserId = citizenId,
+                UserId = userId,
                 PartnerId = recyclerId,
                 RecyclerUserId = recyclerId,
                 Status = orderStatus,
@@ -1032,12 +1032,12 @@ public sealed class DemoDataSeeder
             });
         }
 
-        // A. Citizen đang có ĐÚNG 2 đơn active (Pending + AwaitingConfirmation) -> còn slot tạo mới ở U-06 (giới hạn 3)!
-        var hndPendingId = DeterministicGuid("hnd_citizen_pending");
+        // A. Người dân (User) đang có ĐÚNG 2 đơn active (Pending + AwaitingConfirmation) -> còn slot tạo mới ở U-06 (giới hạn 3)!
+        var hndPendingId = DeterministicGuid("hnd_user_pending");
         AddSyncedHandover(
             hndPendingId,
             "HND-DEMO-0001",
-            CitizenId,
+            DemoUserId,
             RecyclerId,
             HandoverStatus.Pending,
             OrderStatus.Pending,
@@ -1058,19 +1058,19 @@ public sealed class DemoDataSeeder
         {
             Id = DeterministicGuid("chat_pending_1"),
             TradeOrderId = hndPendingId,
-            SenderUserId = CitizenId,
-            SenderRole = "Citizen",
+            SenderUserId = DemoUserId,
+            SenderRole = "User",
             MessageType = ChatMessageType.Text,
             MessageContent = "Chào cơ sở EcoGreen Hòa Lạc, mình có khoảng 8.5kg chai nhựa sạch gửi sáng mai lúc 9h nhé!",
             IsRead = false,
             SentAt = utcNow.AddMinutes(-50)
         });
 
-        var hndAwaitId = DeterministicGuid("hnd_citizen_awaiting");
+        var hndAwaitId = DeterministicGuid("hnd_user_awaiting");
         AddSyncedHandover(
             hndAwaitId,
             "HND-DEMO-0002",
-            CitizenId,
+            DemoUserId,
             RecyclerId,
             HandoverStatus.AwaitingConfirmation,
             OrderStatus.AwaitingConfirmation,
@@ -1087,13 +1087,13 @@ public sealed class DemoDataSeeder
             27_000m,
             "Vỏ lon nhôm đã cân xong tại sân KTX, chờ người dân xác nhận biên nhận.");
 
-        var rcpAwaitId = DeterministicGuid("rcp_citizen_awaiting");
+        var rcpAwaitId = DeterministicGuid("rcp_user_awaiting");
         receipts.Add(new HandoverReceipt
         {
             Id = rcpAwaitId,
             RequestId = hndAwaitId,
             ReceiptCode = "RCP-DEMO-0002",
-            UserId = CitizenId,
+            UserId = DemoUserId,
             RecyclerId = RecyclerId,
             TotalWeightKg = 6.5m,
             TotalAmountCash = 175_500m,
@@ -1134,12 +1134,12 @@ public sealed class DemoDataSeeder
                 SentAt = utcNow.AddHours(-2)
             });
 
-        // B. Citizen VIP có 1 đơn Accepted đang thương lượng lịch hẹn
+        // B. Người dân VIP (user_vip) có 1 đơn Accepted đang thương lượng lịch hẹn
         var hndVipAcceptedId = DeterministicGuid("hnd_vip_accepted");
         AddSyncedHandover(
             hndVipAcceptedId,
             "HND-DEMO-0003",
-            CitizenVipId,
+            DemoUserVipId,
             RecyclerId,
             HandoverStatus.Accepted,
             OrderStatus.Accepted,
@@ -1174,15 +1174,15 @@ public sealed class DemoDataSeeder
             ReadAt = utcNow.AddHours(-3)
         });
 
-        // C. Lịch sử Completed / Rejected / Cancelled / Expired cho Citizen, Citizen VIP & Các vựa xung quanh
+        // C. Lịch sử Completed / Rejected / Cancelled / Expired cho User, User VIP & Các vựa xung quanh
         var completedSpecs = new (string Key, string Code, Guid CitId, Guid RecId, WasteCategory Cat, decimal Kg, decimal Price, long Pts, int DaysAgo, string Addr, int? Stars, string? Comment)[]
         {
-            ("hnd_citizen_completed_1", "HND-DEMO-0004", CitizenId, RecyclerId, plastic, 18.5m, 8_500m, 0, 10, "KTX Dom B, Đại học FPT Hòa Lạc", 5, "Cân điện tử minh bạch, nhân viên thân thiện và đúng giờ!"),
-            ("hnd_citizen_completed_2", "HND-DEMO-0005", CitizenId, RecyclerId, metal, 10.0m, 26_000m, 0, 7, "Tòa Alpha, Đại học FPT Hòa Lạc", 5, "Giá thu mua vỏ lon nhôm rất tốt, chuyển khoản ngay."),
-            ("hnd_citizen_completed_3", "HND-DEMO-0006", CitizenId, RecyclerHl1Id, paper, 12.0m, 4_500m, 0, 14, "Thôn 1, Thạch Hòa, Thạch Thất", 4, "Đến thu gom nhanh gọn dù đường hơi hẹp."),
-            ("hnd_vip_completed_1", "HND-DEMO-0007", CitizenVipId, RecyclerId, metal, 40.0m, 27_000m, 0, 9, "Khu CNC Hòa Lạc, Thạch Thất", 5, "Hợp tác thu gom định kỳ hàng tuần rất chuyên nghiệp."),
-            ("hnd_vip_completed_2", "HND-DEMO-0008", CitizenVipId, RecyclerHl2Id, cardboard, 24.0m, 4_200m, 0, 6, "Xã Tân Xã, Thạch Thất", 5, "Hỗ trợ bốc xếp nhiệt tình."),
-            ("hnd_vip_completed_3", "HND-DEMO-0009", CitizenVipId, RecyclerHl3Id, plastic, 15.0m, 8_200m, 0, 4, "Bình Yên, Thạch Thất", 4, "Cân chuẩn, minh bạch.")
+            ("hnd_user_completed_1", "HND-DEMO-0004", DemoUserId, RecyclerId, plastic, 18.5m, 8_500m, 0, 10, "KTX Dom B, Đại học FPT Hòa Lạc", 5, "Cân điện tử minh bạch, nhân viên thân thiện và đúng giờ!"),
+            ("hnd_user_completed_2", "HND-DEMO-0005", DemoUserId, RecyclerId, metal, 10.0m, 26_000m, 0, 7, "Tòa Alpha, Đại học FPT Hòa Lạc", 5, "Giá thu mua vỏ lon nhôm rất tốt, chuyển khoản ngay."),
+            ("hnd_user_completed_3", "HND-DEMO-0006", DemoUserId, RecyclerHl1Id, paper, 12.0m, 4_500m, 0, 14, "Thôn 1, Thạch Hòa, Thạch Thất", 4, "Đến thu gom nhanh gọn dù đường hơi hẹp."),
+            ("hnd_vip_completed_1", "HND-DEMO-0007", DemoUserVipId, RecyclerId, metal, 40.0m, 27_000m, 0, 9, "Khu CNC Hòa Lạc, Thạch Thất", 5, "Hợp tác thu gom định kỳ hàng tuần rất chuyên nghiệp."),
+            ("hnd_vip_completed_2", "HND-DEMO-0008", DemoUserVipId, RecyclerHl2Id, cardboard, 24.0m, 4_200m, 0, 6, "Xã Tân Xã, Thạch Thất", 5, "Hỗ trợ bốc xếp nhiệt tình."),
+            ("hnd_vip_completed_3", "HND-DEMO-0009", DemoUserVipId, RecyclerHl3Id, plastic, 15.0m, 8_200m, 0, 4, "Bình Yên, Thạch Thất", 4, "Cân chuẩn, minh bạch.")
         };
 
         var reviewTimestamps = new Dictionary<Guid, DateTime>();
@@ -1249,7 +1249,7 @@ public sealed class DemoDataSeeder
 
         // Thêm 3 đơn kết thúc (Rejected, Cancelled, Expired) để hiển thị đa dạng trạng thái
         AddSyncedHandover(
-            DeterministicGuid("hnd_rejected"), "HND-DEMO-0010", CitizenId, RecyclerHl4Id,
+            DeterministicGuid("hnd_rejected"), "HND-DEMO-0010", DemoUserId, RecyclerHl4Id,
             HandoverStatus.Rejected, OrderStatus.Rejected,
             "Đại học Quốc Gia Hòa Lạc", 21.0055m, 105.5125m,
             utcNow.AddDays(-8), utcNow.AddDays(-7), null, null,
@@ -1257,15 +1257,15 @@ public sealed class DemoDataSeeder
             note: "Giấy báo cũ 2kg", cancelReason: "Khối lượng thấp hơn mức tối thiểu thu gom tận nơi (5kg).", cancelledBy: RecyclerHl4Id);
 
         AddSyncedHandover(
-            DeterministicGuid("hnd_cancelled"), "HND-DEMO-0011", CitizenId, RecyclerHl2Id,
+            DeterministicGuid("hnd_cancelled"), "HND-DEMO-0011", DemoUserId, RecyclerHl2Id,
             HandoverStatus.Cancelled, OrderStatus.Cancelled,
             "Khu CNC Hòa Lạc", 21.0140m, 105.5270m,
             utcNow.AddDays(-11), utcNow.AddDays(-10), null, null,
             plastic, 5.0m, null, 8_000m,
-            note: "Hẹn lịch cuối tuần", cancelReason: "Người dân thay đổi lịch công tác đột xuất.", cancelledBy: CitizenId);
+            note: "Hẹn lịch cuối tuần", cancelReason: "Người dân thay đổi lịch công tác đột xuất.", cancelledBy: DemoUserId);
 
         AddSyncedHandover(
-            DeterministicGuid("hnd_expired"), "HND-DEMO-0012", CitizenVipId, RecyclerHl3Id,
+            DeterministicGuid("hnd_expired"), "HND-DEMO-0012", DemoUserVipId, RecyclerHl3Id,
             HandoverStatus.Expired, OrderStatus.Expired,
             "Xã Tân Xã, Thạch Thất", 21.0211m, 105.5389m,
             utcNow.AddDays(-13), utcNow.AddDays(-12), null, null,
@@ -1273,8 +1273,8 @@ public sealed class DemoDataSeeder
             note: "Chai thủy tinh sạch");
 
         // D. 52 giao dịch Completed + 52 đánh giá hợp lệ (4.81 sao) cho recycler_pro (đủ chuẩn mua gói PRO live!)
-        var proReviewers = new[] { CitizenVipId }
-            .Concat(extraCitizens.Select(u => u.Id))
+        var proReviewers = new[] { DemoUserVipId }
+            .Concat(extraUsers.Select(u => u.Id))
             .ToArray();
         var proCats = new[] { plastic, metal, paper, cardboard };
         var proComments5 = new[]
@@ -1370,7 +1370,7 @@ public sealed class DemoDataSeeder
             var reqId = DeterministicGuid($"hnd_rec_std_{i}");
             var rcpId = DeterministicGuid($"rcp_rec_std_{i}");
             var rvwId = DeterministicGuid($"rvw_rec_std_{i}");
-            var reviewer = extraCitizens[i].Id;
+            var reviewer = extraUsers[i].Id;
             var createdAt = utcNow.AddDays(-5 - i);
             var completedAt = utcNow.AddDays(-4 - i);
             AddSyncedHandover(
@@ -1417,8 +1417,8 @@ public sealed class DemoDataSeeder
 
         // D2. Bổ sung 25 giao dịch Completed + 25 đánh giá thực tế cho 4 cơ sở Hòa Lạc còn lại (hl1..hl4)
         // và 15 giao dịch Completed + 15 đánh giá thực tế cho 2 cơ sở nội thành Hà Nội (hndd, hnhbt)
-        var hlReviewers = new[] { CitizenVipId }
-            .Concat(extraCitizens.Select(u => u.Id))
+        var hlReviewers = new[] { DemoUserVipId }
+            .Concat(extraUsers.Select(u => u.Id))
             .ToArray();
 
         var facilityReviewSpecs = new (
@@ -1719,13 +1719,13 @@ public sealed class DemoDataSeeder
         var complaintSpecs = new (string Key, string Code, ComplaintStatus Status, ComplaintCategory Cat, Guid Complainant, string Role, Guid Respondent, string Desc, string? Note, ComplaintResolutionOutcome? Outcome, int DaysAgo)[]
         {
             ("cmp_open", "CMP-DEMO-0001", ComplaintStatus.Open, ComplaintCategory.ScaleDiscrepancy,
-                extraCitizens[1].Id, "Citizen", RecyclerHl2Id,
+                extraUsers[1].Id, "User", RecyclerHl2Id,
                 "Khối lượng bìa carton thực tế cân tại nhà là 14kg nhưng biên nhận ghi nhận 11.5kg.", null, null, 2),
             ("cmp_inv", "CMP-DEMO-0002", ComplaintStatus.Investigating, ComplaintCategory.PaymentIssue,
-                extraCitizens[2].Id, "Citizen", RecyclerHl3Id,
+                extraUsers[2].Id, "User", RecyclerHl3Id,
                 "Đã xác nhận bàn giao 10kg kim loại nhưng chưa nhận đủ tiền chuyển khoản đối soát.", "Staff đang đối chiếu sao kê hai bên.", null, 4),
             ("cmp_res", "CMP-DEMO-0003", ComplaintStatus.Resolved, ComplaintCategory.NoShow,
-                extraCitizens[3].Id, "Citizen", RecyclerHl4Id,
+                extraUsers[3].Id, "User", RecyclerHl4Id,
                 "Cơ sở trễ hẹn 3 tiếng không thông báo trước trong khung giờ sáng.",
                 "Đã nhắc nhở đối tác và cộng 30 điểm thiện chí hỗ trợ người dân.", ComplaintResolutionOutcome.CompensateUser, 7)
         };
@@ -1819,14 +1819,14 @@ public sealed class DemoDataSeeder
 
         var scanSpecs = new (string Key, Guid? UserId, string Label, double Conf, bool Ood, int DaysAgo, string ImageUrl)[]
         {
-            ("scan_1", CitizenId, "plastic", 0.94, false, 9, "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80"),
-            ("scan_2", CitizenId, "metal", 0.91, false, 7, "https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&w=800&q=80"),
-            ("scan_3", CitizenId, "battery", 0.88, false, 5, "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80"),
-            ("scan_4", CitizenId, "unknown", 0.38, true, 3, "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"),
-            ("scan_5", CitizenVipId, "paper", 0.89, false, 6, "https://images.unsplash.com/photo-1589634749000-1e72ec00a13f?auto=format&fit=crop&w=800&q=80"),
-            ("scan_6", CitizenVipId, "glass", 0.86, false, 4, "https://images.unsplash.com/photo-1558640476-437a2b9438a2?auto=format&fit=crop&w=800&q=80"),
-            ("scan_7", CitizenVipId, "cardboard", 0.92, false, 2, "https://images.unsplash.com/photo-1595278069401-29ff344f6376?auto=format&fit=crop&w=800&q=80"),
-            ("scan_8", CitizenId, "plastic", 0.51, true, 1, "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=800&q=80")
+            ("scan_1", DemoUserId, "plastic", 0.94, false, 9, "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80"),
+            ("scan_2", DemoUserId, "metal", 0.91, false, 7, "https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&w=800&q=80"),
+            ("scan_3", DemoUserId, "battery", 0.88, false, 5, "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80"),
+            ("scan_4", DemoUserId, "unknown", 0.38, true, 3, "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"),
+            ("scan_5", DemoUserVipId, "paper", 0.89, false, 6, "https://images.unsplash.com/photo-1589634749000-1e72ec00a13f?auto=format&fit=crop&w=800&q=80"),
+            ("scan_6", DemoUserVipId, "glass", 0.86, false, 4, "https://images.unsplash.com/photo-1558640476-437a2b9438a2?auto=format&fit=crop&w=800&q=80"),
+            ("scan_7", DemoUserVipId, "cardboard", 0.92, false, 2, "https://images.unsplash.com/photo-1595278069401-29ff344f6376?auto=format&fit=crop&w=800&q=80"),
+            ("scan_8", DemoUserId, "plastic", 0.51, true, 1, "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=800&q=80")
         };
 
         var scans = new List<AiScanHistory>();
@@ -1964,7 +1964,7 @@ public sealed class DemoDataSeeder
             new AIFeedbackLog
             {
                 Id = DeterministicGuid("aifb_pending_1"),
-                UserId = CitizenId,
+                UserId = DemoUserId,
                 ScanId = DeterministicGuid("scan_4"),
                 ImageUrl = scans[3].ImageUrl,
                 ImageSha256 = scans[3].ImageSha256,
@@ -1979,7 +1979,7 @@ public sealed class DemoDataSeeder
             new AIFeedbackLog
             {
                 Id = DeterministicGuid("aifb_pending_2"),
-                UserId = CitizenId,
+                UserId = DemoUserId,
                 ScanId = DeterministicGuid("scan_8"),
                 ImageUrl = scans[7].ImageUrl,
                 ImageSha256 = scans[7].ImageSha256,
@@ -1994,7 +1994,7 @@ public sealed class DemoDataSeeder
             new AIFeedbackLog
             {
                 Id = DeterministicGuid("aifb_verified_1"),
-                UserId = CitizenId,
+                UserId = DemoUserId,
                 ScanId = DeterministicGuid("scan_1"),
                 ImageUrl = scans[0].ImageUrl,
                 ImageSha256 = scans[0].ImageSha256,
@@ -2014,7 +2014,7 @@ public sealed class DemoDataSeeder
             new AIFeedbackLog
             {
                 Id = DeterministicGuid("aifb_rejected_1"),
-                UserId = CitizenVipId,
+                UserId = DemoUserVipId,
                 ScanId = DeterministicGuid("scan_7"),
                 ImageUrl = scans[6].ImageUrl,
                 ImageSha256 = scans[6].ImageSha256,
@@ -2159,13 +2159,13 @@ public sealed class DemoDataSeeder
             Status = SubscriptionStatus.Expired
         });
 
-        // 3. citizen_vip: PREMIUM Active (22 ngày còn lại)
+        // 3. user_vip: PREMIUM Active (22 ngày còn lại)
         var vipOrderId = DeterministicGuid("srv_order_prem_vip");
         orders.Add(new ServiceOrder
         {
             Id = vipOrderId,
             OrderCode = "ORD-SEED-PREM-VIP1",
-            UserId = CitizenVipId,
+            UserId = DemoUserVipId,
             PackageId = CanonicalServicePackages.PremiumId,
             PackageCodeSnapshot = CanonicalServicePackages.PremiumCode,
             PackageNameSnapshot = "Premium (Tắt quảng cáo)",
@@ -2192,7 +2192,7 @@ public sealed class DemoDataSeeder
         subscriptions.Add(new UserSubscription
         {
             Id = DeterministicGuid("sub_prem_vip"),
-            UserId = CitizenVipId,
+            UserId = DemoUserVipId,
             PackageId = CanonicalServicePackages.PremiumId,
             SourceOrderId = vipOrderId,
             PackageCode = CanonicalServicePackages.PremiumCode,
@@ -2305,7 +2305,7 @@ public sealed class DemoDataSeeder
     private async Task EnsureGovernanceAttendancesModerationAuditAndNotificationsAsync(
         DateTime utcNow,
         DateOnly todayVn,
-        List<User> extraCitizens,
+        List<User> extraUsers,
         CancellationToken ct)
     {
         if (!await _db.StaffAttendances.AsNoTracking().AnyAsync(ct))
@@ -2356,7 +2356,7 @@ public sealed class DemoDataSeeder
 
         if (!await _db.AccountModerationLogs.AsNoTracking().AnyAsync(ct))
         {
-            var hl8 = extraCitizens.First(u => u.Username == "citizen_hl8");
+            var hl8 = extraUsers.First(u => u.Username == "user_hl8");
             _db.AccountModerationLogs.Add(new AccountModerationLog
             {
                 Id = DeterministicGuid("mod_log_1"),
@@ -2439,20 +2439,20 @@ public sealed class DemoDataSeeder
             _db.Notifications.AddRange(
                 new Notification
                 {
-                    Id = DeterministicGuid("notif_cit_1"),
-                    UserId = CitizenId,
+                    Id = DeterministicGuid("notif_usr_1"),
+                    UserId = DemoUserId,
                     Title = "Biên nhận thu gom mới cần xác nhận",
                     Message = "Cơ sở Vựa phế liệu EcoGreen Hòa Lạc đã cân thực tế 6.5 kg kim loại và lập biên nhận RCP-DEMO-0002.",
                     NotificationType = "TRANSACTION",
                     ReferenceType = "HandoverRequest",
-                    ReferenceId = DeterministicGuid("hnd_citizen_awaiting"),
+                    ReferenceId = DeterministicGuid("hnd_user_awaiting"),
                     IsRead = false,
                     CreatedAt = utcNow.AddHours(-2)
                 },
                 new Notification
                 {
-                    Id = DeterministicGuid("notif_cit_2"),
-                    UserId = CitizenId,
+                    Id = DeterministicGuid("notif_usr_2"),
+                    UserId = DemoUserId,
                     Title = "Báo lỗi AI đã được Staff kiểm duyệt",
                     Message = "Hình ảnh chai nhựa PET của bạn đã được xác nhận và bổ sung vào bộ dữ liệu huấn luyện v2.0.0.",
                     NotificationType = "AI_SCAN",
@@ -2468,7 +2468,7 @@ public sealed class DemoDataSeeder
                     Message = "Người dân tại Cổng chính ĐH FPT Hòa Lạc vừa gửi yêu cầu thu gom 8.5kg chai nhựa PET.",
                     NotificationType = "TRANSACTION",
                     ReferenceType = "HandoverRequest",
-                    ReferenceId = DeterministicGuid("hnd_citizen_pending"),
+                    ReferenceId = DeterministicGuid("hnd_user_pending"),
                     IsRead = false,
                     CreatedAt = utcNow.AddHours(-1)
                 },

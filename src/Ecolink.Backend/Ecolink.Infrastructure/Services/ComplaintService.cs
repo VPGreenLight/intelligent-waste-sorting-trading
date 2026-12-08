@@ -84,7 +84,7 @@ public class ComplaintService : IComplaintService
         Guid respondentId;
         if (handover.UserId == callerUserId)
         {
-            complainantRole = "Citizen";
+            complainantRole = "User";
             respondentId = handover.RecyclerId;
         }
         else if (handover.RecyclerId == callerUserId)

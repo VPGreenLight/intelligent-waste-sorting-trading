@@ -105,7 +105,7 @@ public class TransactionComplaintConfiguration : IEntityTypeConfiguration<Transa
         builder.Property(c => c.RequestId).HasColumnName("request_id").IsRequired();
         builder.Property(c => c.ReceiptId).HasColumnName("receipt_id");
         builder.Property(c => c.ComplainantId).HasColumnName("complainant_id").IsRequired();
-        builder.Property(c => c.ComplainantRole).HasColumnName("complainant_role").HasMaxLength(20).HasDefaultValue("Citizen").IsRequired();
+        builder.Property(c => c.ComplainantRole).HasColumnName("complainant_role").HasMaxLength(20).HasDefaultValue("User").IsRequired();
         builder.Property(c => c.RespondentId).HasColumnName("respondent_id").IsRequired();
         builder.Property(c => c.Category).HasColumnName("category").HasConversion<string>().HasMaxLength(40).IsRequired();
         builder.Property(c => c.Description).HasColumnName("description").IsRequired();

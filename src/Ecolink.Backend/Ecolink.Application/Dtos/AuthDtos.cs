@@ -4,7 +4,7 @@ using Ecolink.Domain.Enums;
 namespace Ecolink.Application.Dtos;
 
 /// <summary>
-/// DTO Đăng ký tài khoản Người dân (Citizen)
+/// DTO Đăng ký tài khoản Người dân (User)
 /// </summary>
 public class RegisterUserRequestDto
 {
@@ -32,7 +32,7 @@ public class RegisterUserRequestDto
 /// </summary>
 public class RegisterRequestDto : RegisterUserRequestDto
 {
-    public UserRole Role { get; set; } = UserRole.Citizen;
+    public UserRole Role { get; set; } = UserRole.User;
 }
 
 /// <summary>

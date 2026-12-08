@@ -31,7 +31,7 @@ public interface IAuditLogService
 }
 
 /// <summary>
-/// Dịch vụ kiểm duyệt tài khoản Citizen &amp; Recycler (UC S-06, S-07).
+/// Dịch vụ kiểm duyệt tài khoản User &amp; Recycler (UC S-06, S-07).
 /// </summary>
 public interface IAccountGovernanceService
 {

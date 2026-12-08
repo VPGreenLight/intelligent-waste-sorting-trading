@@ -4,7 +4,7 @@ using Ecolink.Application.Dtos;
 namespace Ecolink.Application.Validators;
 
 /// <summary>
-/// Validator cho DTO đăng ký tài khoản Người dân (Citizen)
+/// Validator cho DTO đăng ký tài khoản Người dân (User)
 /// </summary>
 public class RegisterUserRequestDtoValidator : AbstractValidator<RegisterUserRequestDto>
 {
