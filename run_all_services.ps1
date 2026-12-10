@@ -17,12 +17,11 @@ Write-Host "====================================================================
 Write-Host " 1. Python FastAPI AI Service  : http://localhost:8000" -ForegroundColor Cyan
 Write-Host " 2. ASP.NET Core Web API       : http://localhost:5000" -ForegroundColor Cyan
 Write-Host " 3. EcoLink Frontend Web (Vite): http://localhost:5173" -ForegroundColor Cyan
-Write-Host " 4. ngrok Backend Tunnel       : http://localhost:5000 -> *.ngrok-free.dev" -ForegroundColor Cyan
-Write-Host " 5. Cloudflare Frontend Tunnel : http://localhost:5173 -> *.trycloudflare.com" -ForegroundColor Cyan
+Write-Host " 4. Cloudflare Frontend Tunnel : http://localhost:5173 -> *.trycloudflare.com" -ForegroundColor Cyan
 Write-Host "==============================================================================" -ForegroundColor Green
 
 # 0. Docker check
-Write-Host "`n[0/5] Kiem tra ha tang CSDL Docker..." -ForegroundColor Yellow
+Write-Host "`n[0/4] Kiem tra ha tang CSDL Docker..." -ForegroundColor Yellow
 try {
     $null = docker ps 2>$null
     if ($LASTEXITCODE -eq 0) {
@@ -37,7 +36,7 @@ try {
 }
 
 # 1. Python AI Service
-Write-Host "`n[1/5] Kiem tra / Khoi chay AI Vision Service (Port 8000)..." -ForegroundColor Yellow
+Write-Host "`n[1/4] Kiem tra / Khoi chay AI Vision Service (Port 8000)..." -ForegroundColor Yellow
 $aiListening = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
 if ($aiListening) {
     Write-Host "  [+] AI Vision Service dang chay san tai cong 8000." -ForegroundColor Green
@@ -54,7 +53,7 @@ if ($aiListening) {
 }
 
 # 2. ASP.NET Core Web API
-Write-Host "`n[2/5] Kiem tra / Khoi chay ASP.NET Core Web API (Port 5000)..." -ForegroundColor Yellow
+Write-Host "`n[2/4] Kiem tra / Khoi chay ASP.NET Core Web API (Port 5000)..." -ForegroundColor Yellow
 $webListening = Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue
 if ($webListening) {
     Write-Host "  [+] ASP.NET Core Web API dang chay san tai cong 5000." -ForegroundColor Green
@@ -65,7 +64,7 @@ if ($webListening) {
 }
 
 # 3. EcoLink Frontend Web (Port 5173)
-Write-Host "`n[3/5] Kiem tra / Khoi chay EcoLink Frontend Web (Port 5173)..." -ForegroundColor Yellow
+Write-Host "`n[3/4] Kiem tra / Khoi chay EcoLink Frontend Web (Port 5173)..." -ForegroundColor Yellow
 $feListening = Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue
 if ($feListening) {
     Write-Host "  [+] Frontend Vite dang chay san tai cong 5173." -ForegroundColor Green
@@ -79,19 +78,8 @@ if ($feListening) {
     Write-Host "  [!] Khong tim thay thu muc '..\ecolink-web'. Vui long tu chay 'npm run dev' tai cong 5173." -ForegroundColor DarkYellow
 }
 
-# 4. ngrok Tunneling (Backend 5000)
-Write-Host "`n[4/5] Kiem tra / Mo ngrok Tunneling cho Backend (Port 5000)..." -ForegroundColor Yellow
-if (Get-Process -Name "ngrok" -ErrorAction SilentlyContinue) {
-    Write-Host "  [+] ngrok Backend Tunnel dang chay san." -ForegroundColor Green
-} elseif (Get-Command ngrok -ErrorAction SilentlyContinue) {
-    Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$Host.UI.RawUI.WindowTitle='EcoLink ngrok Tunnel (5000)'; ngrok http 5000"
-    Write-Host "  [+] Da mo tien trinh ngrok Backend Tunnel!" -ForegroundColor Green
-} else {
-    Write-Host "  [X] Khong tim thay lenh 'ngrok' trong PATH." -ForegroundColor Red
-}
-
-# 5. Cloudflare Quick Tunnel (Frontend 5173)
-Write-Host "`n[5/5] Kiem tra / Mo Cloudflare Quick Tunnel cho Frontend (Port 5173)..." -ForegroundColor Yellow
+# 4. Cloudflare Quick Tunnel (Frontend 5173)
+Write-Host "`n[4/4] Kiem tra / Mo Cloudflare Quick Tunnel cho Frontend (Port 5173)..." -ForegroundColor Yellow
 if (Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue) {
     Write-Host "  [+] Cloudflare Frontend Tunnel dang chay san." -ForegroundColor Green
 } elseif (Get-Command cloudflared -ErrorAction SilentlyContinue) {
@@ -105,7 +93,6 @@ if (Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue) {
 Write-Host "`n==============================================================================" -ForegroundColor Green
 Write-Host "  DA KHOI CHAY CAC DICH VU TRONG CAC CUA SO RIENG BIET!" -ForegroundColor Green
 Write-Host "  - EcoLink Frontend Web : http://localhost:5173 (kem link *.trycloudflare.com)" -ForegroundColor White
-Write-Host "  - Swagger Backend API  : http://localhost:5000/swagger (kem link *.ngrok-free.dev)" -ForegroundColor White
+Write-Host "  - Swagger Backend API  : http://localhost:5000/swagger" -ForegroundColor White
 Write-Host "  - Swagger AI Vision    : http://localhost:8000/docs" -ForegroundColor White
-Write-Host "  - ngrok Web Inspector  : http://localhost:4040" -ForegroundColor White
 Write-Host "==============================================================================" -ForegroundColor Green

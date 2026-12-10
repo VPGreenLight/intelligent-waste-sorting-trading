@@ -1,6 +1,7 @@
 ---
+trigger: glob
 description: Quy chuẩn thiết kế RESTful API và Viết Test Case cho EcoLink
-globs: ["src/Ecolink.Backend/**/*", "src/Ecolink.AiService/**/*", "documents/**/*"]
+globs: "src/Ecolink.Backend/**/*, src/Ecolink.AiService/**/*, documents/**/*"
 ---
 
 # Quy chuẩn Thiết kế API & Kiểm thử (API Design & Testing Rules)

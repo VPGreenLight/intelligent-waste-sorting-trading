@@ -1,6 +1,7 @@
 ---
+trigger: always_on
 description: Quy chuẩn Git Workflow, Commit tiếng Anh và Huấn luyện AI Service cho EcoLink
-globs: ["src/Ecolink.AiService/**/*", "**/*"]
+globs: "src/Ecolink.AiService/**/*, **/*"
 ---
 
 # Quy chuẩn Git Workflow & Phân hệ AI cho EcoLink

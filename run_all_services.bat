@@ -8,12 +8,13 @@ echo ===========================================================================
 echo   1. Python FastAPI AI Service   : http://localhost:8000
 echo   2. ASP.NET Core Web API        : http://localhost:5000
 echo   3. EcoLink Frontend Web [Vite] : https://localhost:5173
-echo   4. ngrok Backend + DB Tunnels  : http 5000 + tcp 5432 [Public API ^& DB]
-echo   5. Cloudflare Frontend Tunnel  : https://localhost:5173 - Public Web Tunnel
+echo   4. Cloudflare Frontend Tunnel  : https://localhost:5173 - Public Web Tunnel
 echo ==============================================================================
 echo.
 
 cd /d "%~dp0."
+set "ENABLE_DB_TUNNEL=0"
+if /I "%~1"=="--db-tunnel" set "ENABLE_DB_TUNNEL=1"
 
 :: Bo sung duong dan mac dinh cua cloudflared neu cua so hien tai chua nap PATH moi
 if exist "%ProgramFiles(x86)%\cloudflared\cloudflared.exe" set "PATH=%PATH%;%ProgramFiles(x86)%\cloudflared"
@@ -22,7 +23,7 @@ if exist "%ProgramFiles%\cloudflared\cloudflared.exe" set "PATH=%PATH%;%ProgramF
 :: ------------------------------------------------------------------------------
 :: BUOC 0: KIEM TRA DOCKER DESKTOP [PostgreSQL ecolink-db & Redis ecolink-redis]
 :: ------------------------------------------------------------------------------
-echo [0/5] Kiem tra Docker Desktop va khoi dong ecolink-db / ecolink-redis...
+echo [0/4] Kiem tra Docker Desktop va khoi dong ecolink-db / ecolink-redis...
 docker ps >nul 2>&1
 if %ERRORLEVEL% equ 0 goto DOCKER_OK
 echo   [!] Docker Desktop chua bat. Bo qua khoi dong container Docker.
@@ -51,7 +52,7 @@ echo.
 :: ------------------------------------------------------------------------------
 :: BUOC 1: KHOI CHAY AI VISION SERVICE [Port 8000]
 :: ------------------------------------------------------------------------------
-echo [1/5] Kiem tra / Khoi chay AI Vision Service tai cong 8000...
+echo [1/4] Kiem tra / Khoi chay AI Vision Service tai cong 8000...
 netstat -aon | findstr :8000 | findstr LISTENING >nul 2>&1
 if %ERRORLEVEL% equ 0 goto AI_RUNNING
 
@@ -69,7 +70,7 @@ echo.
 :: ------------------------------------------------------------------------------
 :: BUOC 2: KHOI CHAY CORE WEB API [Port 5000]
 :: ------------------------------------------------------------------------------
-echo [2/5] Kiem tra / Khoi chay ASP.NET Core Web API tai cong 5000...
+echo [2/4] Kiem tra / Khoi chay ASP.NET Core Web API tai cong 5000...
 netstat -aon | findstr :5000 | findstr LISTENING >nul 2>&1
 if %ERRORLEVEL% equ 0 goto API_RUNNING
 
@@ -87,7 +88,7 @@ echo.
 :: ------------------------------------------------------------------------------
 :: BUOC 3: KIEM TRA / KHOI CHAY FRONTEND VITE [Port 5173]
 :: ------------------------------------------------------------------------------
-echo [3/5] Kiem tra / Khoi chay EcoLink Frontend Web tai cong 5173...
+echo [3/4] Kiem tra / Khoi chay EcoLink Frontend Web tai cong 5173...
 netstat -aon | findstr :5173 | findstr LISTENING >nul 2>&1
 if %ERRORLEVEL% equ 0 goto FE_DONE
 
@@ -109,51 +110,9 @@ echo   [!] Khong tim thay thu muc ..\ecolink-web. Hay tu chay npm run dev truoc 
 echo.
 
 :: ------------------------------------------------------------------------------
-:: BUOC 4: KHOI CHAY NGROK MULTI-TUNNELS [HTTP 5000 + PostgreSQL TCP 5432]
+:: BUOC 4: KHOI CHAY CLOUDFLARE TUNNEL CHO FRONTEND [Port 5173]
 :: ------------------------------------------------------------------------------
-echo [4/5] Kiem tra / Khoi chay ngrok Tunnels [Backend HTTP 5000 + DB TCP 5432]...
-netstat -aon | findstr :4040 | findstr LISTENING >nul 2>&1
-if %ERRORLEVEL% equ 0 goto NGROK_RUNNING
-
-where ngrok >nul 2>&1
-if %ERRORLEVEL% neq 0 goto NGROK_MISSING
-
-set "NGROK_TUNNEL_CFG=%~dp0scripts\ngrok.tunnels.yml"
-set "NGROK_USER_CFG="
-if exist "%LOCALAPPDATA%\ngrok\ngrok.yml" set "NGROK_USER_CFG=%LOCALAPPDATA%\ngrok\ngrok.yml"
-if not defined NGROK_USER_CFG if exist "%USERPROFILE%\.ngrok2\ngrok.yml" set "NGROK_USER_CFG=%USERPROFILE%\.ngrok2\ngrok.yml"
-
-if not exist "%NGROK_TUNNEL_CFG%" goto NGROK_HTTP_ONLY
-if defined NGROK_USER_CFG goto NGROK_WITH_USER_CFG
-
-start "EcoLink ngrok Tunnels" cmd /k "title EcoLink ngrok Tunnels [HTTP 5000 + TCP 5432] && (ngrok start --all --config "%NGROK_TUNNEL_CFG%" || (echo [!] Khong mo duoc TCP 5432, fallback sang HTTP 5000... && ngrok http 5000))"
-echo   [+] Da mo ngrok Tunnels [ecolink_api HTTP 5000 + ecolink_db TCP 5432]!
-goto NGROK_AFTER
-
-:NGROK_WITH_USER_CFG
-start "EcoLink ngrok Tunnels" cmd /k "title EcoLink ngrok Tunnels [HTTP 5000 + TCP 5432] && (ngrok start --all --config "%NGROK_USER_CFG%" --config "%NGROK_TUNNEL_CFG%" || (echo [!] Khong mo duoc TCP 5432, fallback sang HTTP 5000... && ngrok http 5000))"
-echo   [+] Da mo ngrok Tunnels [ecolink_api HTTP 5000 + ecolink_db TCP 5432] trong 1 phien!
-goto NGROK_AFTER
-
-:NGROK_HTTP_ONLY
-start "EcoLink ngrok Tunnel" cmd /k "title EcoLink ngrok Tunnel && ngrok http 5000"
-echo   [+] Da khoi chay ngrok Backend Tunnel [HTTP 5000] trong cua so rieng!
-goto NGROK_AFTER
-
-:NGROK_RUNNING
-echo   [+] ngrok Tunnels dang chay san [Inspector cong 4040].
-goto NGROK_AFTER
-
-:NGROK_MISSING
-echo   [X] Khong tim thay lenh ngrok trong PATH he thong!
-
-:NGROK_AFTER
-echo.
-
-:: ------------------------------------------------------------------------------
-:: BUOC 5: KHOI CHAY CLOUDFLARE TUNNEL CHO FRONTEND [Port 5173]
-:: ------------------------------------------------------------------------------
-echo [5/5] Kiem tra / Khoi chay Cloudflare Quick Tunnel cho Frontend tai cong 5173...
+echo [4/4] Kiem tra / Khoi chay Cloudflare Quick Tunnel cho Frontend tai cong 5173...
 netstat -aon | findstr 127.0.0.1:2024 | findstr LISTENING >nul 2>&1
 if %ERRORLEVEL% equ 0 goto CF_RUNNING
 
@@ -172,16 +131,31 @@ goto CF_AFTER
 echo   [X] Khong tim thay lenh cloudflared! Cai dat bang: winget install Cloudflare.cloudflared
 
 :CF_AFTER
+if "%ENABLE_DB_TUNNEL%"=="1" (
+    echo.
+    echo [OPTIONAL] Khoi chay ngrok DB TCP Tunnel [Port 5432]...
+    netstat -aon | findstr :4040 | findstr LISTENING >nul 2>&1
+    if %ERRORLEVEL% equ 0 (
+        echo   [!] Cong 4040 dang co ngrok khac chay san ^(co the cua Quiz Host^). Bo qua DB tunnel de tranh xung dot.
+    ) else (
+        where ngrok >nul 2>&1
+        if %ERRORLEVEL% equ 0 (
+            start "EcoLink DB Tunnel" cmd /k "title EcoLink PostgreSQL Tunnel [TCP 5432] && ngrok tcp 5432"
+            echo   [+] Da mo ngrok DB Tunnel [TCP 5432]!
+        ) else (
+            echo   [X] Khong tim thay lenh ngrok trong PATH he thong!
+        )
+    )
+)
 echo.
 echo ==============================================================================
 echo   DA KHOI CHAY THANH CONG CAC DICH VU TRONG CAC CUA SO RIENG!
 echo ==============================================================================
 echo   - EcoLink Frontend Web : https://localhost:5173 [kem link *.trycloudflare.com]
-echo   - Swagger Backend API  : http://localhost:5000/swagger [kem link *.ngrok-free.dev]
-echo   - PostgreSQL DB Tunnel : ngrok tcp 5432 [xem host:port tai http://localhost:4040]
+echo   - Swagger Backend API  : http://localhost:5000/swagger
 echo   - Swagger AI Vision    : http://localhost:8000/docs
-echo   - ngrok Web Inspector  : http://localhost:4040
 echo ==============================================================================
+echo   - Neu can mo DB TCP 5432 qua ngrok, chay   : run_all_services.bat --db-tunnel
 echo   - Neu chi can chay Local [khong Tunnel], dung: run_local_services.bat
 echo   - De dung tat ca tien trinh tren, chay       : stop_all_services.bat
 echo ==============================================================================

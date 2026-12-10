@@ -58,4 +58,4 @@ appsettings.*.local.json
 
 # Scratch & Temporary Scripts
 scratch/
-
+.ua/

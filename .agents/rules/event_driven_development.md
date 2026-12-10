@@ -1,6 +1,7 @@
 ---
+trigger: glob
 description: Quy chuẩn thiết kế và lập trình Hướng sự kiện (Event-Driven Development) cho EcoLink
-globs: ["src/Ecolink.Backend/**/*", "src/Ecolink.AiService/**/*"]
+globs: "src/Ecolink.Backend/**/*, src/Ecolink.AiService/**/*"
 ---
 
 # Quy tắc Lập trình Hướng Sự Kiện (Event-Driven Guidelines) cho EcoLink

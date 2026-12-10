@@ -1,6 +1,7 @@
 ---
+trigger: glob
 description: Quy chuẩn Clean Architecture .NET và Thiết kế CSDL PostgreSQL PostGIS cho EcoLink
-globs: ["src/Ecolink.Backend/**/*", "documents/dbml.io", "documents/guideline/**/*"]
+globs: "src/Ecolink.Backend/**/*, documents/dbml.io, documents/guideline/**/*"
 ---
 
 # Quy chuẩn Kiến trúc .NET và Thiết kế Cơ sở Dữ liệu cho EcoLink
