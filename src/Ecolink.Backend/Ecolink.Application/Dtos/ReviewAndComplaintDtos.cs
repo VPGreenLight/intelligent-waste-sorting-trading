@@ -109,6 +109,9 @@ public class ComplaintSummaryDto
     public Guid RequestId { get; set; }
     public string RequestCode { get; set; } = string.Empty;
     public string HandoverStatus { get; set; } = string.Empty;
+    /// <summary>BeforeReceipt | BeforeConfirm | AfterConfirm</summary>
+    public string ComplaintStage { get; set; } = "AfterConfirm";
+    public bool WasReceiptConfirmedBeforeComplaint { get; set; }
     public Guid? ReceiptId { get; set; }
     public string? ReceiptCode { get; set; }
     public Guid ComplainantId { get; set; }

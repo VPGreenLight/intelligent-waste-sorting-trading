@@ -330,22 +330,37 @@ public class ReviewsAndComplaintsTests
         Assert.StartsWith("CMP-", data.Str("complaintCode"));
         Assert.Equal("Open", data.Str("status"));
         Assert.Equal("User", data.Str("complainantRole"));
+        Assert.Equal("AfterConfirm", data.Str("complaintStage"));
+        Assert.True(data.GetProperty("wasReceiptConfirmedBeforeComplaint").GetBoolean());
+        Assert.Equal("Disputed", data.Str("handoverStatus"));
         Assert.Single(data.GetProperty("evidencePhotoUrls").EnumerateArray());
     }
 
     // ITC-RVW-007
     [Fact]
-    public async Task RVW07_SubmitComplaint_BilateralByRecyclerAfterCompletion_SucceedsAndBlocksIncomplete()
+    public async Task RVW07_SubmitComplaint_BilateralRecycler_NoShowBeforeReceiptAndMisconductAfterCompletion()
     {
         var recycler = await CreateFreshVerifiedRecyclerAsync();
         var (citizenId, citizenToken) = await CreateFreshCitizenAsync();
         var acceptedId = await CreateAcceptedHandoverAsync(citizenToken, recycler.RecyclerId, recycler.Token);
 
-        (await ApiJson.PostAsync("/api/v1/complaints", new
+        var noShow = (await ApiJson.PostAsync("/api/v1/complaints", new
         {
             handoverRequestId = acceptedId,
             category = "NoShow",
             description = "Thử gửi khiếu nại khi biên nhận bàn giao chưa được xác nhận hoàn tất."
+        }, recycler.Token)).ShouldBe(201).Data();
+        Assert.Equal("BeforeReceipt", noShow.Str("complaintStage"));
+        Assert.Equal("Disputed", noShow.Str("handoverStatus"));
+
+        var pendingPayload = await HandoverHelper.PayloadAsync(recyclerId: recycler.RecyclerId, categoryCodes: new[] { "plastic" }, weight: 5m);
+        var pendingId = (await ApiJson.PostAsync(HandoverRoutes.Base, pendingPayload, citizenToken)).ShouldBe(201).Data()
+            .GetProperty("id").GetGuid();
+        (await ApiJson.PostAsync("/api/v1/complaints", new
+        {
+            handoverRequestId = pendingId,
+            category = "NoShow",
+            description = "Đơn đã bị từ chối nên không được nhận khiếu nại giao dịch."
         }, recycler.Token)).ShouldFailWith(400, "MSG-DSP-03");
 
         var completedId = await CreateCompletedHandoverAsync(citizenToken, recycler.RecyclerId, recycler.Token);
@@ -362,6 +377,9 @@ public class ReviewsAndComplaintsTests
         Assert.Equal(citizenId, data.GetProperty("respondentId").GetGuid());
         Assert.Equal("Misconduct", data.Str("category"));
         Assert.Equal("Open", data.Str("status"));
+        Assert.Equal("AfterConfirm", data.Str("complaintStage"));
+        Assert.True(data.GetProperty("wasReceiptConfirmedBeforeComplaint").GetBoolean());
+        Assert.Equal("Disputed", data.Str("handoverStatus"));
     }
 
     // ITC-RVW-008
@@ -390,6 +408,7 @@ public class ReviewsAndComplaintsTests
         Assert.Equal(JsonValueKind.Object, found.ValueKind);
         Assert.Equal("ScaleDiscrepancy", found.Str("category"));
         Assert.Equal("Disputed", found.Str("handoverStatus"));
+        Assert.Equal("BeforeConfirm", found.Str("complaintStage"));
     }
 
     // ITC-RVW-009
@@ -596,6 +615,7 @@ public class ReviewsAndComplaintsTests
 
         Assert.Equal("Resolved", resolveRes.Str("status"));
         Assert.Equal("Cancelled", resolveRes.Str("handoverStatus"));
+        Assert.Equal("AfterConfirm", resolveRes.Str("complaintStage"));
         Assert.False(resolveRes.GetProperty("pointsRevoked").GetBoolean());
         Assert.True(resolveRes.GetProperty("warningLogged").GetBoolean());
 
@@ -638,6 +658,7 @@ public class ReviewsAndComplaintsTests
 
         Assert.Equal("Resolved", resolved.Str("status"));
         Assert.Equal("Completed", resolved.Str("handoverStatus"));
+        Assert.Equal("BeforeConfirm", resolved.Str("complaintStage"));
 
         var meAfter = (await Api.GetAsync(Routes.Me, citizenToken)).ShouldBe(200);
         Assert.Equal(0, Api.Unwrap(meAfter.Body).GetProperty("currentGreenPoints").GetInt32());

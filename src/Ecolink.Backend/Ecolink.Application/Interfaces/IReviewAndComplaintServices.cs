@@ -42,6 +42,10 @@ public interface IReviewService
         CancellationToken ct = default);
 
     Task<List<TransactionReviewDto>> GetReportedReviewsForStaffAsync(CancellationToken ct = default);
+
+    Task<(decimal AverageRating, int TotalReviews)> RecalculateRecyclerRatingAsync(
+        Guid recyclerId,
+        CancellationToken ct = default);
 }
 
 /// <summary>

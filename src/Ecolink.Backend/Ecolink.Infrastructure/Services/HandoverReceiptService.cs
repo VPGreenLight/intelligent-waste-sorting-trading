@@ -252,7 +252,7 @@ public class HandoverReceiptService : IHandoverReceiptService
             _db.TransactionComplaints.Add(new TransactionComplaint
             {
                 Id = Guid.NewGuid(),
-                ComplaintCode = $"CMP-{dateTag}-{Random.Shared.Next(1000, 9999)}",
+                ComplaintCode = await GenerateUniqueComplaintCodeAsync(dateTag, ct),
                 RequestId = entity.Id,
                 ReceiptId = receipt.Id,
                 ComplainantId = userId,
@@ -825,6 +825,20 @@ public class HandoverReceiptService : IHandoverReceiptService
     /// Mã biên nhận lấy số từ sequence PostgreSQL (nextval là nguyên tử) nên hai yêu cầu đồng thời
     /// không bao giờ nhận cùng một số, và việc xóa bản ghi cũng không làm số bị dùng lại.
     /// </summary>
+    private async Task<string> GenerateUniqueComplaintCodeAsync(string dateTag, CancellationToken ct)
+    {
+        for (var i = 0; i < 12; i++)
+        {
+            var candidate = $"CMP-{dateTag}-{Random.Shared.Next(1000, 9999)}";
+            var exists = await _db.TransactionComplaints
+                .IgnoreQueryFilters()
+                .AnyAsync(c => c.ComplaintCode == candidate, ct);
+            if (!exists) return candidate;
+        }
+
+        return $"CMP-{dateTag}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+    }
+
     private async Task<string> GenerateCodeAsync(CancellationToken ct)
     {
         var year = DateTime.UtcNow.AddHours(7).ToString("yyyy", CultureInfo.InvariantCulture);

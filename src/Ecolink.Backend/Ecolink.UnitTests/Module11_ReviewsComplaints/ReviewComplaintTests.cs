@@ -11,6 +11,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Ecolink.UnitTests.Module11_ReviewsComplaints;
@@ -18,7 +19,7 @@ namespace Ecolink.UnitTests.Module11_ReviewsComplaints;
 /// <summary>
 /// Bộ kiểm thử đơn vị toàn diện cho Module M-11 / FE-10 (Module 12 trong bộ Report-5.1):
 /// Rating, Review &amp; Complaint Resolution (U-10, U-11, S-05).
-/// Chuẩn hóa 22 test cases (UTC001 -&gt; UTC022: 10 Normal, 8 Abnormal, 4 Boundary).
+/// Bao phủ UTC001 -&gt; UTC026: review, complaint lifecycle, dispute stages và phán quyết trọng tài.
 /// </summary>
 [Trait("Module", "Module11_ReviewsComplaints")]
 public class ReviewComplaintTests
@@ -406,14 +407,16 @@ public class ReviewComplaintTests
         complaint.EvidencePhotoUrls.Should().ContainSingle();
 
         var refreshedHandover = await db.HandoverRequests.FirstAsync(h => h.Id == ctx.Handover.Id);
-        refreshedHandover.Status.Should().Be(HandoverStatus.Completed);
+        refreshedHandover.Status.Should().Be(HandoverStatus.Disputed);
+        complaint.ComplaintStage.Should().Be("AfterConfirm");
+        complaint.WasReceiptConfirmedBeforeComplaint.Should().BeTrue();
     }
 
     [Fact]
     public async Task UTC007_SubmitComplaintAsync_BilateralRecyclerSubmitsNoShow_SetsComplainantRoleRecycler_Normal()
     {
         using var db = TestDbContextFactory.Create();
-        var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
+        var ctx = await SeedHandoverAsync(db, HandoverStatus.Accepted, withReceipt: false);
         var (_, complaintSvc, _) = CreateServices(db, ctx.RecyclerUser.Id, "Recycler");
 
         var complaint = await complaintSvc.SubmitComplaintAsync(ctx.RecyclerUser.Id, new SubmitComplaintRequest
@@ -428,6 +431,20 @@ public class ReviewComplaintTests
         complaint.RespondentId.Should().Be(ctx.Citizen.Id);
         complaint.Category.Should().Be("NoShow");
         complaint.Status.Should().Be("Open");
+        complaint.ComplaintStage.Should().Be("BeforeReceipt");
+        (await db.HandoverRequests.FirstAsync(h => h.Id == ctx.Handover.Id)).Status.Should().Be(HandoverStatus.Disputed);
+
+        using var db2 = TestDbContextFactory.Create();
+        var ctx2 = await SeedHandoverAsync(db2, HandoverStatus.Accepted, withReceipt: false);
+        var (_, cmpSvc2, _) = CreateServices(db2, ctx2.RecyclerUser.Id, "Recycler");
+        var invalidAct = () => cmpSvc2.SubmitComplaintAsync(ctx2.RecyclerUser.Id, new SubmitComplaintRequest
+        {
+            HandoverRequestId = ctx2.Handover.Id,
+            Category = "ScaleDiscrepancy",
+            Description = "Không thể phản ánh sai cân khi chưa lập biên nhận giao dịch."
+        });
+        var invalid = await invalidAct.Should().ThrowAsync<BusinessRuleException>();
+        invalid.Which.MessageCode.Should().Be("MSG-DSP-03");
     }
 
     [Fact]
@@ -543,6 +560,154 @@ public class ReviewComplaintTests
 
         var audit = await db.AuditLogs.FirstOrDefaultAsync(a => a.Action == "RESOLVE_COMPLAINT" && a.EntityId == created.ComplaintId.ToString());
         audit.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task UTC023_SubmitComplaintAsync_AwaitingConfirmation_DisputesBeforeConfirm_Normal()
+    {
+        using var db = TestDbContextFactory.Create();
+        var ctx = await SeedHandoverAsync(db, HandoverStatus.AwaitingConfirmation);
+        var (_, service, _) = CreateServices(db, ctx.Citizen.Id);
+
+        var complaint = await service.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
+        {
+            HandoverRequestId = ctx.Handover.Id,
+            Category = "ScaleDiscrepancy",
+            Description = "Biên nhận chưa được xác nhận và cần đối soát số cân thực tế."
+        });
+
+        complaint.ComplaintStage.Should().Be("BeforeConfirm");
+        complaint.WasReceiptConfirmedBeforeComplaint.Should().BeFalse();
+        (await db.HandoverRequests.FirstAsync(h => h.Id == ctx.Handover.Id)).Status.Should().Be(HandoverStatus.Disputed);
+    }
+
+    [Fact]
+    public async Task UTC024_ResolveComplaintAsync_Dismissed_RestoresSourceStage_Normal()
+    {
+        foreach (var (status, withReceipt, expected) in new[]
+        {
+            (HandoverStatus.Completed, true, HandoverStatus.Completed),
+            (HandoverStatus.AwaitingConfirmation, true, HandoverStatus.AwaitingConfirmation),
+            (HandoverStatus.Accepted, false, HandoverStatus.Accepted)
+        })
+        {
+            using var db = TestDbContextFactory.Create();
+            var ctx = await SeedHandoverAsync(db, status, withReceipt: withReceipt);
+            var (_, userService, _) = CreateServices(db, ctx.Citizen.Id);
+            var complaint = await userService.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
+            {
+                HandoverRequestId = ctx.Handover.Id,
+                Category = status == HandoverStatus.Accepted ? "NoShow" : "Other",
+                Description = "Đề nghị trọng tài xem xét tình huống phát sinh của giao dịch này."
+            });
+            var (_, staffService, _) = CreateServices(db, ctx.Staff.Id, "Staff");
+
+            await staffService.ResolveComplaintAsync(ctx.Staff.Id, complaint.ComplaintId, new ResolveComplaintRequest
+            {
+                ResolutionOutcome = "Dismissed",
+                ResolutionNote = "Đã xác minh hồ sơ và không có căn cứ chấp nhận yêu cầu."
+            });
+
+            (await db.HandoverRequests.FirstAsync(h => h.Id == ctx.Handover.Id)).Status.Should().Be(expected);
+        }
+    }
+
+    [Fact]
+    public async Task UTC025_ResolveComplaintAsync_NoReceipt_ConfirmBlockedAndUpholdCancels_Normal()
+    {
+        using var db = TestDbContextFactory.Create();
+        var ctx = await SeedHandoverAsync(db, HandoverStatus.Accepted, withReceipt: false);
+        var (_, userService, _) = CreateServices(db, ctx.RecyclerUser.Id, "Recycler");
+        var complaint = await userService.SubmitComplaintAsync(ctx.RecyclerUser.Id, new SubmitComplaintRequest
+        {
+            HandoverRequestId = ctx.Handover.Id,
+            Category = "NoShow",
+            Description = "Người bán không có mặt tại điểm hẹn đã thống nhất trước đó."
+        });
+        var (_, staffService, _) = CreateServices(db, ctx.Staff.Id, "Staff");
+
+        var confirm = () => staffService.ResolveComplaintAsync(ctx.Staff.Id, complaint.ComplaintId, new ResolveComplaintRequest
+        {
+            ResolutionOutcome = "ConfirmReceiptAsIs",
+            ResolutionNote = "Không thể xác nhận giao dịch chưa có biên nhận."
+        });
+        var exception = await confirm.Should().ThrowAsync<BusinessRuleException>();
+        exception.Which.RuleCode.Should().Be("BR-DSP-04");
+
+        await staffService.ResolveComplaintAsync(ctx.Staff.Id, complaint.ComplaintId, new ResolveComplaintRequest
+        {
+            ResolutionOutcome = "UpholdComplainant",
+            ResolutionNote = "Xác minh người bán vắng mặt tại điểm hẹn đã thống nhất."
+        });
+        (await db.HandoverRequests.FirstAsync(h => h.Id == ctx.Handover.Id)).Status.Should().Be(HandoverStatus.Cancelled);
+    }
+
+    [Fact]
+    public async Task UTC026_SubmitComplaintAsync_InvalidSourceRejectedAndCancelledReviewRemovedFromRating_Normal()
+    {
+        using var db = TestDbContextFactory.Create();
+        var invalidCtx = await SeedHandoverAsync(db, HandoverStatus.Pending, withReceipt: false);
+        var (_, invalidService, _) = CreateServices(db, invalidCtx.Citizen.Id);
+        var invalid = () => invalidService.SubmitComplaintAsync(invalidCtx.Citizen.Id, new SubmitComplaintRequest
+        {
+            HandoverRequestId = invalidCtx.Handover.Id,
+            Category = "Other",
+            Description = "Khiếu nại trên đơn chưa được chấp nhận hoặc lên lịch hẹn."
+        });
+        (await invalid.Should().ThrowAsync<BusinessRuleException>()).Which.MessageCode.Should().Be("MSG-DSP-03");
+
+        var ctx = await SeedHandoverAsync(db, HandoverStatus.Completed);
+        var (reviewService, userService, _) = CreateServices(db, ctx.Citizen.Id);
+        await reviewService.CreateReviewAsync(ctx.Citizen.Id, ctx.Handover.Id, new CreateReviewRequest { RatingStars = 1 });
+        var complaint = await userService.SubmitComplaintAsync(ctx.Citizen.Id, new SubmitComplaintRequest
+        {
+            HandoverRequestId = ctx.Handover.Id,
+            Category = "Misconduct",
+            Description = "Đề nghị xem xét hành vi sai phạm phát sinh sau khi giao dịch hoàn tất."
+        });
+        var (_, staffService, _) = CreateServices(db, ctx.Staff.Id, "Staff");
+        await staffService.ResolveComplaintAsync(ctx.Staff.Id, complaint.ComplaintId, new ResolveComplaintRequest
+        {
+            ResolutionOutcome = "CancelDisputedOrder",
+            ResolutionNote = "Đã xác minh sai phạm và hủy giao dịch cùng đánh giá phát sinh."
+        });
+
+        (await db.TransactionReviews.SingleAsync(r => r.RequestId == ctx.Handover.Id)).Status.Should().Be(ReviewStatus.Hidden);
+        var profile = await db.RecyclerProfiles.SingleAsync(p => p.UserId == ctx.RecyclerUser.Id);
+        profile.TotalReviews.Should().Be(0);
+        profile.AverageRating.Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task UTC027_HandoverReceiptDisputeAsync_CreatesUniqueBeforeConfirmComplaint_Normal()
+    {
+        using var db = TestDbContextFactory.Create();
+        var ctx = await SeedHandoverAsync(db, HandoverStatus.AwaitingConfirmation, receiptPoints: 0);
+        var receiptSvc = new HandoverReceiptService(
+            db,
+            new GamificationService(NullLogger<GamificationService>.Instance),
+            NullLogger<HandoverReceiptService>.Instance);
+
+        await receiptSvc.DisputeAsync(ctx.Citizen.Id, ctx.Handover.Id, new DisputeReceiptRequest
+        {
+            Reason = "Sai lệch số cân trên biên nhận cần được kiểm tra lại."
+        });
+
+        (await db.HandoverRequests.SingleAsync(h => h.Id == ctx.Handover.Id))
+            .Status.Should().Be(HandoverStatus.Disputed);
+
+        var (_, complaintSvc, _) = CreateServices(db, ctx.Citizen.Id, "User");
+        var complaints = await complaintSvc.GetMyComplaintsAsync(ctx.Citizen.Id, new MyComplaintFilterRequest
+        {
+            Role = "submitted",
+            PageSize = 50
+        });
+        var complaint = complaints.Items.Should().ContainSingle().Subject;
+
+        Regex.IsMatch(complaint.ComplaintCode, @"^CMP-\d{8}-(?:\d{4}|[A-F0-9]{6})$").Should().BeTrue();
+        complaint.ComplaintStage.Should().Be("BeforeConfirm");
+        (await db.TransactionComplaints.IgnoreQueryFilters()
+            .CountAsync(c => c.ComplaintCode == complaint.ComplaintCode)).Should().Be(1);
     }
 
     // ==================== 8 ABNORMAL CASES ====================

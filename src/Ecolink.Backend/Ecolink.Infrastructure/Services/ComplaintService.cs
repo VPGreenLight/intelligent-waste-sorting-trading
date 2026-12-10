@@ -100,38 +100,59 @@ public class ComplaintService : IComplaintService
                 "Chỉ người dân hoặc cơ sở thu mua trực tiếp tham gia đơn bàn giao mới có quyền gửi khiếu nại.");
         }
 
-        if (handover.Status != HandoverStatus.Completed)
+        var hasActiveComplaint = await _db.TransactionComplaints
+            .AnyAsync(c => c.RequestId == handover.Id &&
+                           (c.Status == ComplaintStatus.Open || c.Status == ComplaintStatus.Investigating),
+                ct);
+
+        if (hasActiveComplaint || handover.Status == HandoverStatus.Disputed)
         {
-            throw new BusinessRuleException(
+            throw new ConflictException(
                 "BR-DSP-01",
-                "MSG-DSP-03",
-                "Người dân và cơ sở thu mua chỉ được gửi khiếu nại sau khi biên nhận bàn giao đã được xác nhận hoàn tất.");
+                "MSG-DSP-04",
+                "Đã có một khiếu nại đang mở hoặc đang xử lý cho giao dịch này.");
         }
 
         var receipt = await _db.HandoverReceipts
             .AsNoTracking()
             .FirstOrDefaultAsync(r => r.RequestId == handover.Id, ct);
 
-        var timeAnchor = receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt;
+        DateTime timeAnchor;
+        switch (handover.Status)
+        {
+            case HandoverStatus.Accepted:
+            case HandoverStatus.Scheduled:
+                if (category is not (ComplaintCategory.NoShow or ComplaintCategory.Misconduct or ComplaintCategory.Other))
+                {
+                    throw new BusinessRuleException(
+                        "BR-DSP-02",
+                        "MSG-DSP-03",
+                        "Đơn chưa có biên nhận bàn giao nên chỉ tiếp nhận khiếu nại bùng hẹn (NoShow) hoặc hành vi vi phạm (Misconduct/Other).");
+                }
+                timeAnchor = handover.UpdatedAt;
+                break;
+
+            case HandoverStatus.AwaitingConfirmation:
+                timeAnchor = receipt?.CreatedAt ?? handover.UpdatedAt;
+                break;
+
+            case HandoverStatus.Completed:
+                timeAnchor = receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt;
+                break;
+
+            default:
+                throw new BusinessRuleException(
+                    "BR-DSP-01",
+                    "MSG-DSP-03",
+                    "Bạn chỉ có thể khiếu nại đơn ở trạng thái đã hẹn lịch (NoShow/vi phạm), đang chờ xác nhận biên nhận hoặc đã hoàn tất trong vòng 7 ngày.");
+        }
+
         if ((DateTime.UtcNow - timeAnchor) > TimeSpan.FromDays(ComplaintWindowDays))
         {
             throw new BusinessRuleException(
                 "BR-DSP-01",
                 "MSG-DSP-03",
                 "Bạn không thể khiếu nại giao dịch này nữa (quá thời hạn 7 ngày hoặc trạng thái không hợp lệ).");
-        }
-
-        var hasActiveComplaint = await _db.TransactionComplaints
-            .AnyAsync(c => c.RequestId == handover.Id &&
-                           (c.Status == ComplaintStatus.Open || c.Status == ComplaintStatus.Investigating),
-                ct);
-
-        if (hasActiveComplaint)
-        {
-            throw new ConflictException(
-                "BR-DSP-01",
-                "MSG-DSP-04",
-                "Đã có một khiếu nại đang mở hoặc đang xử lý cho giao dịch này.");
         }
 
         var normalizedUrls = (request.EvidencePhotoUrls ?? new List<string>())
@@ -158,6 +179,8 @@ public class ComplaintService : IComplaintService
             CreatedBy = callerUserId.ToString()
         };
 
+        handover.Status = HandoverStatus.Disputed;
+        handover.UpdatedAt = now;
         _db.TransactionComplaints.Add(complaint);
 
         try
@@ -455,9 +478,12 @@ public class ComplaintService : IComplaintService
 
         var pointsRevoked = false;
         var warningLogged = false;
+        var reviewHiddenOnCancel = false;
 
         if (handover != null)
         {
+            var confirmTimestamp = now > complaint.CreatedAt ? now : complaint.CreatedAt.AddTicks(1);
+
             switch (outcome)
             {
                 case ComplaintResolutionOutcome.CancelDisputedOrder:
@@ -487,18 +513,44 @@ public class ComplaintService : IComplaintService
                             treeProgress.UpdatedAt = now;
                         }
                     }
+
+                    // Ẩn đánh giá gắn kèm nếu giao dịch từng hoàn tất bị Trọng tài hủy bỏ toàn phần (T-05)
+                    var linkedReviews = await _db.TransactionReviews
+                        .Where(r => r.RequestId == handover.Id &&
+                                    (r.Status == ReviewStatus.Visible || r.Status == ReviewStatus.Reported))
+                        .ToListAsync(ct);
+                    if (linkedReviews.Count > 0)
+                    {
+                        foreach (var rv in linkedReviews)
+                        {
+                            rv.Status = ReviewStatus.Hidden;
+                            rv.ModeratedByStaffId = staffUserId;
+                            rv.ModeratedAt = now;
+                            rv.ModerationReason = $"Ẩn tự động do giao dịch bị hủy theo phán quyết {complaint.ComplaintCode}.";
+                            rv.UpdatedAt = now;
+                        }
+                        reviewHiddenOnCancel = true;
+                    }
                     break;
 
                 case ComplaintResolutionOutcome.ConfirmReceiptAsIs:
                 case ComplaintResolutionOutcome.CompensateUser:
+                    if (receipt == null)
+                    {
+                        throw new BusinessRuleException(
+                            "BR-DSP-04",
+                            "MSG-GEN-01",
+                            "Giao dịch chưa có biên nhận bàn giao, không thể áp dụng phán quyết công nhận hoặc bồi hoàn theo biên nhận.");
+                    }
+
                     if (handover.Status is HandoverStatus.Disputed or HandoverStatus.AwaitingConfirmation)
                     {
                         handover.Status = HandoverStatus.Completed;
                         handover.UpdatedAt = now;
 
-                        if (receipt != null && receipt.ConfirmedByUserAt == null)
+                        if (receipt.ConfirmedByUserAt == null)
                         {
-                            receipt.ConfirmedByUserAt = now;
+                            receipt.ConfirmedByUserAt = confirmTimestamp;
                             receipt.PointsAwarded = 0;
                             await _db.SaveChangesAsync(ct);
                             if (_pointsService != null)
@@ -521,20 +573,30 @@ public class ComplaintService : IComplaintService
                     break;
 
                 case ComplaintResolutionOutcome.UpholdComplainant:
-                    if (handover.Status == HandoverStatus.Disputed && receipt != null)
+                    if (handover.Status == HandoverStatus.Disputed)
                     {
-                        handover.Status = HandoverStatus.Completed;
-                        handover.UpdatedAt = now;
-                        if (receipt.ConfirmedByUserAt == null)
+                        if (receipt != null)
                         {
-                            receipt.ConfirmedByUserAt = now;
-                            receipt.PointsAwarded = 0;
-                            await _db.SaveChangesAsync(ct);
-                            if (_pointsService != null)
+                            handover.Status = HandoverStatus.Completed;
+                            handover.UpdatedAt = now;
+                            if (receipt.ConfirmedByUserAt == null)
                             {
-                                await _pointsService.AwardHandoverPointsAsync(receipt.Id, ct);
+                                receipt.ConfirmedByUserAt = confirmTimestamp;
+                                receipt.PointsAwarded = 0;
+                                await _db.SaveChangesAsync(ct);
+                                if (_pointsService != null)
+                                {
+                                    await _pointsService.AwardHandoverPointsAsync(receipt.Id, ct);
+                                }
+                                await HandoverTradeSyncHelper.SyncReceiptCompletionAsync(_db, receipt, ct);
                             }
-                            await HandoverTradeSyncHelper.SyncReceiptCompletionAsync(_db, receipt, ct);
+                        }
+                        else
+                        {
+                            // Đơn khiếu nại trước biên nhận (ví dụ NoShow ở Accepted/Scheduled) được chấp thuận -> kết thúc đơn Cancelled
+                            handover.Status = HandoverStatus.Cancelled;
+                            handover.CancelReason = $"[Trọng tài {complaint.ComplaintCode}] {cleanNote}";
+                            handover.UpdatedAt = now;
                         }
                     }
                     break;
@@ -594,6 +656,11 @@ public class ComplaintService : IComplaintService
         complaint.UpdatedAt = now;
 
         await _db.SaveChangesAsync(ct);
+
+        if (reviewHiddenOnCancel && handover != null)
+        {
+            await _reviewService.RecalculateRecyclerRatingAsync(handover.RecyclerId, ct);
+        }
 
         await _auditLogService.LogAsync(
             "RESOLVE_COMPLAINT",
@@ -746,6 +813,14 @@ public class ComplaintService : IComplaintService
         target.RequestId = c.RequestId;
         target.RequestCode = c.Request?.RequestCode ?? string.Empty;
         target.HandoverStatus = c.Request?.Status.ToString() ?? string.Empty;
+        var confirmedBeforeComplaint = c.Receipt?.ConfirmedByUserAt != null
+                                       && c.CreatedAt >= c.Receipt.ConfirmedByUserAt.Value;
+        target.WasReceiptConfirmedBeforeComplaint = confirmedBeforeComplaint;
+        target.ComplaintStage = (c.ReceiptId == null && c.Receipt == null)
+            ? "BeforeReceipt"
+            : confirmedBeforeComplaint
+                ? "AfterConfirm"
+                : "BeforeConfirm";
         target.ReceiptId = c.ReceiptId;
         target.ReceiptCode = c.Receipt?.ReceiptCode;
         target.ComplainantId = c.ComplainantId;
