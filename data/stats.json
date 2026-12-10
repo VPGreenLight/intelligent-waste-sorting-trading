@@ -1,19 +1,59 @@
 {
-  "total_scans": 767,
+  "total_scans": 772,
   "categories": {
-    "cardboard": 134,
+    "cardboard": 135,
     "metal": 12,
     "glass": 14,
-    "plastic": 39,
-    "paper": 106,
+    "plastic": 40,
+    "paper": 107,
     "trash": 4,
     "battery": 12,
     "biological": 2,
     "clothes": 10,
     "shoes": 3
   },
-  "ood_count": 448,
+  "ood_count": 450,
   "recent": [
+    {
+      "category": "plastic",
+      "confidence": 93.7,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 1332.58,
+      "timestamp": "2026-12-10 15:41:08"
+    },
+    {
+      "category": "paper",
+      "confidence": 83.2,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 231.71,
+      "timestamp": "2026-12-09 23:03:55"
+    },
+    {
+      "category": "cardboard",
+      "confidence": 80.4,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 252.8,
+      "timestamp": "2026-12-09 23:03:37"
+    },
+    {
+      "category": "cardboard",
+      "confidence": 56.1,
+      "is_ood": true,
+      "model": "yolo26_detect",
+      "latency_ms": 275.99,
+      "timestamp": "2026-12-09 23:03:28"
+    },
+    {
+      "category": "paper",
+      "confidence": 52.6,
+      "is_ood": true,
+      "model": "yolo26_detect",
+      "latency_ms": 2055.35,
+      "timestamp": "2026-12-09 23:03:17"
+    },
     {
       "category": "plastic",
       "confidence": 93.7,
@@ -173,47 +213,7 @@
       "model": "yolo26_detect",
       "latency_ms": 185.2,
       "timestamp": "2026-12-04 12:01:40"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 43.3,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 202.7,
-      "timestamp": "2026-12-04 12:01:39"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 68.3,
-      "is_ood": false,
-      "model": "yolo26_detect",
-      "latency_ms": 177.65,
-      "timestamp": "2026-12-04 12:01:39"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 58.8,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 177.66,
-      "timestamp": "2026-12-04 12:01:38"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 22.1,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 181.7,
-      "timestamp": "2026-12-04 12:01:37"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 26.6,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 192.24,
-      "timestamp": "2026-12-04 12:01:34"
     }
   ],
-  "avg_latency_ms": 630.47
+  "avg_latency_ms": 631.77
 }

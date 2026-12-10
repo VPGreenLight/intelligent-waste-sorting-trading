@@ -8,6 +8,7 @@ Thư mục này tổng hợp đầy đủ bộ tài liệu **AI Governance, Arch
 
 | Hạng mục | Tài liệu | Mục đích chính khi nộp & bảo vệ Hội đồng |
 | :--- | :--- | :--- |
+| **0. Bản tổng hợp Excel (All-in-One)** | [`EcoLink_AI_Governance_SEP490_G141.xlsx`](./EcoLink_AI_Governance_SEP490_G141.xlsx) | Bảng tính tổng hợp `9` sheets (`Overview`, `AIAS Policy`, `Usage Log`, `Quality Gates`, `STRIDE`, `AI Math & Q&A`, `4 ADRs`, `5 Transcripts`, `Defense Checklist`) sẵn sàng nộp & trình chiếu. |
 | **1. Nhật ký & Chính sách AI** | [`ai-log.md`](./ai-log.md) | Quy định sử dụng AI theo thang **AIAS 5 cấp độ**, bảng truy vết Git commits FE/BE/AI (`09/2026–12/2026`), thống kê cuối kỳ và cam kết chữ ký nhóm. |
 | **2. Chốt chặn Chất lượng** | [`quality-gates.md`](./quality-gates.md) | Kiểm soát chất lượng theo 2 hướng: quy trình SDLC (`.NET`, React/Vite, `1,135` Unit / `708` IT / `105` E2E) và runtime AI (`YOLO26 Two-Stage`, OOD `60%`, `Inactive` Rule Engine, `Sticky Split 70/20/10`). |
 | **3. Mô hình Mối đe dọa** | [`threat-model.md`](./threat-model.md) | Sơ đồ DFD với 4 Trust Boundaries + Ma trận **STRIDE (`T1–T8`)** ánh xạ tới mã nguồn bảo mật và test suites thực tế. |

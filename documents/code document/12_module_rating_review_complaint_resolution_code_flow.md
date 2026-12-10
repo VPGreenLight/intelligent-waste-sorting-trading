@@ -186,8 +186,8 @@ sequenceDiagram
 
     User->>CmpCtrl: POST /api/v1/complaints (SubmitComplaintRequest)
     CmpCtrl->>CmpSvc: SubmitComplaintAsync(userId, request)
-    CmpSvc->>DB: Check Completed + hạn 7 ngày (BR-DSP-01) + không trùng Open/Investigating
-    CmpSvc->>DB: Lưu TransactionComplaint(CMP-yyyyMMdd-xxxx, Open) + SyncHandoverToTradeOrderAsync
+    CmpSvc->>DB: Check source status/category by complaint stage + 7-day window after confirmation + no active duplicate (BR-DSP-01)
+    CmpSvc->>DB: Lưu TransactionComplaint(CMP-yyyyMMdd-xxxx, Open) + mark Handover Disputed + sync TradeOrder
     CmpCtrl-->>User: HTTP 201 ApiResponse(ComplaintDetailDto, "MSG-DSP-01")
 
     Staff->>StfCtrl: GET /api/v1/staff/complaints/{id}?claim=true
@@ -244,10 +244,10 @@ sequenceDiagram
    - Validate `SubmitComplaintRequestValidator` (`Description` 15..2000 ký tự, tối đa 5 URL hợp lệ).
    - `ComplaintService.SubmitComplaintAsync`:
      - Tải `HandoverRequest`. Xác định vai trò 2 chiều: nếu `callerUserId == handover.UserId` $\rightarrow$ `ComplainantRole = "User"`, `RespondentId = handover.RecyclerId`; nếu `callerUserId == handover.RecyclerId` $\rightarrow$ `ComplainantRole = "Recycler"`, `RespondentId = handover.UserId`; ngược lại ném `ForbiddenAccessException("BR-DSP-01", "MSG-ADM-04", ...)`.
-     - Kiểm tra `handover.Status == HandoverStatus.Completed` và trong cửa sổ `ComplaintWindowDays = 7` ngày kể từ `receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt`; vi phạm ném `BusinessRuleException("BR-DSP-01", "MSG-DSP-03", ...)`.
+     - Phân giai đoạn nguồn: `Accepted`/`Scheduled` chỉ nhận `NoShow`, `Misconduct`, `Other`; `AwaitingConfirmation` nhận mọi danh mục; `Completed` nhận mọi danh mục trong `ComplaintWindowDays = 7` ngày kể từ `receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt`. Trạng thái nguồn khác hoặc danh mục sai giai đoạn ném `BusinessRuleException("BR-DSP-01/02", "MSG-DSP-03", ...)`.
      - Kiểm tra chưa có khiếu nại `Open` / `Investigating` trên cùng `RequestId` (cộng thêm bắt `DbUpdateException` nếu đụng partial unique index `uq_transaction_complaints_active_request`) $\rightarrow$ vi phạm ném `ConflictException("BR-DSP-01", "MSG-DSP-04", ...)`.
      - Sinh mã duy nhất `CMP-{yyyyMMdd}-{4 digits}` theo giờ ICT (`+7h`).
-     - Lưu `TransactionComplaint`, đồng bộ thông điệp sang `TradeOrder` qua `HandoverTradeSyncHelper.SyncHandoverToTradeOrderAsync`, trả `201 Created` (`MSG-DSP-01`).
+     - Lưu `TransactionComplaint` kèm `ComplaintStage` suy ra từ receipt/timestamp; đặt `handover.Status = Disputed`, đồng bộ `TradeOrder` qua `HandoverTradeSyncHelper.SyncHandoverToTradeOrderAsync`, trả `201 Created` (`MSG-DSP-01`). `WasReceiptConfirmedBeforeComplaint` so sánh `ConfirmedByUserAt <= Complaint.CreatedAt`.
 3. **JSON mẫu trả về (`POST /api/v1/complaints`):**
 ```json
 {

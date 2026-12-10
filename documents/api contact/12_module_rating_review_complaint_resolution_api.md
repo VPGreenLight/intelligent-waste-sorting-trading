@@ -22,7 +22,9 @@
    * **Bất biến đánh giá (`BR-RVW-02`):** Không hỗ trợ `PUT`/`PATCH` chỉnh sửa điểm sao hay nhận xét sau khi đăng.
    * **Tự xóa & Kiểm duyệt (`BR-RVW-03`):** Tác giả được quyền xóa vĩnh viễn bài đánh giá của mình (`DELETE /api/v1/reviews/{reviewId}`); bên bị đánh giá (`Recycler`) và người ngoài bị chặn `403 Forbidden`. Tài khoản đã đăng nhập có thể báo cáo vi phạm (`POST /report`) để Staff `[HANDLE_COMPLAINT]` hoặc Admin xem xét ẩn (`Hide`) / khôi phục (`Restore`), tính lại tức thời `AverageRating` & `TotalReviews` vào bảng `recycler_profiles` cho `GeoMatchingService`.
 2. **Đường ống Khiếu nại 2 Chiều & Chống Trùng Mức PostgreSQL (`U-11`, `BR-DSP-01`, `BR-DSP-02`):**
-   * Hỗ trợ cả `User` lẫn `Recycler` gửi khiếu nại (`ScaleDiscrepancy`, `PaymentIssue`, `NoShow`, `Misconduct`, `Other`) trong thời hạn `7 ngày`, kèm `0..5` ảnh bằng chứng tải qua `POST /api/v1/complaints/upload-evidence` (`complaint-evidences`).
+   * Hỗ trợ khiếu nại theo 3 giai đoạn: `Accepted`/`Scheduled` trước biên nhận chỉ nhận `NoShow`, `Misconduct`, `Other`; `AwaitingConfirmation` nhận mọi danh mục; `Completed` nhận mọi danh mục trong `7 ngày` kể từ mốc xác nhận/hoàn tất. Đơn được chuyển `Disputed` khi mở phiếu để đóng băng giao dịch và chặn review mới.
+   * Response khiếu nại có thêm `complaintStage` (`BeforeReceipt` | `BeforeConfirm` | `AfterConfirm`) và `wasReceiptConfirmedBeforeComplaint` để phân biệt thời điểm xác nhận biên nhận so với thời điểm tạo phiếu; các trường này chỉ đọc và không yêu cầu migration.
+   * Kèm `0..5` ảnh bằng chứng tải qua `POST /api/v1/complaints/upload-evidence` (`complaint-evidences`).
    * Chỉ mục duy nhất có điều kiện `uq_transaction_complaints_active_request ON transaction_complaints (request_id) WHERE status IN ('Open', 'Investigating') AND is_deleted = FALSE` khóa cứng tối đa `1` phiếu khiếu nại đang hoạt động trên mỗi đơn bàn giao (`409 Conflict`, `MSG-DSP-04`).
    * Tự động hợp nhất từ [`HandoverReceiptService.DisputeAsync`](../../src/Ecolink.Backend/Ecolink.Infrastructure/Services/HandoverReceiptService.cs#L177-L265): khi người dân khiếu nại biên nhận ở trạng thái `AwaitingConfirmation`, hệ thống tự sinh phiếu `TransactionComplaint` (`ScaleDiscrepancy`, `Open`) đưa thẳng vào hàng đợi `S-05`.
 3. **Hồ sơ Trọng tài 360° & Phán quyết Đa phân hệ (`S-05`, `BR-DSP-04`, `BR-DSP-06`, `BR-GAM-01`, `BR-GAM-03`, `BR-ADM-05`):**
@@ -103,9 +105,9 @@
     ]
   }
   ```
-* **Validation & Rules:** `category` $\in \{\text{ScaleDiscrepancy}, \text{PaymentIssue}, \text{NoShow}, \text{Misconduct}, \text{Other}\}$; `description` `15..2000` ký tự; `evidencePhotoUrls` tối đa `5` URL HTTP/HTTPS (`BR-DSP-02`). Hạn `7 ngày` (`BR-DSP-01`).
+* **Validation & Rules:** `category` $\in \{\text{ScaleDiscrepancy}, \text{PaymentIssue}, \text{NoShow}, \text{Misconduct}, \text{Other}\}$; `description` `15..2000` ký tự; `evidencePhotoUrls` tối đa `5` URL HTTP/HTTPS (`BR-DSP-02`). `Accepted`/`Scheduled` chỉ nhận `NoShow`, `Misconduct`, `Other`; `AwaitingConfirmation` nhận mọi danh mục; `Completed` nhận mọi danh mục trong `7 ngày` (`BR-DSP-01`). Khi tạo phiếu thành công, `HandoverRequest` và `TradeOrder` được đồng bộ sang `Disputed`.
 * **Responses:**
-  * `201 Created` (`MSG-DSP-01`): `ComplaintDetailDto` (`complaintCode = "CMP-yyyyMMdd-XXXX"`, `status = "Open"`).
+  * `201 Created` (`MSG-DSP-01`): `ComplaintDetailDto` (`complaintCode = "CMP-yyyyMMdd-XXXX"`, `status = "Open"`, `complaintStage`, `wasReceiptConfirmedBeforeComplaint`, `handoverStatus = "Disputed"`).
   * `400 Bad Request` (`MSG-DSP-03`): Quá `7 ngày` hoặc trạng thái đơn không cho phép.
   * `403 Forbidden` (`MSG-ADM-04`): Người gọi không phải `User` hay `Recycler` của đơn.
   * `409 Conflict` (`MSG-DSP-04`): Đơn đã có phiếu khiếu nại `Open` hoặc `Investigating`.

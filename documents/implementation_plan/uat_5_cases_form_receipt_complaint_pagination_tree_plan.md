@@ -91,7 +91,7 @@ Kiểm tra trực tiếp ô nhập khối lượng cân thực tế tại [`recy
 | STT | Ràng buộc | Điều kiện kỹ thuật chính xác trong Code | Mã lỗi & Phản hồi khi vi phạm |
 | :-: | :--- | :--- | :--- |
 | **1** | **Đúng chủ thể đơn (`BR-DSP-01`)** | `callerUserId` phải trùng `handover.UserId` hoặc `handover.RecyclerId`. | `403 Forbidden` (`MSG-ADM-04`) |
-| **2** | **Trạng thái đơn & Nhóm nguyên nhân hợp lệ (`BR-DSP-01`)** | • Đơn `Accepted`, `Scheduled`, `AwaitingConfirmation`, `Disputed`, `Completed`: được chọn **cả 5 nhóm** (`ScaleDiscrepancy`, `PaymentIssue`, `NoShow`, `Misconduct`, `Other`).<br>• Đơn `Cancelled` (*Đã hủy*): **CHỈ** được chọn **`NoShow`** hoặc **`Misconduct`**.<br>• Đơn `Pending` hoặc `Negotiating`: **không được khiếu nại**. | `400 Bad Request` (`MSG-DSP-03`) |
+| **2** | **Trạng thái đơn & Nhóm nguyên nhân hợp lệ (`BR-DSP-01`)** | • Đơn `Accepted`/`Scheduled` trước biên nhận: chỉ chọn `NoShow`, `Misconduct`, `Other`.<br>• Đơn `AwaitingConfirmation`: chọn mọi nhóm hợp lệ.<br>• Đơn `Completed`: chọn mọi nhóm trong 7 ngày từ mốc xác nhận/hoàn tất.<br>• Đơn `Pending`, `Negotiating`, `Rejected`, `Cancelled`, `Expired`, `Disputed`: không nhận phiếu mới. Phiếu hợp lệ chuyển đơn sang `Disputed`. | `400 Bad Request` (`MSG-DSP-03`) |
 | **3** | **Thời hạn `7 ngày` (`ComplaintWindowDays = 7`)** | Tính `DateTime.UtcNow - (receipt?.ConfirmedByUserAt ?? handover.ActualHandoverAt ?? handover.UpdatedAt) <= 7 days`. Quá 7 ngày hệ thống từ chối. | `400 Bad Request` (`MSG-DSP-03`) |
 | **4** | **Mỗi đơn tối đa `1` khiếu nại đang xử lý** | Kiểm tra tồn tại `Status == Open \|\| Investigating` (kèm Unique Partial Index `uq_transaction_complaints_active_request` ở PostgreSQL). Chỉ khiếu nại tiếp được khi phiếu cũ đã đóng (`Resolved` / `Dismissed`). | `409 Conflict` (`MSG-DSP-04`) |
 | **5** | **Định dạng mô tả & Bằng chứng (`BR-DSP-02`)** | • `Category`: 1 trong 5 giá trị `ScaleDiscrepancy`, `PaymentIssue`, `NoShow`, `Misconduct`, `Other`.<br>• `Description`: không rỗng, sau `Trim()` dài **`15` – `2000` ký tự**.<br>• `EvidencePhotoUrls`: tùy chọn (không bắt buộc ảnh), tối đa **`5` ảnh** (`.jpg/.jpeg/.png/.webp`, mỗi file upload tối đa `10 MB`). | `400 Bad Request` (`MSG-GEN-01`) |
@@ -113,11 +113,11 @@ Rà soát [`recycler/Requests.tsx`](file:///c:/Projects/EcoLink/ecolink-web/src/
 ### 3.2. Phương án triển khai
 1. **Tại [`recycler/Requests.tsx`](file:///c:/Projects/EcoLink/ecolink-web/src/pages/recycler/Requests.tsx):**
    - Mở nút **`Khiếu nại / Báo sự cố`** cho cả trạng thái `"collected"` (`AwaitingConfirmation`) kèm nhãn rõ ràng (`Xem biên nhận` thay cho `Tạo biên nhận` khi đã phát hành biên nhận).
-   - Khi mở form khiếu nại trên một đơn `complaintOrder`, nếu đơn ở trạng thái `"broken"` (`Cancelled`), **chỉ hiển thị đúng 2 nhóm hợp lệ** (`NoShow`, `Misconduct`) kèm ghi chú quy định `BR-DSP-01`; với các đơn đủ điều kiện khác hiển thị đủ 5 nhóm.
+   - Khi mở form khiếu nại trên `Accepted/Scheduled`, chỉ hiển thị `NoShow`, `Misconduct`, `Other`; với `AwaitingConfirmation` và `Completed` hiển thị đủ 5 nhóm hợp lệ.
    - Bổ sung khung tóm tắt **Khiếu nại giao dịch của tôi** (`fetchMyComplaints`) kèm thông báo rõ các ràng buộc (hạn 7 ngày, tối đa 1 phiếu đang xử lý/đơn, mô tả >= 15 ký tự).
 2. **Tại [`Feedback.tsx`](file:///c:/Projects/EcoLink/ecolink-web/src/pages/Feedback.tsx):**
-   - Lọc danh sách đơn trong dropdown `Đính kèm đơn bàn giao tranh chấp` theo đúng trạng thái hợp lệ (bỏ `Pending` / `Negotiating`).
-   - Khi chọn đơn `Cancelled`/`broken`, tự động lọc nhóm nguyên nhân chỉ còn `NoShow` & `Misconduct` và tự động reset `backendCategory` nếu đang chọn giá trị không hợp lệ.
+   - Lọc dropdown khiếu nại gồm các đơn `Accepted/Scheduled`, `AwaitingConfirmation`, `Completed` trong 7 ngày; danh sách review tiếp tục chỉ lấy đơn `Completed`.
+   - Tự động lọc danh mục theo giai đoạn: trước biên nhận chỉ `NoShow`, `Misconduct`, `Other`; các giai đoạn còn lại đủ 5 loại, đồng thời reset danh mục không còn hợp lệ.
    - Nếu người dùng đã đăng nhập (`hasLiveBackendAuth()`) và chọn loại `"complaint"` có đơn khả dụng nhưng chưa chọn đơn, cảnh báo rõ sự khác biệt giữa *Khiếu nại đơn giao dịch (gửi Staff S-05)* vs *Góp ý vận hành chung*.
 
 ---
