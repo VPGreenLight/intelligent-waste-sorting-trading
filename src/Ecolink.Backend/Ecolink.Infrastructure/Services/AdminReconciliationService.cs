@@ -48,7 +48,8 @@ public class AdminReconciliationService : IAdminReconciliationService
             TotalMatchedRevenueVnd = orders
                 .Where(o => o.OrderStatus == ServiceOrderStatus.Paid)
                 .Sum(o => o.ExpectedAmountVnd),
-            PendingOrdersCount = orders.Count(o => o.OrderStatus == ServiceOrderStatus.Pending),
+            PendingOrdersCount = orders.Count(o => o.OrderStatus == ServiceOrderStatus.Pending
+                                                   && o.ReconciliationStatus == ReconciliationStatus.Pending),
             OpenAnomaliesCount = orders.Count(o => o.ReconciliationStatus is ReconciliationStatus.Underpaid
                                                         or ReconciliationStatus.Overpaid
                                                         or ReconciliationStatus.LateTransfer)
@@ -58,7 +59,7 @@ public class AdminReconciliationService : IAdminReconciliationService
                                 or nameof(ReconciliationStatus.Overpaid)
                                 or nameof(ReconciliationStatus.LateTransfer)
                                 or nameof(ReconciliationStatus.UnmatchedReference))
-                .Sum(i => i.DiscrepancyVnd),
+                .Sum(i => Math.Abs(i.DiscrepancyVnd)),
             TotalRefundedVnd = orders
                 .Where(o => o.OrderStatus == ServiceOrderStatus.Refunded || o.ReconciliationStatus == ReconciliationStatus.Refunded)
                 .Sum(o => o.PaidAmountVnd ?? o.ExpectedAmountVnd)

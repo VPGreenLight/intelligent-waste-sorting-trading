@@ -414,6 +414,7 @@ public partial class PaymentService : IPaymentService
 
         order.OrderStatus = ServiceOrderStatus.Cancelled;
         order.PaymentStatus = ServicePaymentStatus.Failed;
+        order.ReconciliationStatus = ReconciliationStatus.Cancelled;
         order.AnomalyNote = string.IsNullOrWhiteSpace(reason) ? order.AnomalyNote : reason.Trim();
         order.UpdatedAt = DateTime.UtcNow;
         order.UpdatedBy = currentUserId.ToString();

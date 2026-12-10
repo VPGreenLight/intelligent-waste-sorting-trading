@@ -108,7 +108,8 @@ public enum ReconciliationStatus
     LateTransfer = 5,
     UnmatchedReference = 6,
     Resolved = 7,
-    Refunded = 8
+    Refunded = 8,
+    Cancelled = 9
 }
 
 public enum PaymentAnomalyType

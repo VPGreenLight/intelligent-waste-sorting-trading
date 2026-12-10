@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Encodings.Web;
 using Ecolink.Application.Dtos;
 using Ecolink.Application.Interfaces;
 using Ecolink.Domain.Entities;
@@ -28,7 +29,10 @@ public class BlogPostService : IBlogPostService
     private static readonly SemaphoreSlim DefaultSeedLock = new(1, 1);
     private static readonly string[] AllowedImageExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
     private static readonly Regex TagRegex = new(@"^[\p{L}\p{N}][\p{L}\p{N} \-]{0,28}[\p{L}\p{N}]$", RegexOptions.Compiled);
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     private readonly ApplicationDbContext _db;
     private readonly ILogger<BlogPostService> _logger;
@@ -451,13 +455,20 @@ public class BlogPostService : IBlogPostService
             if (_db.Database.IsRelational())
             {
                 // Tags lưu dạng mảng JSON ["a","b"] nên khớp nguyên thẻ bằng cách bao trong dấu nháy kép
-                var tagPattern = "%\"" + EscapeLike(tag.Trim()) + "\"%";
-                rows = rows.Where(r => EF.Functions.ILike(r.Post.Tags, tagPattern));
+                var trimmedTag = tag.Trim();
+                var escapedTag = JsonSerializer.Serialize(trimmedTag).Trim('"');
+                var rawPattern = "%\"" + EscapeLike(trimmedTag) + "\"%";
+                var escapedPattern = "%\"" + EscapeLike(escapedTag) + "\"%";
+                rows = rows.Where(r => EF.Functions.ILike(r.Post.Tags, rawPattern)
+                                       || EF.Functions.ILike(r.Post.Tags, escapedPattern));
             }
             else
             {
-                var quotedTag = "\"" + tag.Trim() + "\"";
-                rows = rows.Where(r => r.Post.Tags.Contains(quotedTag, StringComparison.OrdinalIgnoreCase));
+                var trimmedTag = tag.Trim();
+                var quotedTag = "\"" + trimmedTag + "\"";
+                var escapedTag = "\"" + JsonSerializer.Serialize(trimmedTag).Trim('"') + "\"";
+                rows = rows.Where(r => r.Post.Tags.Contains(quotedTag, StringComparison.OrdinalIgnoreCase)
+                                       || r.Post.Tags.Contains(escapedTag, StringComparison.OrdinalIgnoreCase));
             }
         }
 
