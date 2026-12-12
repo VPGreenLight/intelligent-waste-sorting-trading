@@ -963,10 +963,10 @@
    </ss:Row>
    <ss:Row ss:Height="54">
     <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryLabel"><ss:Data ss:Type="String">Notes</ss:Data></ss:Cell>
-    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeft"><ss:Data ss:Type="String">Release v2.1 covering all 14 Modules (710 Integration TCs across 28 xUnit classes + 2 regression TCs for BUG-E2E-01, BUG-E2E-03) + 12 cross-module security scenarios (SecurityTest, non-overlapping). Round 1: 699 Passed, 11 Failed -&gt; Round 2: 710/710 Passed (100.00%).</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeft"><ss:Data ss:Type="String">Release v2.1 covering all 14 Modules (708 Integration TCs across 28 xUnit classes + 2 regression TCs for BUG-E2E-01, BUG-E2E-03) + 12 cross-module security scenarios (SecurityTest, non-overlapping). Round 1: 697 Passed, 11 Failed -&gt; Round 2: 708/708 Passed (100.00%).</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Index="7" ss:Height="24">
-    <ss:Cell ss:MergeAcross="8" ss:StyleID="SectionHeader"><ss:Data ss:Type="String">Integration Test Statistics Table (14 Modules — Total 710 Executed Test Cases)</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="8" ss:StyleID="SectionHeader"><ss:Data ss:Type="String">Integration Test Statistics Table (14 Modules — Total 708 Executed Test Cases)</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="28">
     <ss:Cell ss:StyleID="TableHeader"><ss:Data ss:Type="String">No</ss:Data></ss:Cell>
@@ -1061,11 +1061,11 @@
    <ss:Row ss:Height="50">
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">9</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="LinkCell" ss:HRef="#'M15_Governance'!A1"><ss:Data ss:Type="String">M15_Governance</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
-    <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">09_integration_test_account_staff_system_governance_analytics.md / GovernanceTests, NotificationTests</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="50">
@@ -1120,12 +1120,12 @@
    </ss:Row>
    <ss:Row ss:Height="24">
     <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryLabel"><ss:Data ss:Type="String">Sub total (14 Modules)</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">710</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="String">708</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">710</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="String">708</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
-    <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryValueBold"><ss:Data ss:Type="Number">710</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">Round 1: 699/710 (11 Failed) -&gt; Round 2: 100.00% Passed</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryValueBold"><ss:Data ss:Type="String">708</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">Round 1: 697/708 (11 Failed) -&gt; Round 2: 100.00% Passed</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="26">
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Ref</ss:Data></ss:Cell>
@@ -1139,11 +1139,11 @@
    </ss:Row>
    <ss:Row ss:Height="22">
     <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryLabel"><ss:Data ss:Type="String">Test coverage</ss:Data></ss:Cell>
-    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">100.00% (710 / 710 Integration Test Cases Executed across 14 Modules)</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">100.00% (708 / 708 Integration Test Cases Executed across 14 Modules)</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="22">
     <ss:Cell ss:MergeAcross="1" ss:StyleID="SummaryLabel"><ss:Data ss:Type="String">Test successful coverage</ss:Data></ss:Cell>
-    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">100.00% (710 / 710 Passed at Round 2; Round 1: 699/710 = 98.45% with 11 defects from INC-2026-HND-01, GEO-02, DB-03, DI-05 &amp; BUG-E2E-01, BUG-E2E-03)</ss:Data></ss:Cell>
+    <ss:Cell ss:MergeAcross="6" ss:StyleID="SummaryValueLeftBold"><ss:Data ss:Type="String">100.00% (708 / 708 Passed at Round 2; Round 1: 697/708 = 98.45% with 11 defects from INC-2026-HND-01, GEO-02, DB-03, DI-05 &amp; BUG-E2E-01, BUG-E2E-03)</ss:Data></ss:Cell>
    </ss:Row>
   </ss:Table>
  </ss:Worksheet>
@@ -7456,7 +7456,7 @@
    </ss:Row>
    <ss:Row ss:Height="20">
     <ss:Cell ss:StyleID="SummaryLabel"><ss:Data ss:Type="String">Number of TCs</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:MergeAcross="2" ss:StyleID="SummaryValue"><ss:Data ss:Type="String" /></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="20">
@@ -7468,14 +7468,14 @@
    </ss:Row>
    <ss:Row ss:Height="20">
     <ss:Cell ss:StyleID="SummaryLabelItalic"><ss:Data ss:Type="String">Round 1</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">19</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">17</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">1</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="20">
     <ss:Cell ss:StyleID="SummaryLabelItalic"><ss:Data ss:Type="String">Round 2</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
@@ -7484,7 +7484,7 @@
     <ss:Cell ss:StyleID="SummaryLabelItalic"><ss:Data ss:Type="String">Round 3</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">20</ss:Data></ss:Cell>
+    <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">18</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="SummaryValue"><ss:Data ss:Type="Number">0</ss:Data></ss:Cell>
    </ss:Row>
 
@@ -7715,40 +7715,6 @@
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Pending</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">N/A</ss:Data></ss:Cell>
     <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">[GovernanceTests.GOV14_AdminStaff_StatusToggleAndSelfLockGuard_BrAdm03]</ss:Data></ss:Cell>
-   </ss:Row>
-   <ss:Row ss:Height="24">
-    <ss:Cell ss:MergeAcross="9" ss:StyleID="MethodRow"><ss:Data ss:Type="String">Function 9.4: UTC+7 Shift Attendance Check-in &amp; Staff Attendance Reports (S-11)</ss:Data></ss:Cell>
-   </ss:Row>
-   <ss:Row ss:Height="92">
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">ITC-GOV-015</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">Verify Staff shift start check-in (POST /api/v1/staff/attendance/check-in), separating wallet currentGreenPoints = 0 (BR-GAM-08), and blocking a 2nd check-in on the same day (BR-GAM-09).</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">1. Using new staffToken, call POST /api/v1/staff/attendance/check-in.
-2. Check GET /api/v1/auth/me and GET /api/v1/staff/attendance/me.
-3. Call POST /api/v1/staff/attendance/check-in a 2nd time on the same day.</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellItalic"><ss:Data ss:Type="String">- Step 1: 201 Created, checkedInToday = true, pointsEarnedToday = 10, currentStreakDay = 1.
-- Step 2: currentGreenPoints = 0 (BR-GAM-08), checkedInToday = true.
-- Step 3: 400 Bad Request (BR-GAM-09).</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellItalic"><ss:Data ss:Type="String">Newly created Staff has not checked in today.</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Passed</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Passed</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Pending</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">N/A</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">[GovernanceTests.GOV15_StaffAttendance_CheckInAwardsShiftPointsOncePerDay_IsolatesCitizenWallet_BrGam09]</ss:Data></ss:Cell>
-   </ss:Row>
-   <ss:Row ss:Height="92">
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">ITC-GOV-016</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">Verify Staff shift end check-out (POST /api/v1/staff/attendance/check-out) and Admin reviewing attendance report (GET /api/v1/admin/staff/attendance).</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">1. Newly created Staff calls POST /api/v1/staff/attendance/check-in.
-2. Call POST /api/v1/staff/attendance/check-out with shiftNote.
-3. Admin calls GET /api/v1/admin/staff/attendance?staffId={staffId}.</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellItalic"><ss:Data ss:Type="String">- Step 2: 200 OK, checkedOutToday = true, saves todayShiftNote.
-- Step 3: 200 OK, items contains 1 record matching staffCode and shiftNote.</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellItalic"><ss:Data ss:Type="String">Newly created Staff has already checked in today.</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Passed</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Passed</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">Pending</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCellCenter"><ss:Data ss:Type="String">N/A</ss:Data></ss:Cell>
-    <ss:Cell ss:StyleID="DataCell"><ss:Data ss:Type="String">[GovernanceTests.GOV16_StaffAttendance_CheckOutAndAdminAttendanceReport_PersistsShiftRecord]</ss:Data></ss:Cell>
    </ss:Row>
    <ss:Row ss:Height="24">
     <ss:Cell ss:MergeAcross="9" ss:StyleID="MethodRow"><ss:Data ss:Type="String">Function 9.5: System Notification Inbox REST API (/api/v1/notifications — SU-04)</ss:Data></ss:Cell>

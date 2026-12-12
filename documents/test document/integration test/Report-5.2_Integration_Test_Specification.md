@@ -125,9 +125,9 @@
 | **Project Name** | Intelligent Waste Sorting and Trading Platform (EcoLink) | **Creator** | Hoàng Thắng Nguyễn, Nguyen Thanh Luan (K18 HL), Giang Nguyễn Đức |
 | **Project Code** | `SEP490_G141` | **Reviewer/Approver** | GVHD / Hội đồng Chấm Đồ án SEP490 |
 | **Document Code** | `SEP490_G141_Integration_Test_Report_v2.1` | **Issue Date** | `2026-12-11` |
-| **Notes** | Release v2.1 bao phủ đầy đủ 14 Modules (**710 Integration TCs** qua `28` xUnit classes + `2` regression TCs cho `BUG-E2E-01`, `BUG-E2E-03`) + `12` kịch bản truy vết bảo mật chéo (`SecurityTest`, không cộng trùng). **Round 1:** `699 Passed, 11 Failed` (`INC-2026-HND-01, GEO-02, DB-03, DI-05, BUG-E2E-01, BUG-E2E-03`) $\rightarrow$ **Round 2:** **`710/710 Passed (100.00%)`**. | | |
+| **Notes** | Release v2.1 bao phủ đầy đủ 14 Modules (**708 Integration TCs** qua `28` xUnit classes + `2` regression TCs cho `BUG-E2E-01`, `BUG-E2E-03`; đã gỡ bỏ 2 ca điểm danh Staff `ITC-GOV-015..016`) + `12` kịch bản truy vết bảo mật chéo (`SecurityTest`, không cộng trùng). **Round 1:** `697 Passed, 11 Failed` (`INC-2026-HND-01, GEO-02, DB-03, DI-05, BUG-E2E-01, BUG-E2E-03`) $\rightarrow$ **Round 2:** **`708/708 Passed (100.00%)`**. | | |
 
-### Bảng Thống kê Kết quả Integration Test (14 Modules — Tổng 710 Test Cases)
+### Bảng Thống kê Kết quả Integration Test (14 Modules — Tổng 708 Test Cases)
 
 | No | Module code | Test Classes (`EcoLink.ApiTests.*`) | Passed (R1) | Failed (R1) | Passed (R2) | Failed (R2) | Pending (R3) | Number of test cases | Đặc tả Chi tiết |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -139,17 +139,17 @@
 | **6** | `M06_Handover` | `HandoverTests` | 65 | 1 | **66** | 0 | 66 | **66** | [`06_integration_test_handover_request_management.md`](./06_integration_test_handover_request_management.md) |
 | **7** | `M07_Receipt` | `ReceiptTests` | 52 | 0 | **52** | 0 | 52 | **52** | [`07_integration_test_handover_completion_and_transaction_receipt.md`](./07_integration_test_handover_completion_and_transaction_receipt.md) |
 | **8** | `M08_Negotiation` | `NegotiationChatTests` | 16 | 0 | **16** | 0 | 16 | **16** | [`08_integration_test_in_app_realtime_negotiation_chatbox.md`](./08_integration_test_in_app_realtime_negotiation_chatbox.md) |
-| **9** | `M15_Governance` | `GovernanceTests`, `NotificationTests` | 19 | 1 | **20** | 0 | 20 | **20** | [`09_integration_test_account_staff_system_governance_analytics.md`](./09_integration_test_account_staff_system_governance_analytics.md) |
+| **9** | `M15_Governance` | `GovernanceTests`, `NotificationTests` | 17 | 1 | **18** | 0 | 18 | **18** | [`09_integration_test_account_staff_system_governance_analytics.md`](./09_integration_test_account_staff_system_governance_analytics.md) |
 | **10** | `M12_ServicePackages` | `ServicePackageTests` | 15 | 2 | **17** | 0 | 17 | **17** | [`10_integration_test_in_system_service_packages_vietqr.md`](./10_integration_test_in_system_service_packages_vietqr.md) |
 | **11** | `M13_AiCuration` | `AiCurationTests` | 15 | 1 | **16** | 0 | 16 | **16** | [`11_integration_test_ai_misclassification_feedback_dataset_curation.md`](./11_integration_test_ai_misclassification_feedback_dataset_curation.md) |
 | **12** | `M11_ReviewsComplaints` | `ReviewsAndComplaintsTests` | 15 | 1 | **16** | 0 | 16 | **16** | [`12_integration_test_rating_review_complaint_resolution.md`](./12_integration_test_rating_review_complaint_resolution.md) |
 | **13** | `M10_Gamification` | `GamAccessTests`, `GamWalletTests`, `GamHandoverPointsTests`, `GamCheckinTests`, `GamConfigTests`, `GamEcoFactTests`, `GamTreeTests`, `GamGiftInventoryTests`, `GamRedeemTests`, `GamificationCanonicalAndLeaderboardCyclesTests` | 153 | 0 | **153** | 0 | 153 | **153** | [`13_integration_test_gamification_and_rewards.md`](./13_integration_test_gamification_and_rewards.md) |
 | **14** | `M14_BlogContent` | `BlogAccessTests`, `BlogStaffTests`, `BlogAdminTests`, `BlogPublicTests`, `BlogCanonicalRoutesAndMediaUploadTests` | 87 | 1 | **88** | 0 | 88 | **88** | [`14_integration_test_blog_and_content_management.md`](./14_integration_test_blog_and_content_management.md) |
-| | **Sub total (Executed xUnit ApiTests)** | **14 Modules / 28 Classes** | **699** | **11** | **710** | **0** | **710** | **710** | **Round 1: 699/710 (11 Failed) $\rightarrow$ Round 2: 100.00% Passed** |
+| | **Sub total (Executed xUnit ApiTests)** | **14 Modules / 28 Classes** | **697** | **11** | **708** | **0** | **708** | **708** | **Round 1: 697/708 (11 Failed) $\rightarrow$ Round 2: 100.00% Passed** |
 | *Ref* | `SecurityTest` *(Truy vết chéo — không cộng trùng)* | *Cross-Module OWASP Matrix* | *12* | *0* | *12* | *0* | *12* | *(12)* | [`integration_test_security.md`](./integration_test_security.md) |
 
-- **Test coverage:** **`100.00 %`** (`710 / 710` Integration Test Cases Executed across 14 Modules)
-- **Test successful coverage:** **`100.00 %`** (`710 / 710` Passed at Round 2; Round 1 đạt `699/710 = 98.45%` với `11` defect thuộc `INC-2026-HND-01, GEO-02, DB-03, DI-05` và `BUG-E2E-01, BUG-E2E-03`)
+- **Test coverage:** **`100.00 %`** (`708 / 708` Integration Test Cases Executed across 14 Modules)
+- **Test successful coverage:** **`100.00 %`** (`708 / 708` Passed at Round 2; Round 1 đạt `697/708 = 98.45%` với `11` defect thuộc `INC-2026-HND-01, GEO-02, DB-03, DI-05` và `BUG-E2E-01, BUG-E2E-03`)
 
 ---
 
@@ -787,16 +787,16 @@
 
 | Feature | `Quản trị Tài khoản, Nhân sự, Hệ thống, Thông báo & Phân tích (M15_Governance)` | | | |
 | :--- | :--- | :---: | :---: | :---: |
-| **Test requirement** | Kiểm thử tích hợp HTTP End-to-End phân hệ Quản trị Tài khoản, Nhân sự, Thống kê & Thông báo (M-15 / A-01..A-04, S-06, S-07, S-11, SU-04) qua 2 lớp kiểm thử EcoLink.ApiTests/GovernanceTests.cs (16 TCs) và NotificationTests.cs (4 TCs) = 20 test cases: kiểm soát vai trò Admin (401/403), KPI tổng hợp & biểu đồ, xuất CSV/XLSX che PII (BR-ADM-06) & AuditLog (BR-ADM-05), tra cứu/khóa/vô hiệu hóa mềm tài khoản ngoài (BR-ADM-03, BR-ADM-04), khởi tạo Staff 0 quyền (BR-ADM-01), cấp/thu hồi 7 quyền RBAC xóa cache tức thời (BR-ADM-02), chống tự khóa Admin, điểm danh ca trực UTC+7 (BR-GAM-08, BR-GAM-09) và hộp thư thông báo hệ thống (/api/v1/notifications). | | | |
-| **Number of TCs** | **20** | | | |
+| **Test requirement** | Kiểm thử tích hợp HTTP End-to-End phân hệ Quản trị Tài khoản, Nhân sự, Thống kê & Thông báo (M-15 / A-01..A-04, S-06, S-07, SU-04) qua 2 lớp kiểm thử EcoLink.ApiTests/GovernanceTests.cs (14 TCs) và NotificationTests.cs (4 TCs) = 18 test cases: kiểm soát vai trò Admin (401/403), KPI tổng hợp & biểu đồ, xuất CSV/XLSX che PII (BR-ADM-06) & AuditLog (BR-ADM-05), tra cứu/khóa/vô hiệu hóa mềm tài khoản ngoài (BR-ADM-03, BR-ADM-04), khởi tạo Staff 0 quyền (BR-ADM-01), cấp/thu hồi 7 quyền RBAC xóa cache tức thời (BR-ADM-02), chống tự khóa Admin và hộp thư thông báo hệ thống (/api/v1/notifications). | | | |
+| **Number of TCs** | **18** | | | |
 | **Testing Round** | **Passed** | **Failed** | **Pending** | **N/A** |
-| *Round 1* | 19 | 1 | 0 | 0 |
-| *Round 2* | 20 | 0 | 0 | 0 |
-| *Round 3* | 0 | 0 | 20 | 0 |
+| *Round 1* | 17 | 1 | 0 | 0 |
+| *Round 2* | 18 | 0 | 0 | 0 |
+| *Round 3* | 0 | 0 | 18 | 0 |
 
 ---
 
-## 2. Integration Test Case Specification (`ITC-GOV-001` $\rightarrow$ `ITC-GOV-020` — Toàn bộ 20 Executed Test Cases)
+## 2. Integration Test Case Specification (`ITC-GOV-001` $\rightarrow$ `ITC-GOV-020` — 18 Executed Test Cases)
 
 | Test Case ID | Test Case Description | Test Case Procedure | Expected Results | Pre-conditions | Round 1 | Round 2 | Round 3 | Defect IDs | Note |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -817,10 +817,7 @@
 | **ITC-GOV-012** | Kiểm tra `Admin` cập nhật thông tin hồ sơ & đặt lại mật khẩu tạm thời cho nhân viên (`PUT /api/v1/admin/staff/{id}`) và nhân viên đăng nhập được ngay bằng mật khẩu mới. | 1. Tạo nhân viên mới với mật khẩu `"OldPass@123"`.<br>2. `Admin` gọi `PUT /api/v1/admin/staff/{staffId}` cập nhật `fullName`, `phoneNumber`, `department`, `position` và `resetTemporaryPassword = "NewPass@2026!"`.<br>3. Nhân viên gọi `POST /api/v1/auth/login` với mật khẩu mới. | - Bước 2: `200 OK`, `fullName = "QA Staff Updated"`.<br>- Bước 3: đăng nhập thành công `200 OK` và nhận được `accessToken`. | Đã có tài khoản Staff mới tạo. | Passed | Passed | Pending | N/A | [GovernanceTests.GOV12_AdminStaff_UpdateProfileAndResetPassword_AllowsLoginWithNewPassword] |
 | **ITC-GOV-013** | Kiểm tra danh mục 7 quyền (`GET /permissions/catalog`) và phân quyền động (`PUT /staff/{id}/permissions`): chuẩn hóa alias `"account.manage"`, xóa cache tức thời không cần đăng nhập lại (`BR-ADM-02`). | 1. `Admin` gọi `GET /api/v1/admin/permissions/catalog` (`7` quyền).<br>2. Tạo Staff mới (`0` quyền, `staffToken`) và gọi `GET /api/v1/staff/accounts` (`403 MSG-ADM-04`).<br>3. `Admin` gọi `PUT /staff/{id}/permissions` cấp `["account.manage", "REVIEW_AI"]`, sau đó dùng lại `staffToken` cũ gọi `/staff/accounts`.<br>4. `Admin` thu hồi về `[]` và dùng lại `staffToken` gọi `/staff/accounts`. | - Bước 1: `200 OK`, đủ `7` mã quyền.<br>- Bước 2: `403 MSG-ADM-04`.<br>- Bước 3: `200 OK` (`MSG-ADM-01`), `assignedPermissions.Length = 2`, `staffToken` vào được `/staff/accounts` (`200 OK`).<br>- Bước 4: `staffToken` lập tức bị chặn `403 Forbidden`. | Đã đăng nhập `Admin` và khởi tạo Staff mới. | Passed | Passed | Pending | N/A | [GovernanceTests.GOV13_AdminPermissions_CatalogAndDynamicRbacUpdate_AppliesImmediatelyWithoutRelogin_BrAdm02] |
 | **ITC-GOV-014** | Kiểm tra chặn `Admin` tự khóa chính tài khoản của mình (`403`) và chuyển đổi trạng thái `Suspended`/`Active` của Staff khóa/mở phiên ngay lập tức (`PATCH /api/v1/admin/staff/{id}/status`). | 1. `Admin` gửi `PATCH /api/v1/admin/staff/{adminId}/status` với `status = "Suspended"` (`403`).<br>2. Tạo Staff mới (`staffToken`), `Admin` khóa Staff sang `Suspended` (`200 MSG-ADM-03`) rồi kiểm tra `GET /auth/me` bằng `staffToken` (`403`).<br>3. `Admin` mở lại `Active` và kiểm tra lại `/auth/me` (`200`). | - Bước 1: bị chặn `403 Forbidden`.<br>- Bước 2: `200 OK` (`MSG-ADM-03`), `staffToken` bị chặn `403`.<br>- Bước 3: `200 OK`, `staffToken` truy cập lại `/auth/me` thành công (`200 OK`). | Đã đăng nhập `Admin` và có tài khoản Staff. | Passed | Passed | Pending | N/A | [GovernanceTests.GOV14_AdminStaff_StatusToggleAndSelfLockGuard_BrAdm03] |
-| **Function 9.4: Điểm danh ca trực UTC+7 & Báo cáo chuyên cần Staff (S-11)** | | | | | | | | | |
-| **ITC-GOV-015** | Kiểm tra Staff điểm danh đầu ca (`POST /api/v1/staff/attendance/check-in`), tách biệt ví `currentGreenPoints = 0` (`BR-GAM-08`) và chặn điểm danh lần 2 cùng ngày (`BR-GAM-09`). | 1. Dùng `staffToken` mới gọi `POST /api/v1/staff/attendance/check-in`.<br>2. Kiểm tra `GET /api/v1/auth/me` và `GET /api/v1/staff/attendance/me`.<br>3. Gọi lại `POST /api/v1/staff/attendance/check-in` lần thứ 2 trong ngày. | - Bước 1: `201 Created`, `checkedInToday = true`, `pointsEarnedToday = 10`, `currentStreakDay = 1`.<br>- Bước 2: `currentGreenPoints = 0` (`BR-GAM-08`), `checkedInToday = true`.<br>- Bước 3: `400 Bad Request` (`BR-GAM-09`). | Staff mới tạo chưa điểm danh hôm nay. | Passed | Passed | Pending | N/A | [GovernanceTests.GOV15_StaffAttendance_CheckInAwardsShiftPointsOncePerDay_IsolatesCitizenWallet_BrGam09] |
-| **ITC-GOV-016** | Kiểm tra Staff kết thúc ca (`POST /api/v1/staff/attendance/check-out`) và `Admin` đối soát báo cáo chuyên cần (`GET /api/v1/admin/staff/attendance`). | 1. Staff mới tạo gọi `POST /api/v1/staff/attendance/check-in`.<br>2. Gọi `POST /api/v1/staff/attendance/check-out` kèm `shiftNote`.<br>3. `Admin` gọi `GET /api/v1/admin/staff/attendance?staffId={staffId}`. | - Bước 2: `200 OK`, `checkedOutToday = true`, lưu `todayShiftNote`.<br>- Bước 3: `200 OK`, `items` có `1` bản ghi khớp `staffCode` và `shiftNote`. | Staff mới tạo đã thực hiện check-in trong ngày. | Passed | Passed | Pending | N/A | [GovernanceTests.GOV16_StaffAttendance_CheckOutAndAdminAttendanceReport_PersistsShiftRecord] |
-| **Function 9.5: Hộp thư Thông báo Hệ thống REST API (/api/v1/notifications — SU-04)** | | | | | | | | | |
+| **Function 9.4: Hộp thư Thông báo Hệ thống REST API (/api/v1/notifications — SU-04)** | | | | | | | | | |
 | **ITC-GOV-017** | Kiểm tra chặn truy cập ẩn danh tới hộp thư thông báo hệ thống (`GET /api/v1/notifications`). | 1. Gửi `GET /api/v1/notifications` không đính kèm Bearer token. | - HTTP Status `401 Unauthorized`. | Hệ thống `Ecolink.WebApi` đang hoạt động. | Passed | Passed | Pending | N/A | [NotificationTests.NTF01_GetNotifications_Unauthenticated_Returns401] |
 | **ITC-GOV-018** | Kiểm tra người dùng đã đăng nhập (`Citizen`) lấy danh sách thông báo phân trang kèm bộ đếm `unreadCount`. | 1. Đăng nhập tài khoản `citizen`.<br>2. Gửi `GET /api/v1/notifications` kèm token. | - HTTP Status `200 OK`, `success = true`, `messageCode = "MSG-NTF-LIST-OK"`.<br>- `data.items` là mảng JSON và `data.unreadCount >= 0`. | Tài khoản `citizen` hợp lệ. | Passed | Passed | Pending | N/A | [NotificationTests.NTF02_GetNotifications_CitizenToken_ReturnsPagedEnvelopeWithUnreadCount] |
 | **ITC-GOV-019** | Kiểm tra đánh dấu đã đọc một thông báo không tồn tại (`PATCH /api/v1/notifications/{missingId}/read`) trả về `404 Not Found`. | 1. Sinh `missingId = Guid.NewGuid()`.<br>2. Dùng token `citizen` gửi `PATCH /api/v1/notifications/{missingId}/read`. | - HTTP Status `404 Not Found`. | Tài khoản `citizen` đã đăng nhập. | Passed | Passed | Pending | N/A | [NotificationTests.NTF03_MarkNotificationRead_NonExistentId_Returns404] |
