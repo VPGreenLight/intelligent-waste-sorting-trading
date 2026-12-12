@@ -7,8 +7,8 @@
 | Field | Value | Field | Value |
 | :--- | :--- | :--- | :--- |
 | **Project Name** | Intelligent Waste Sorting and Trading Platform (EcoLink) | **Creator** | Hoàng Thắng Nguyễn, Nguyen Thanh Luan (K18 HL), Giang Nguyễn Đức |
-| **Project Code** | `SEP490_G141` | **Issue Date** | `2026-12-04` |
-| **Document Code** | `SEP490_G141_Integration_Test_Report_v2.0` | **Version** | `2.0` |
+| **Project Code** | `SEP490_G141` | **Issue Date** | `2026-12-11` |
+| **Document Code** | `SEP490_G141_Integration_Test_Report_v2.1` | **Version** | `2.1` |
 
 ### Record of Change
 
@@ -25,6 +25,7 @@
 | `2026-11-20` | `1.6` | Module 02 (`STT 025–031`) & System Notifications (`M-15`) | **A** | Bổ sung lịch sử quét, quản trị Rule Engine & `NotificationTests.cs` (`4` TCs). | `02_integration_test_ai_classification_and_rule_engine.md, 09_integration_test_account_staff_system_governance_analytics.md` |
 | `2026-11-27` | `1.8` | Representative Integration Test Sync (180 TCs) & Defect Traceability | **M** | Chuẩn hóa và truy vết 4 nhóm sự cố Round 1 (`INC-2026-HND-01`, `GEO-02`, `DB-03`, `DI-05`) trên bộ 180 TCs đại diện. | `EcoLink.ApiTests.csproj, 00_api_inventory_and_endpoint_statistics.md` |
 | `2026-12-04` | `2.0` | Đồng bộ đầy đủ toàn bộ **708 Executed Integration Test Cases** | **M** | Mở rộng đầy đủ 1-1 toàn bộ **708** xUnit cases (`[Fact]`, `[InlineData]`, `[MemberData]`) qua `28` test classes về 14 Modules (khớp Test Explorer `EcoLink.ApiTests (708)`) + `12` kịch bản truy vết bảo mật chéo `SecurityTest`: **Round 1:** `699/708` (`9 Failed`) -> **Round 2:** **`708/708 Passed (100.00%)`**. | `EcoLink.ApiTests.csproj, 01_..14_integration_test_*.md, Report-5.2_Integration Test.xls` |
+| `2026-12-11` | `2.1` | Bổ sung Regression Integration Test Cases cho 2 lỗi mới phát hiện (`BUG-E2E-01`, `BUG-E2E-03`) | **A** | Bổ sung `ITC-BLG-088` (lọc Blog theo Tag tiếng Việt có dấu `UnsafeRelaxedJsonEscaping` vs `ILike`) và `ITC-PAY-017` (đồng bộ `ReconciliationStatus.Cancelled` khi hủy đơn VietQR) nâng tổng số lên **710 Integration Test Cases** (`Round 1: 699/710 (11 Failed)` -> `Round 2: 710/710 Passed`). | `15_incident_report_e2e_uat_blog_reconciliation_chat_leaderboard_fixes.md` |
 
 *(Ghi chú: `*A` = Added, `D` = Deleted, `M` = Modified)*
 
@@ -123,10 +124,10 @@
 | :--- | :--- | :--- | :--- |
 | **Project Name** | Intelligent Waste Sorting and Trading Platform (EcoLink) | **Creator** | Hoàng Thắng Nguyễn, Nguyen Thanh Luan (K18 HL), Giang Nguyễn Đức |
 | **Project Code** | `SEP490_G141` | **Reviewer/Approver** | GVHD / Hội đồng Chấm Đồ án SEP490 |
-| **Document Code** | `SEP490_G141_Integration_Test_Report_v2.0` | **Issue Date** | `2026-12-04` |
-| **Notes** | Release v2.0 bao phủ đầy đủ 14 Modules (**708 Executed Integration TCs** qua `28` xUnit classes, khớp 1-1 Test Explorer `EcoLink.ApiTests (708)`) + `12` kịch bản truy vết bảo mật chéo (`SecurityTest`, không cộng trùng). **Round 1:** `699 Passed, 9 Failed` (`INC-2026-HND-01, GEO-02, DB-03, DI-05`) $\rightarrow$ **Round 2:** **`708/708 Passed (100.00%)`**. | | |
+| **Document Code** | `SEP490_G141_Integration_Test_Report_v2.1` | **Issue Date** | `2026-12-11` |
+| **Notes** | Release v2.1 bao phủ đầy đủ 14 Modules (**710 Integration TCs** qua `28` xUnit classes + `2` regression TCs cho `BUG-E2E-01`, `BUG-E2E-03`) + `12` kịch bản truy vết bảo mật chéo (`SecurityTest`, không cộng trùng). **Round 1:** `699 Passed, 11 Failed` (`INC-2026-HND-01, GEO-02, DB-03, DI-05, BUG-E2E-01, BUG-E2E-03`) $\rightarrow$ **Round 2:** **`710/710 Passed (100.00%)`**. | | |
 
-### Bảng Thống kê Kết quả Integration Test (14 Modules — Tổng 708 Executed Test Cases)
+### Bảng Thống kê Kết quả Integration Test (14 Modules — Tổng 710 Test Cases)
 
 | No | Module code | Test Classes (`EcoLink.ApiTests.*`) | Passed (R1) | Failed (R1) | Passed (R2) | Failed (R2) | Pending (R3) | Number of test cases | Đặc tả Chi tiết |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -139,16 +140,16 @@
 | **7** | `M07_Receipt` | `ReceiptTests` | 52 | 0 | **52** | 0 | 52 | **52** | [`07_integration_test_handover_completion_and_transaction_receipt.md`](./07_integration_test_handover_completion_and_transaction_receipt.md) |
 | **8** | `M08_Negotiation` | `NegotiationChatTests` | 16 | 0 | **16** | 0 | 16 | **16** | [`08_integration_test_in_app_realtime_negotiation_chatbox.md`](./08_integration_test_in_app_realtime_negotiation_chatbox.md) |
 | **9** | `M15_Governance` | `GovernanceTests`, `NotificationTests` | 19 | 1 | **20** | 0 | 20 | **20** | [`09_integration_test_account_staff_system_governance_analytics.md`](./09_integration_test_account_staff_system_governance_analytics.md) |
-| **10** | `M12_ServicePackages` | `ServicePackageTests` | 15 | 1 | **16** | 0 | 16 | **16** | [`10_integration_test_in_system_service_packages_vietqr.md`](./10_integration_test_in_system_service_packages_vietqr.md) |
+| **10** | `M12_ServicePackages` | `ServicePackageTests` | 15 | 2 | **17** | 0 | 17 | **17** | [`10_integration_test_in_system_service_packages_vietqr.md`](./10_integration_test_in_system_service_packages_vietqr.md) |
 | **11** | `M13_AiCuration` | `AiCurationTests` | 15 | 1 | **16** | 0 | 16 | **16** | [`11_integration_test_ai_misclassification_feedback_dataset_curation.md`](./11_integration_test_ai_misclassification_feedback_dataset_curation.md) |
 | **12** | `M11_ReviewsComplaints` | `ReviewsAndComplaintsTests` | 15 | 1 | **16** | 0 | 16 | **16** | [`12_integration_test_rating_review_complaint_resolution.md`](./12_integration_test_rating_review_complaint_resolution.md) |
 | **13** | `M10_Gamification` | `GamAccessTests`, `GamWalletTests`, `GamHandoverPointsTests`, `GamCheckinTests`, `GamConfigTests`, `GamEcoFactTests`, `GamTreeTests`, `GamGiftInventoryTests`, `GamRedeemTests`, `GamificationCanonicalAndLeaderboardCyclesTests` | 153 | 0 | **153** | 0 | 153 | **153** | [`13_integration_test_gamification_and_rewards.md`](./13_integration_test_gamification_and_rewards.md) |
-| **14** | `M14_BlogContent` | `BlogAccessTests`, `BlogStaffTests`, `BlogAdminTests`, `BlogPublicTests`, `BlogCanonicalRoutesAndMediaUploadTests` | 87 | 0 | **87** | 0 | 87 | **87** | [`14_integration_test_blog_and_content_management.md`](./14_integration_test_blog_and_content_management.md) |
-| | **Sub total (Executed xUnit ApiTests)** | **14 Modules / 28 Classes** | **699** | **9** | **708** | **0** | **708** | **708** | **Round 1: 699/708 (9 Failed) $\rightarrow$ Round 2: 100.00% Passed** |
+| **14** | `M14_BlogContent` | `BlogAccessTests`, `BlogStaffTests`, `BlogAdminTests`, `BlogPublicTests`, `BlogCanonicalRoutesAndMediaUploadTests` | 87 | 1 | **88** | 0 | 88 | **88** | [`14_integration_test_blog_and_content_management.md`](./14_integration_test_blog_and_content_management.md) |
+| | **Sub total (Executed xUnit ApiTests)** | **14 Modules / 28 Classes** | **699** | **11** | **710** | **0** | **710** | **710** | **Round 1: 699/710 (11 Failed) $\rightarrow$ Round 2: 100.00% Passed** |
 | *Ref* | `SecurityTest` *(Truy vết chéo — không cộng trùng)* | *Cross-Module OWASP Matrix* | *12* | *0* | *12* | *0* | *12* | *(12)* | [`integration_test_security.md`](./integration_test_security.md) |
 
-- **Test coverage:** **`100.00 %`** (`708 / 708` Integration Test Cases Executed across 14 Modules)
-- **Test successful coverage:** **`100.00 %`** (`708 / 708` Passed at Round 2; Round 1 đạt `699/708 = 98.73%` với `9` defect thuộc 4 nhóm `INC-2026-HND-01, GEO-02, DB-03, DI-05`)
+- **Test coverage:** **`100.00 %`** (`710 / 710` Integration Test Cases Executed across 14 Modules)
+- **Test successful coverage:** **`100.00 %`** (`710 / 710` Passed at Round 2; Round 1 đạt `699/710 = 98.45%` với `11` defect thuộc `INC-2026-HND-01, GEO-02, DB-03, DI-05` và `BUG-E2E-01, BUG-E2E-03`)
 
 ---
 
@@ -835,15 +836,15 @@
 | Feature | `Gói Dịch vụ Nội bộ & Tích hợp VietQR (M12_ServicePackages)` | | | |
 | :--- | :--- | :---: | :---: | :---: |
 | **Test requirement** | Kiểm thử tích hợp HTTP End-to-End phân hệ Gói Dịch vụ & Thanh toán VietQR (M-12 / U-16, R-07, A-10, A-11) qua lớp kiểm thử EcoLink.ApiTests/ServicePackageTests.cs (16 test cases): kiểm soát auth 401/403, danh mục 3 gói BASIC/PREMIUM/PRO theo vai trò, chặn tạo đơn bất hợp lệ (BASIC, sửa amount, amount=0, Citizen mua PRO), chống IDOR (MSG-ADM-04), hủy đơn PENDING & chặn hủy đơn PAID (409), cộng dồn gia hạn sớm (BR-PAY-04), xác thực chữ ký Webhook (MSG-PAY-05) & Webhook Idempotent (BR-PAY-02), ma trận bất thường Underpaid/Overpaid/LateTransfer, điều kiện KYB + 50 đánh giá của gói PRO (MSG-PAY-06) & ghim nổi bật bản đồ M-05, cấu hình giá & Grandfathering (BR-PAY-05), đối soát sổ cái + khớp thủ công webhook mồ côi và xuất CSV/XLSX ẩn danh PII (BR-ADM-06). | | | |
-| **Number of TCs** | **16** | | | |
+| **Number of TCs** | **17** | | | |
 | **Testing Round** | **Passed** | **Failed** | **Pending** | **N/A** |
-| *Round 1* | 15 | 1 | 0 | 0 |
-| *Round 2* | 16 | 0 | 0 | 0 |
-| *Round 3* | 16 | 0 | 0 | 0 |
+| *Round 1* | 15 | 2 | 0 | 0 |
+| *Round 2* | 17 | 0 | 0 | 0 |
+| *Round 3* | 17 | 0 | 0 | 0 |
 
 ---
 
-## 2. Integration Test Case Specification (`ITC-PAY-001` $\rightarrow$ `ITC-PAY-016` — Toàn bộ 16 Executed Test Cases)
+## 2. Integration Test Case Specification (`ITC-PAY-001` $\rightarrow$ `ITC-PAY-017` — Toàn bộ 17 Executed Test Cases)
 
 | Test Case ID | Test Case Description | Test Case Procedure | Expected Results | Pre-conditions | Round 1 | Round 2 | Round 3 | Defect IDs | Note |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -867,6 +868,7 @@
 | **Function 10.4: Đối soát Tài chính & Xuất bảng kê ẩn danh PII (A-11)** | | | | | | | | | |
 | **ITC-PAY-015** | Kiểm tra sổ cái đối soát (`GET /ledger`), duyệt đơn `Underpaid` (`ApproveAndActivate`), chặn giải quyết lặp (`409`) và khớp thủ công webhook mồ côi `WH-...` (`ManualMatchOrder`). | 1. Tạo đơn `Underpaid` (`45.000đ`), lọc `GET /api/v1/admin/reconciliations/ledger?onlyAnomalies=true&search={underCode}`.<br>2. `Admin` gọi `PATCH .../orders/{underCode}/resolve` (`ApproveAndActivate`), sau đó gọi lại với `CloseAnomaly` (`409`).<br>3. Tạo đơn `Pending` mới, bắn webhook mồ côi không mã đơn để sinh `WH-...`, rồi gọi `PATCH .../orders/{webhookCode}/resolve` (`ManualMatchOrder`). | - Bước 1: sổ cái hiển thị đúng đơn `Underpaid`.<br>- Bước 2: lần 1 `200 OK` (`MSG-PAY-08`, `Resolved`), lần 2 `409 Conflict`.<br>- Bước 3: webhook sinh mã `WH-...`; khớp thủ công chuyển đơn đích sang `Paid` và `Resolved`. | Đã đăng nhập tài khoản `Admin` và có `Citizen`. | Passed | Passed | Pending | N/A | [ServicePackageTests.PAY15_AdminReconciliation_LedgerApproveUnderpaidManualMatchOrphanAndBlockDoubleResolve] |
 | **ITC-PAY-016** | Kiểm tra xuất bảng kê đối soát CSV/XLSX (`GET /api/v1/admin/reconciliations/export`) gắn header `X-EcoLink-Message-Code: MSG-ADM-02`, che mờ Email/SĐT (`BR-ADM-06`) và ghi `AuditLog` (`EXPORT_RECONCILIATION`). | 1. Đăng ký Citizen với email `secretpii_*@gmail.com` và SĐT `0987654321`, tạo & thanh toán đơn `PREMIUM`.<br>2. `Admin` gọi `GET /api/v1/admin/reconciliations/export?format=csv` và `?format=xlsx`.<br>3. Kiểm tra `GET /api/v1/admin/audit-logs?action=EXPORT_RECONCILIATION`. | - CSV: `200 OK`, header có `X-EcoLink-Message-Code: MSG-ADM-02`, chứa `orderCode` và `***@gmail.com`, không lộ email/SĐT gốc.<br>- XLSX: `200 OK`, file OpenXML bắt đầu bằng `PK` và chứa `sheet1.xml`.<br>- AuditLog ghi nhận hành vi `EXPORT_RECONCILIATION`. | Có đơn thanh toán hoàn tất gắn email/SĐT cụ thể. | Passed | Passed | Pending | N/A | [ServicePackageTests.PAY16_AdminExportReconciliation_CsvAndXlsx_MasksPiiSetsMsgAdm02HeaderAndLogsAudit] |
+| **ITC-PAY-017** | Kiểm tra đơn VietQR đã bị Người dân hủy (`Cancelled`) chuyển `reconciliationStatus = "Cancelled"` và không còn đếm vào `pendingOrdersCount` hay hiển thị `Pending` trên sổ cái đối soát. | 1. `Citizen` tạo đơn `PREMIUM`, sau đó gọi `POST /api/v1/service-payments/orders/{orderCode}/cancel`.<br>2. `Admin` gọi `GET /api/v1/admin/reconciliations/ledger` và kiểm tra summary `pendingOrdersCount` cùng trạng thái dòng đơn vừa hủy. | - Đơn đã hủy có `orderStatus = "Cancelled"` và `reconciliationStatus = "Cancelled"`.<br>- `pendingOrdersCount` không tính đơn đã hủy và không hiển thị trạng thái `Pending` trên bảng đối soát. | Đã đăng nhập `Citizen` và `Admin`. | Failed | Passed | Pending | **BUG-E2E-03** | Regression cho `BUG-E2E-03` (`PaymentService.cs` & `AdminReconciliationService.cs`) \| Round 1 Failed: đơn hủy vẫn giữ `ReconciliationStatus = Pending` -> Round 2 Passed |
 
 ---
 
@@ -1149,15 +1151,15 @@
 | Feature | `Blog & Content Management (M14_BlogContent)` | | | |
 | :--- | :--- | :---: | :---: | :---: |
 | **Test requirement** | Kiểm thử tích hợp HTTP End-to-End 87 test cases trên 5 test classes của BlogTests.cs: phân quyền động [HasPermission("MANAGE_BLOG")] & quyền Admin (BR-ADM-02, BR-ADM-08); upload ảnh bìa lên Cloudflare R2 (/api/v1/staff/blogs/upload-media); quy trình soạn thảo, kiểm định tiêu đề (10..150 ký tự), tóm tắt (<= 500), tối đa 5 thẻ tag khử trùng, sinh Slug tiếng Việt chống trùng (ux_blog_posts_slug), sửa và xóa bản nháp; nộp duyệt (Draft -> Pending_Approval) và thu hồi (Pending_Approval -> Draft); hàng đợi Admin (oldest/newest), phê duyệt đồng thời chống trùng lặp (MSG-ADM-05), từ chối kèm góp ý bắt buộc; cổng đọc công khai ẩn bài chưa duyệt, lọc nguyên thẻ tag JSON và không rò rỉ trường nội bộ. | | | |
-| **Number of TCs** | **87** | | | |
+| **Number of TCs** | **88** | | | |
 | **Testing Round** | **Passed** | **Failed** | **Pending** | **N/A** |
-| *Round 1* | 87 | 0 | 0 | 0 |
-| *Round 2* | 87 | 0 | 0 | 0 |
-| *Round 3* | 0 | 0 | 87 | 0 |
+| *Round 1* | 87 | 1 | 0 | 0 |
+| *Round 2* | 88 | 0 | 0 | 0 |
+| *Round 3* | 0 | 0 | 88 | 0 |
 
 ---
 
-## 2. Integration Test Case Specification (`ITC-BLG-001` $\rightarrow$ `ITC-BLG-087` — Toàn bộ 87 Executed Test Cases)
+## 2. Integration Test Case Specification (`ITC-BLG-001` $\rightarrow$ `ITC-BLG-088` — Toàn bộ 88 Executed Test Cases)
 
 | Test Case ID | Test Case Description | Test Case Procedure | Expected Results | Pre-conditions | Round 1 | Round 2 | Round 3 | Defect IDs | Note |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -1254,6 +1256,7 @@
 | **Function 14.6: Upload ảnh Cloudflare R2 & Luồng Canonical Routes End-to-End (`BlogCanonicalRoutesAndMediaUploadTests`)** | | | | | | | | | |
 | **ITC-BLG-086** | Kiểm tra phân quyền (`401/403`), từ chối file rỗng hoặc đuôi `.exe`, và chấp nhận upload ảnh PNG `32x32` lên Cloudflare R2 qua `POST /api/v1/staff/blogs/upload-media`. | 1. Gửi `POST /api/v1/staff/blogs/upload-media` không token (`401`), với token `Citizen` (`403`), với token `Staff` không file (`400`).<br>2. Staff upload multipart file `malware.exe` (`400`).<br>3. Staff upload multipart ảnh PNG `32x32` `cover.png` (`200`). | Chặn đúng `401/403/400` với các trường hợp lỗi; ảnh PNG hợp lệ trả `200 OK` kèm `fileUrl` khác rỗng. | Tài khoản Staff `[MANAGE_BLOG]` và Citizen đã đăng nhập; cấu hình R2 hoạt động. | Passed | Passed | Pending | N/A | [BlogCanonicalRoutesAndMediaUploadTests.Staff_UploadMedia_RejectsInvalidOrMissingFile_AndAcceptsValidPng] |
 | **ITC-BLG-087** | Kiểm tra luồng Canonical Routes End-to-End (`STT 140–149` / `/staff/blogs`, `/admin/blogs`, `/blogs`): Staff tạo nháp -> sửa -> nộp duyệt -> Admin tìm trong `/pending` -> duyệt qua `PATCH .../review` -> đọc danh sách & chi tiết công khai. | 1. Staff gọi `POST /api/v1/staff/blogs` (`201` Draft), `PUT /api/v1/staff/blogs/{id}` (`200`), `POST /api/v1/staff/blogs/{id}/submit` (`200`).<br>2. Admin gọi `GET /api/v1/admin/blogs/pending?search={title}` (`totalCount >= 1`) và duyệt qua `PATCH /api/v1/admin/blogs/{id}/review` với `{ action: "Approve" }` (`200`, `status="Approved"`).<br>3. Khách gọi `GET /api/v1/blogs?search={title}` và `GET /api/v1/blogs/{slug}`. | Toàn bộ chu trình từ tạo nháp đến xuất bản qua canonical routes thành công; trang công khai trả `200 OK` đúng `id` bài viết. | Tài khoản Staff `[MANAGE_BLOG]` và Admin đã đăng nhập. | Passed | Passed | Pending | N/A | [BlogCanonicalRoutesAndMediaUploadTests.CanonicalRoutes_CreateSubmitAdminPendingReviewAndPublicRead_WorkEndToEnd] |
+| **ITC-BLG-088** | Kiểm tra lọc bài viết Blog công khai theo Tag tiếng Việt có dấu (`GET /api/v1/blogs?tag=Rác điện tử`) khớp cả chuỗi UTF-8 thuần lẫn chuỗi JSON-escaped `\uXXXX` trong PostgreSQL. | 1. Tạo và duyệt xuất bản bài viết gắn `tags = ["Rác điện tử"]`.<br>2. Gửi `GET /api/v1/blogs?tag=R%C3%A1c%20%C4%91i%E1%BB%87n%20t%E1%BB%AD` (`Rác điện tử`). | Trả về `200 OK` với `totalCount >= 1` và `items` chứa đúng bài viết gắn thẻ `"Rác điện tử"`. | Có bài viết `Approved` gắn thẻ tiếng Việt có dấu `"Rác điện tử"`. | Failed | Passed | Pending | **BUG-E2E-01** | Regression cho `BUG-E2E-01` (`BlogPostService.cs`: `UnsafeRelaxedJsonEscaping` + `ILike` dual UTF-8/escaped pattern) \| Round 1 Failed: trả `0` bài viết do `\uXXXX` -> Round 2 Passed |
 
 ---
 
