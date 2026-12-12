@@ -96,32 +96,6 @@ public interface IStaffManagementService
 }
 
 /// <summary>
-/// Dịch vụ chấm công ca trực hàng ngày của Nhân viên vận hành (UC S-11 - BR-GAM-09).
-/// </summary>
-public interface IStaffAttendanceService
-{
-    Task<StaffAttendanceStatusDto> CheckInAsync(
-        Guid staffUserId,
-        StaffCheckInRequest request,
-        CancellationToken ct = default);
-
-    Task<StaffAttendanceStatusDto> CheckOutAsync(
-        Guid staffUserId,
-        StaffCheckOutRequest request,
-        CancellationToken ct = default);
-
-    Task<StaffAttendanceStatusDto> GetMyAttendanceAsync(
-        Guid staffUserId,
-        int? month = null,
-        int? year = null,
-        CancellationToken ct = default);
-
-    Task<PagedResult<AdminStaffAttendanceItemDto>> GetAllStaffAttendanceAsync(
-        AdminStaffAttendanceFilterRequest filter,
-        CancellationToken ct = default);
-}
-
-/// <summary>
 /// Dịch vụ tổng hợp KPI điều hành, biểu đồ phân tích &amp; trích xuất báo cáo ẩn danh PII (UC A-01, A-02).
 /// </summary>
 public interface IAdminAnalyticsService

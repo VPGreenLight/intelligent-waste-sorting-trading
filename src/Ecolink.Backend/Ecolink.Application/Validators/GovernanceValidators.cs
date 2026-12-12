@@ -102,23 +102,3 @@ public class UpdateStaffPermissionsValidator : AbstractValidator<UpdateStaffPerm
             .When(x => !string.IsNullOrWhiteSpace(x.Reason));
     }
 }
-
-public class StaffCheckInValidator : AbstractValidator<StaffCheckInRequest>
-{
-    public StaffCheckInValidator()
-    {
-        RuleFor(x => x.ShiftNote)
-            .MaximumLength(500).WithMessage("Ghi chú ca trực tối đa 500 ký tự.")
-            .When(x => !string.IsNullOrWhiteSpace(x.ShiftNote));
-    }
-}
-
-public class StaffCheckOutValidator : AbstractValidator<StaffCheckOutRequest>
-{
-    public StaffCheckOutValidator()
-    {
-        RuleFor(x => x.ShiftNote)
-            .MaximumLength(500).WithMessage("Ghi chú bàn giao ca tối đa 500 ký tự.")
-            .When(x => !string.IsNullOrWhiteSpace(x.ShiftNote));
-    }
-}

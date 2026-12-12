@@ -187,17 +187,4 @@ public class GovernanceValidatorTests
         var m = new UpdateStaffPermissionsRequest { Permissions = new(), Reason = Str(len) };
         Has(_perm, m, nameof(m.Reason)).Should().Be(expectError);
     }
-
-    // ───── Check-in / out ─────
-    [Theory]
-    [InlineData(null, true)]
-    [InlineData("", true)]
-    [InlineData(500, true)]
-    [InlineData(501, false)]
-    public void StaffCheckIn_ShiftNote(object? note, bool valid)
-    {
-        var text = note is int n ? Str(n) : (string?)note;
-        IsValid(new StaffCheckInValidator(), new StaffCheckInRequest { ShiftNote = text }).Should().Be(valid);
-        IsValid(new StaffCheckOutValidator(), new StaffCheckOutRequest { ShiftNote = text }).Should().Be(valid);
-    }
 }

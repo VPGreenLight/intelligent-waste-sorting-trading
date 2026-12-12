@@ -41,7 +41,6 @@ public sealed record DemoSeedReport(
     int ServiceOrders,
     int UserSubscriptions,
     int PaymentWebhookLogs,
-    int StaffAttendances,
     int AccountModerationLogs,
     int AuditLogs,
     int Notifications)
@@ -56,7 +55,7 @@ public sealed record DemoSeedReport(
         EcoFacts={EcoFacts}, Gifts={Gifts}, GiftRedemptions={GiftRedemptions}, LeaderboardCycles={LeaderboardCycles}, PointTransactions={PointTransactions}
         AiScanHistories={AiScanHistories}, AiFeedbackLogs={AiFeedbackLogs}, AiDatasetItems={AiDatasetItems}, AiDatasetVersions={AiDatasetVersions}
         ServicePackages={ServicePackages}, ServiceOrders={ServiceOrders}, UserSubscriptions={UserSubscriptions}, PaymentWebhookLogs={PaymentWebhookLogs}
-        StaffAttendances={StaffAttendances}, AccountModerationLogs={AccountModerationLogs}, AuditLogs={AuditLogs}, Notifications={Notifications}
+        AccountModerationLogs={AccountModerationLogs}, AuditLogs={AuditLogs}, Notifications={Notifications}
         """;
 }
 
@@ -222,7 +221,6 @@ public sealed class DemoDataSeeder
                 collection_partners,
                 recycler_price_list,
                 recycler_profiles,
-                staff_attendances,
                 staff_permission_assignments,
                 staff_profiles,
                 payment_webhook_logs,
@@ -2308,52 +2306,6 @@ public sealed class DemoDataSeeder
         List<User> extraUsers,
         CancellationToken ct)
     {
-        if (!await _db.StaffAttendances.AsNoTracking().AnyAsync(ct))
-        {
-            // Seed 5 ngày công quá khứ cho staff (88888888), bỏ trống hôm nay (todayVn) để trình diễn chấm công live!
-            for (var d = 5; d >= 1; d--)
-            {
-                var workDate = todayVn.AddDays(-d);
-                var checkInUtc = new DateTime(workDate.Year, workDate.Month, workDate.Day, 1, 30, 0, DateTimeKind.Utc); // 08:30 ICT
-                var checkOutUtc = checkInUtc.AddHours(8).AddMinutes(15);
-
-                _db.StaffAttendances.Add(new StaffAttendance
-                {
-                    Id = DeterministicGuid($"att_staff_d{d}"),
-                    StaffId = StaffId,
-                    WorkDate = workDate,
-                    CheckInAt = checkInUtc,
-                    CheckOutAt = checkOutUtc,
-                    WorkedMinutes = 495,
-                    StreakDay = 6 - d,
-                    WorkPointsEarned = 10 + (5 - d),
-                    TasksCompletedSnapshot = 6 + d,
-                    ShiftNote = $"Ca vận hành Hòa Lạc ngày {workDate:dd/MM/yyyy}"
-                });
-            }
-
-            for (var d = 3; d >= 1; d--)
-            {
-                var workDate = todayVn.AddDays(-d);
-                var checkInUtc = new DateTime(workDate.Year, workDate.Month, workDate.Day, 2, 0, 0, DateTimeKind.Utc);
-                _db.StaffAttendances.Add(new StaffAttendance
-                {
-                    Id = DeterministicGuid($"att_staff_sup_d{d}"),
-                    StaffId = StaffSupportId,
-                    WorkDate = workDate,
-                    CheckInAt = checkInUtc,
-                    CheckOutAt = checkInUtc.AddHours(8),
-                    WorkedMinutes = 480,
-                    StreakDay = 4 - d,
-                    WorkPointsEarned = 10,
-                    TasksCompletedSnapshot = 4,
-                    ShiftNote = $"Ca hỗ trợ khiếu nại & kiểm duyệt ngày {workDate:dd/MM/yyyy}"
-                });
-            }
-
-            await _db.SaveChangesAsync(ct);
-        }
-
         if (!await _db.AccountModerationLogs.AsNoTracking().AnyAsync(ct))
         {
             var hl8 = extraUsers.First(u => u.Username == "user_hl8");
@@ -2553,7 +2505,6 @@ public sealed class DemoDataSeeder
         ServiceOrders: await _db.ServiceOrders.IgnoreQueryFilters().AsNoTracking().CountAsync(ct),
         UserSubscriptions: await _db.UserSubscriptions.IgnoreQueryFilters().AsNoTracking().CountAsync(ct),
         PaymentWebhookLogs: await _db.PaymentWebhookLogs.AsNoTracking().CountAsync(ct),
-        StaffAttendances: await _db.StaffAttendances.IgnoreQueryFilters().AsNoTracking().CountAsync(ct),
         AccountModerationLogs: await _db.AccountModerationLogs.AsNoTracking().CountAsync(ct),
         AuditLogs: await _db.AuditLogs.AsNoTracking().CountAsync(ct),
         Notifications: await _db.Notifications.AsNoTracking().CountAsync(ct));

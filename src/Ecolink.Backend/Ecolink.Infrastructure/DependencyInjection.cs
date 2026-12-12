@@ -100,7 +100,6 @@ public static class DependencyInjection
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IAccountGovernanceService, AccountGovernanceService>();
         services.AddScoped<IStaffManagementService, StaffManagementService>();
-        services.AddScoped<IStaffAttendanceService, StaffAttendanceService>();
         services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
 
         // Đăng ký Module M-13: AI Misclassification Feedback & Dataset Curation (FE-15)

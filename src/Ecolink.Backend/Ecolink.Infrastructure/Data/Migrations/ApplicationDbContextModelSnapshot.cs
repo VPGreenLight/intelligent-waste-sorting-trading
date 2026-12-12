@@ -2988,102 +2988,6 @@ namespace Ecolink.Infrastructure.Data.Migrations
                     b.ToTable("sorting_guidance_rules", (string)null);
                 });
 
-            modelBuilder.Entity("Ecolink.Domain.Entities.StaffAttendance", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CheckInAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("check_in_at")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.Property<DateTime?>("CheckOutAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("check_out_at");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("created_by");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false)
-                        .HasColumnName("is_deleted");
-
-                    b.Property<string>("ShiftNote")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("shift_note");
-
-                    b.Property<Guid>("StaffId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("staff_id");
-
-                    b.Property<int>("StreakDay")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(1)
-                        .HasColumnName("streak_day");
-
-                    b.Property<int>("TasksCompletedSnapshot")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
-                        .HasColumnName("tasks_completed_snapshot");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("updated_by");
-
-                    b.Property<DateOnly>("WorkDate")
-                        .HasColumnType("date")
-                        .HasColumnName("work_date");
-
-                    b.Property<int>("WorkPointsEarned")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(10)
-                        .HasColumnName("work_points_earned");
-
-                    b.Property<int?>("WorkedMinutes")
-                        .HasColumnType("integer")
-                        .HasColumnName("worked_minutes");
-
-                    b.HasKey("Id")
-                        .HasName("pk_staff_attendances");
-
-                    b.HasIndex("WorkDate")
-                        .HasDatabaseName("idx_staff_attendances_work_date");
-
-                    b.HasIndex("StaffId", "WorkDate")
-                        .IsUnique()
-                        .HasDatabaseName("uq_staff_attendances_staff_work_date");
-
-                    b.ToTable("staff_attendances", (string)null);
-                });
-
             modelBuilder.Entity("Ecolink.Domain.Entities.StaffPermissionAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4697,18 +4601,6 @@ namespace Ecolink.Infrastructure.Data.Migrations
                     b.Navigation("WasteCategory");
                 });
 
-            modelBuilder.Entity("Ecolink.Domain.Entities.StaffAttendance", b =>
-                {
-                    b.HasOne("Ecolink.Domain.Entities.StaffProfile", "StaffProfile")
-                        .WithMany("Attendances")
-                        .HasForeignKey("StaffId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_staff_attendances_staff_profiles");
-
-                    b.Navigation("StaffProfile");
-                });
-
             modelBuilder.Entity("Ecolink.Domain.Entities.StaffPermissionAssignment", b =>
                 {
                     b.HasOne("Ecolink.Domain.Entities.StaffProfile", "StaffProfile")
@@ -4979,8 +4871,6 @@ namespace Ecolink.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Ecolink.Domain.Entities.StaffProfile", b =>
                 {
-                    b.Navigation("Attendances");
-
                     b.Navigation("Permissions");
                 });
 

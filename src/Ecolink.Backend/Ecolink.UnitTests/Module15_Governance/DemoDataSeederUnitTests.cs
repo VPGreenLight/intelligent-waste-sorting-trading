@@ -101,7 +101,6 @@ public class DemoDataSeederUnitTests
         report.ServiceOrders.Should().Be(5);
         report.UserSubscriptions.Should().Be(3);
         report.PaymentWebhookLogs.Should().Be(3);
-        report.StaffAttendances.Should().Be(8);
 
         var activeStatuses = new[]
         {
@@ -124,13 +123,6 @@ public class DemoDataSeederUnitTests
             .ToListAsync();
         citizenCheckins.Should().HaveCount(3);
         citizenCheckins.Should().NotContain(c => c.CheckinDate == todayVn);
-
-        var staffAttendances = await db.StaffAttendances
-            .AsNoTracking()
-            .Where(a => a.StaffId == StaffId)
-            .ToListAsync();
-        staffAttendances.Should().HaveCount(5);
-        staffAttendances.Should().NotContain(a => a.WorkDate == todayVn);
 
         var recyclerPro = await db.RecyclerProfiles
             .AsNoTracking()

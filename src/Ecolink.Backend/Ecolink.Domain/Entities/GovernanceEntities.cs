@@ -49,23 +49,3 @@ public class AccountModerationLog
     public int RevokedTokensCount { get; set; } = 0;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
-
-/// <summary>
-/// Bảng chấm công ca trực hàng ngày của Nhân viên vận hành (UC S-11 - BR-GAM-09).
-/// Hoàn toàn độc lập với điểm thưởng Green Sprout của Người dân (BR-GAM-08).
-/// </summary>
-public class StaffAttendance : BaseAuditableEntity
-{
-    public Guid StaffId { get; set; }
-    public StaffProfile StaffProfile { get; set; } = null!;
-
-    public DateOnly WorkDate { get; set; }
-    public DateTime CheckInAt { get; set; } = DateTime.UtcNow;
-    public DateTime? CheckOutAt { get; set; }
-    public int? WorkedMinutes { get; set; }
-
-    public int StreakDay { get; set; } = 1;
-    public int WorkPointsEarned { get; set; } = 10;
-    public int TasksCompletedSnapshot { get; set; } = 0;
-    public string? ShiftNote { get; set; }
-}

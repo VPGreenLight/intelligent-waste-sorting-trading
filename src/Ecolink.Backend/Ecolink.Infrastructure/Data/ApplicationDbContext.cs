@@ -56,11 +56,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<LeaderboardCycle> LeaderboardCycles => Set<LeaderboardCycle>();
 
     // ==========================================
-    // MODULE M-15: GOVERNANCE, STAFF, ATTENDANCE & AUDIT TRAIL (FE-17, FE-18)
+    // MODULE M-15: GOVERNANCE, STAFF & AUDIT TRAIL (FE-17, FE-18)
     // ==========================================
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AccountModerationLog> AccountModerationLogs => Set<AccountModerationLog>();
-    public DbSet<StaffAttendance> StaffAttendances => Set<StaffAttendance>();
 
     // ==========================================
     // MODULE M-12: IN-SYSTEM SERVICE PACKAGES & VIETQR PAYMENT (FE-14)

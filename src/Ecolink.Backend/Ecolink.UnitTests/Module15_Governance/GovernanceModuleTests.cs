@@ -857,125 +857,7 @@ public class GovernanceModuleTests
     }
 
     // =========================================================================
-    // UTC019 [Normal] [S-11]: Check-in & Check-out tách biệt ví công dân & đếm tác vụ ca trực (BR-GAM-08, BR-GAM-09)
-    // =========================================================================
-    [Fact]
-    public async Task UTC019_StaffAttendance_CheckInCheckOutAndAdminReport_IsolatesCitizenWallet_BrGam08()
-    {
-        using var db = TestDbContextFactory.Create();
-        var staffId = Guid.NewGuid();
-        db.Users.Add(new User
-        {
-            Id = staffId,
-            Username = "staff_att",
-            Email = "staff_att@ecolink.vn",
-            FullName = "Lê Thu Hà",
-            PasswordHash = "h",
-            Role = UserRole.Staff,
-            Status = UserStatus.Active
-        });
-        db.UserEcoProfiles.Add(new UserEcoProfile { UserId = staffId, CurrentGreenPoints = 0, TreeLevel = 1 });
-        await db.SaveChangesAsync();
-
-        var auditService = new AuditLogService(db, CreateCurrentUserMock(staffId, "Staff"));
-        var attendanceService = new StaffAttendanceService(db, auditService);
-
-        var checkIn = await attendanceService.CheckInAsync(
-            staffId,
-            new StaffCheckInRequest { ShiftNote = "Mở ca sáng xử lý hàng đợi AI" });
-
-        checkIn.CheckedInToday.Should().BeTrue();
-        checkIn.PointsEarnedToday.Should().Be(10);
-        checkIn.CurrentStreakDay.Should().Be(1);
-        (await db.UserEcoProfiles.FirstAsync(p => p.UserId == staffId)).CurrentGreenPoints.Should().Be(0);
-
-        await auditService.LogAsync("REVIEW_AI_FEEDBACK", "AIFeedbackLog", "fb-1", reason: "Xác nhận nhãn chuẩn");
-
-        var checkOut = await attendanceService.CheckOutAsync(
-            staffId,
-            new StaffCheckOutRequest { ShiftNote = "Đã xử lý xong 18 hồ sơ ca sáng" });
-
-        checkOut.CheckedOutToday.Should().BeTrue();
-        checkOut.TodayShiftNote.Should().Contain("18 hồ sơ");
-
-        var allAttendance = await attendanceService.GetAllStaffAttendanceAsync(new AdminStaffAttendanceFilterRequest { StaffId = staffId });
-        allAttendance.TotalRecords.Should().Be(1);
-        allAttendance.Items[0].TasksCompletedSnapshot.Should().BeGreaterThanOrEqualTo(1);
-    }
-
-    // =========================================================================
-    // UTC020 [Abnormal] [S-11]: Chặn Check-in lần 2/ngày & Check-out trái quy trình (BR-GAM-09)
-    // =========================================================================
-    [Fact]
-    public async Task UTC020_StaffAttendance_DuplicateCheckInAndInvalidCheckOut_ThrowBrGam09()
-    {
-        using var db = TestDbContextFactory.Create();
-        var staffId = Guid.NewGuid();
-        db.Users.Add(new User { Id = staffId, Username = "staff_dup", Email = "staff_dup@ecolink.vn", FullName = "Staff Dup", PasswordHash = "h", Role = UserRole.Staff });
-        await db.SaveChangesAsync();
-
-        var attendanceService = new StaffAttendanceService(db, new AuditLogService(db, CreateCurrentUserMock(staffId, "Staff")));
-
-        var earlyCheckout = async () => await attendanceService.CheckOutAsync(staffId, new StaffCheckOutRequest());
-        (await earlyCheckout.Should().ThrowAsync<BusinessRuleException>()).Which.RuleCode.Should().Be("BR-GAM-09");
-
-        await attendanceService.CheckInAsync(staffId, new StaffCheckInRequest());
-
-        var dupCheckIn = async () => await attendanceService.CheckInAsync(staffId, new StaffCheckInRequest());
-        (await dupCheckIn.Should().ThrowAsync<BusinessRuleException>()).Which.RuleCode.Should().Be("BR-GAM-09");
-
-        await attendanceService.CheckOutAsync(staffId, new StaffCheckOutRequest());
-        var dupCheckOut = async () => await attendanceService.CheckOutAsync(staffId, new StaffCheckOutRequest());
-        (await dupCheckOut.Should().ThrowAsync<BusinessRuleException>()).Which.RuleCode.Should().Be("BR-GAM-09");
-    }
-
-    // =========================================================================
-    // UTC021 [Boundary] [S-11]: Kiểm tra biên chuỗi 7 ngày (+15 điểm ngày 7, quay vòng ngày 8, đứt chuỗi về 1)
-    // =========================================================================
-    [Fact]
-    public async Task UTC021_StaffAttendance_SevenDayStreakBonusWrapAndResetBoundary_BrGam09()
-    {
-        using var db = TestDbContextFactory.Create();
-        var todayVn = DateOnly.FromDateTime(DateTime.UtcNow.Add(VietnamOffset));
-
-        var day6StaffId = Guid.NewGuid();
-        var day7StaffId = Guid.NewGuid();
-        var brokenStaffId = Guid.NewGuid();
-
-        db.Users.AddRange(
-            new User { Id = day6StaffId, Username = "s_d6", Email = "d6@ecolink.vn", FullName = "Day 6", PasswordHash = "h", Role = UserRole.Staff },
-            new User { Id = day7StaffId, Username = "s_d7", Email = "d7@ecolink.vn", FullName = "Day 7", PasswordHash = "h", Role = UserRole.Staff },
-            new User { Id = brokenStaffId, Username = "s_brk", Email = "brk@ecolink.vn", FullName = "Broken", PasswordHash = "h", Role = UserRole.Staff }
-        );
-        db.StaffProfiles.AddRange(
-            new StaffProfile { UserId = day6StaffId, StaffCode = "NV-106", Status = "ACTIVE" },
-            new StaffProfile { UserId = day7StaffId, StaffCode = "NV-107", Status = "ACTIVE" },
-            new StaffProfile { UserId = brokenStaffId, StaffCode = "NV-108", Status = "ACTIVE" }
-        );
-        db.StaffAttendances.AddRange(
-            new StaffAttendance { Id = Guid.NewGuid(), StaffId = day6StaffId, WorkDate = todayVn.AddDays(-1), StreakDay = 6, WorkPointsEarned = 10 },
-            new StaffAttendance { Id = Guid.NewGuid(), StaffId = day7StaffId, WorkDate = todayVn.AddDays(-1), StreakDay = 7, WorkPointsEarned = 15 },
-            new StaffAttendance { Id = Guid.NewGuid(), StaffId = brokenStaffId, WorkDate = todayVn.AddDays(-2), StreakDay = 5, WorkPointsEarned = 10 }
-        );
-        await db.SaveChangesAsync();
-
-        var service = new StaffAttendanceService(db, new AuditLogService(db, CreateCurrentUserMock(day6StaffId, "Staff")));
-
-        var day7Result = await service.CheckInAsync(day6StaffId, new StaffCheckInRequest());
-        day7Result.CurrentStreakDay.Should().Be(7);
-        day7Result.PointsEarnedToday.Should().Be(15);
-
-        var wrapResult = await service.CheckInAsync(day7StaffId, new StaffCheckInRequest());
-        wrapResult.CurrentStreakDay.Should().Be(1);
-        wrapResult.PointsEarnedToday.Should().Be(10);
-
-        var resetResult = await service.CheckInAsync(brokenStaffId, new StaffCheckInRequest());
-        resetResult.CurrentStreakDay.Should().Be(1);
-        resetResult.PointsEarnedToday.Should().Be(10);
-    }
-
-    // =========================================================================
-    // UTC022 [Boundary] [A-03, A-04, S-07, S-11]: Kiểm tra biên độ dài cho cả 8 Governance FluentValidators
+    // UTC022 [Boundary] [A-03, A-04, S-07]: Kiểm tra biên độ dài cho cả 6 Governance FluentValidators
     // =========================================================================
     [Fact]
     public async Task UTC022_GovernanceValidators_VerifyBoundaryLengthsAcrossAllValidators()
@@ -1005,14 +887,6 @@ public class GovernanceModuleTests
         var permValidator = new UpdateStaffPermissionsValidator();
         (await permValidator.ValidateAsync(new UpdateStaffPermissionsRequest { Permissions = ["BAD_PERM"] })).IsValid.Should().BeFalse();
         (await permValidator.ValidateAsync(new UpdateStaffPermissionsRequest { Permissions = ["ai.review"] })).IsValid.Should().BeTrue();
-
-        var checkInValidator = new StaffCheckInValidator();
-        (await checkInValidator.ValidateAsync(new StaffCheckInRequest { ShiftNote = new string('d', 500) })).IsValid.Should().BeTrue();
-        (await checkInValidator.ValidateAsync(new StaffCheckInRequest { ShiftNote = new string('d', 501) })).IsValid.Should().BeFalse();
-
-        var checkOutValidator = new StaffCheckOutValidator();
-        (await checkOutValidator.ValidateAsync(new StaffCheckOutRequest { ShiftNote = new string('e', 500) })).IsValid.Should().BeTrue();
-        (await checkOutValidator.ValidateAsync(new StaffCheckOutRequest { ShiftNote = new string('e', 501) })).IsValid.Should().BeFalse();
     }
 
     // =========================================================================
