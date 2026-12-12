@@ -1,0 +1,17 @@
+# EcoLink Curated Dataset v2.0.0 (EcoLink Hoa Lac Curated Benchmark v2.0)
+path: .
+train: images/train
+val: images/val
+test: images/test
+nc: 10
+names:
+  0: battery
+  1: biological
+  2: cardboard
+  3: clothes
+  4: glass
+  5: metal
+  6: paper
+  7: plastic
+  8: shoes
+  9: trash

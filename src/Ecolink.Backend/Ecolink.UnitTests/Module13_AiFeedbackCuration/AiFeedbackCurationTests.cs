@@ -543,6 +543,61 @@ public class AiFeedbackCurationTests
         (await db.AuditLogs.CountAsync(a => a.Action == "EXPORT_AI_DATASET_VERSION")).Should().Be(2);
     }
 
+    [Fact]
+    public async Task UTC010B_BuildZipAsync_WithFetchedImageBytes_EmbedsRealImagesInsteadOfUrlTxt_Normal()
+    {
+        var itemId = Guid.NewGuid();
+        var version = new AiDatasetVersion
+        {
+            Id = Guid.NewGuid(),
+            VersionCode = "v1.0.1",
+            VersionName = "Embedded Image Check"
+        };
+        var versionItems = new List<AiDatasetVersionItem>
+        {
+            new()
+            {
+                VersionId = version.Id,
+                DatasetItemId = itemId,
+                AssignedSplit = DatasetSplitType.Train,
+                CategoryCodeSnapshot = "plastic",
+                DatasetItem = new AiDatasetItem
+                {
+                    Id = itemId,
+                    ImageUrl = "https://r2.ecolink.local/sample.jpg",
+                    ImageSha256 = "abc123"
+                }
+            }
+        };
+
+        var fakeJpg = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 };
+        var yoloZip = await AiDatasetExportBuilder.BuildZipAsync(
+            version,
+            versionItems,
+            "yolo",
+            imageFetcherAsync: (_, _) => Task.FromResult<byte[]?>(fakeJpg));
+
+        using (var ms = new MemoryStream(yoloZip.Content))
+        using (var arc = new ZipArchive(ms, ZipArchiveMode.Read))
+        {
+            arc.Entries.Should().Contain(e => e.FullName == $"images/train/{itemId}.jpg");
+            arc.Entries.Should().NotContain(e => e.FullName.EndsWith(".url.txt"));
+        }
+
+        var folderZip = await AiDatasetExportBuilder.BuildZipAsync(
+            version,
+            versionItems,
+            "imagefolder",
+            imageFetcherAsync: (_, _) => Task.FromResult<byte[]?>(fakeJpg));
+
+        using (var ms2 = new MemoryStream(folderZip.Content))
+        using (var arc2 = new ZipArchive(ms2, ZipArchiveMode.Read))
+        {
+            arc2.Entries.Should().Contain(e => e.FullName == $"train/plastic/{itemId}.jpg");
+            arc2.Entries.Should().NotContain(e => e.FullName.EndsWith(".url.txt"));
+        }
+    }
+
     // =========================================================================
     // ABNORMAL TEST CASES (UTC011 -> UTC018) — 8 TCs
     // =========================================================================

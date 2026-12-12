@@ -13,6 +13,11 @@ namespace Ecolink.Infrastructure.Services;
 /// </summary>
 public static class AiDatasetExportBuilder
 {
+    private static readonly HttpClient SharedHttpClient = new()
+    {
+        Timeout = TimeSpan.FromSeconds(15)
+    };
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
@@ -22,7 +27,8 @@ public static class AiDatasetExportBuilder
         AiDatasetVersion version,
         IReadOnlyList<AiDatasetVersionItem> versionItems,
         string format,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Func<string, CancellationToken, Task<byte[]?>>? imageFetcherAsync = null)
     {
         var normalizedFormat = string.Equals(format?.Trim(), "imagefolder", StringComparison.OrdinalIgnoreCase)
             ? "imagefolder"
@@ -49,8 +55,12 @@ public static class AiDatasetExportBuilder
 
                 var item = vi.DatasetItem;
                 var categoryCode = vi.CategoryCodeSnapshot;
-                var ext = AiCategoryNormalizer.SanitizeFileExtension(item?.ImageUrl);
+                var imageUrl = item?.ImageUrl ?? string.Empty;
+                var ext = AiCategoryNormalizer.SanitizeFileExtension(imageUrl);
                 var boxes = ParseBoxes(vi.YoloAnnotationsSnapshot);
+
+                var imageBytes = await FetchImageBytesAsync(imageUrl, imageFetcherAsync, ct);
+                var embedded = imageBytes is { Length: > 0 };
 
                 if (normalizedFormat == "yolo")
                 {
@@ -58,22 +68,39 @@ public static class AiDatasetExportBuilder
                     var labelPath = $"labels/{splitDir}/{vi.DatasetItemId}.txt";
                     await WriteTextEntryAsync(archive, labelPath, labelLines, ct);
 
-                    var imageRefPath = $"images/{splitDir}/{vi.DatasetItemId}.url.txt";
-                    await WriteTextEntryAsync(archive, imageRefPath, item?.ImageUrl ?? string.Empty, ct);
+                    if (embedded)
+                    {
+                        var imagePath = $"images/{splitDir}/{vi.DatasetItemId}{ext}";
+                        await WriteBytesEntryAsync(archive, imagePath, imageBytes!, ct);
+                    }
+                    else
+                    {
+                        var imageRefPath = $"images/{splitDir}/{vi.DatasetItemId}.url.txt";
+                        await WriteTextEntryAsync(archive, imageRefPath, imageUrl, ct);
+                    }
                 }
                 else
                 {
-                    var folderEntry = $"{splitDir}/{categoryCode}/{vi.DatasetItemId}{ext}.url.txt";
-                    await WriteTextEntryAsync(archive, folderEntry, item?.ImageUrl ?? string.Empty, ct);
+                    if (embedded)
+                    {
+                        var folderEntry = $"{splitDir}/{categoryCode}/{vi.DatasetItemId}{ext}";
+                        await WriteBytesEntryAsync(archive, folderEntry, imageBytes!, ct);
+                    }
+                    else
+                    {
+                        var folderEntry = $"{splitDir}/{categoryCode}/{vi.DatasetItemId}{ext}.url.txt";
+                        await WriteTextEntryAsync(archive, folderEntry, imageUrl, ct);
+                    }
                 }
 
                 manifestEntries.Add(new
                 {
                     itemId = vi.DatasetItemId,
-                    imageUrl = item?.ImageUrl ?? string.Empty,
+                    imageUrl,
                     imageSha256 = item?.ImageSha256 ?? string.Empty,
                     split = splitDir,
                     category = categoryCode,
+                    embedded,
                     annotations = boxes
                 });
             }
@@ -182,5 +209,77 @@ public static class AiDatasetExportBuilder
         await using var stream = entry.Open();
         await using var writer = new StreamWriter(stream, new UTF8Encoding(false));
         await writer.WriteAsync(content.AsMemory(), ct);
+    }
+
+    private static async Task WriteBytesEntryAsync(ZipArchive archive, string entryPath, byte[] bytes, CancellationToken ct)
+    {
+        var entry = archive.CreateEntry(entryPath, CompressionLevel.NoCompression);
+        await using var stream = entry.Open();
+        await stream.WriteAsync(bytes, ct);
+    }
+
+    private static async Task<byte[]?> FetchImageBytesAsync(
+        string imageUrl,
+        Func<string, CancellationToken, Task<byte[]?>>? customFetcher,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl))
+        {
+            return null;
+        }
+
+        if (customFetcher != null)
+        {
+            return await customFetcher(imageUrl, ct);
+        }
+
+        // Hỗ trợ ảnh lưu cục bộ (khi chạy fallback không dùng R2)
+        if (imageUrl.StartsWith("/", StringComparison.Ordinal))
+        {
+            var relativePath = imageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            var candidates = new[]
+            {
+                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePath),
+                Path.Combine(Directory.GetCurrentDirectory(), relativePath)
+            };
+
+            foreach (var candidate in candidates)
+            {
+                if (File.Exists(candidate))
+                {
+                    return await File.ReadAllBytesAsync(candidate, ct);
+                }
+            }
+
+            return null;
+        }
+
+        if (!Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return null;
+        }
+
+        // Tránh gọi mạng tới domain mẫu trong test tự động
+        if (uri.Host.Equals("example.com", StringComparison.OrdinalIgnoreCase) ||
+            uri.Host.EndsWith(".example.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var response = await SharedHttpClient.GetAsync(uri, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            return await response.Content.ReadAsByteArrayAsync(ct);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return null;
+        }
     }
 }
