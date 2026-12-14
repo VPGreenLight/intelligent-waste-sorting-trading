@@ -1,6 +1,16 @@
 [
   {
     "id": 201,
+    "predicted_label": "cardboard",
+    "user_reported_label": "paper",
+    "confidence_score": 0.9085,
+    "note": "",
+    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/2026/12/31de1ed63e2a41a484b9944d883b4f8f.jpg",
+    "status": "pending_verification",
+    "created_at": "2026-12-13 00:50:03"
+  },
+  {
+    "id": 201,
     "predicted_label": "plastic",
     "user_reported_label": "glass",
     "confidence_score": 0.72,
@@ -1988,15 +1998,5 @@
     "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/7538dff4bd2c4a45b321ba592060b70e.png",
     "status": "pending_verification",
     "created_at": "2026-11-25 11:20:00"
-  },
-  {
-    "id": 201,
-    "predicted_label": "cardboard",
-    "user_reported_label": "paper",
-    "confidence_score": 0.5877,
-    "note": "Túi giấy kraft bị nhầm thành carton",
-    "image_url": "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/11/2026/11/984dc64ae0e04c399bc45d378c71bbed.png",
-    "status": "pending_verification",
-    "created_at": "2026-11-25 11:19:58"
   }
 ]

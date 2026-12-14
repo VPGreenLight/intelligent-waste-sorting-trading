@@ -1,219 +1,219 @@
 {
-  "total_scans": 772,
+  "total_scans": 841,
   "categories": {
-    "cardboard": 135,
-    "metal": 12,
-    "glass": 14,
-    "plastic": 40,
-    "paper": 107,
+    "cardboard": 148,
+    "metal": 13,
+    "glass": 15,
+    "plastic": 42,
+    "paper": 114,
     "trash": 4,
-    "battery": 12,
+    "battery": 13,
     "biological": 2,
-    "clothes": 10,
-    "shoes": 3
+    "clothes": 38,
+    "shoes": 5
   },
-  "ood_count": 450,
+  "ood_count": 464,
   "recent": [
     {
-      "category": "plastic",
-      "confidence": 93.7,
+      "category": "cardboard",
+      "confidence": 90.8,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 1332.58,
-      "timestamp": "2026-12-10 15:41:08"
+      "latency_ms": 1510.89,
+      "timestamp": "2026-12-13 00:49:44"
     },
     {
       "category": "paper",
-      "confidence": 83.2,
+      "confidence": 73.3,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 231.71,
-      "timestamp": "2026-12-09 23:03:55"
+      "latency_ms": 102.34,
+      "timestamp": "2026-12-12 14:35:50"
     },
     {
-      "category": "cardboard",
-      "confidence": 80.4,
+      "category": "shoes",
+      "confidence": 77.2,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 252.8,
-      "timestamp": "2026-12-09 23:03:37"
+      "latency_ms": 95.5,
+      "timestamp": "2026-12-12 14:35:31"
     },
     {
-      "category": "cardboard",
-      "confidence": 56.1,
+      "category": "clothes",
+      "confidence": 81.3,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 78.9,
+      "timestamp": "2026-12-12 14:35:15"
+    },
+    {
+      "category": "clothes",
+      "confidence": 51.1,
       "is_ood": true,
       "model": "yolo26_detect",
-      "latency_ms": 275.99,
-      "timestamp": "2026-12-09 23:03:28"
+      "latency_ms": 92.77,
+      "timestamp": "2026-12-12 14:35:05"
+    },
+    {
+      "category": "cardboard",
+      "confidence": 68.5,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 108.58,
+      "timestamp": "2026-12-12 14:34:25"
     },
     {
       "category": "paper",
-      "confidence": 52.6,
+      "confidence": 40.8,
       "is_ood": true,
       "model": "yolo26_detect",
-      "latency_ms": 2055.35,
-      "timestamp": "2026-12-09 23:03:17"
+      "latency_ms": 148.51,
+      "timestamp": "2026-12-12 14:34:17"
     },
     {
-      "category": "plastic",
-      "confidence": 93.7,
+      "category": "cardboard",
+      "confidence": 65.2,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 424.9,
-      "timestamp": "2026-12-08 18:17:15"
-    },
-    {
-      "category": "plastic",
-      "confidence": 93.7,
-      "is_ood": false,
-      "model": "yolo26_detect",
-      "latency_ms": 1774.84,
-      "timestamp": "2026-12-08 15:14:01"
-    },
-    {
-      "category": "plastic",
-      "confidence": 82.3,
-      "is_ood": false,
-      "model": "yolo26_detect",
-      "latency_ms": 332.02,
-      "timestamp": "2026-12-05 14:47:27"
+      "latency_ms": 133.69,
+      "timestamp": "2026-12-12 14:34:08"
     },
     {
       "category": "clothes",
-      "confidence": 79.5,
+      "confidence": 74.9,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 354.48,
-      "timestamp": "2026-12-05 14:47:09"
+      "latency_ms": 94.54,
+      "timestamp": "2026-12-12 14:34:06"
+    },
+    {
+      "category": "paper",
+      "confidence": 81.5,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 132.13,
+      "timestamp": "2026-12-12 14:33:52"
     },
     {
       "category": "clothes",
-      "confidence": 79.5,
+      "confidence": 84.5,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 279.92,
-      "timestamp": "2026-12-05 14:44:59"
+      "latency_ms": 81.19,
+      "timestamp": "2026-12-12 14:33:40"
     },
     {
       "category": "clothes",
-      "confidence": 71.9,
+      "confidence": 86.1,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 1286.52,
-      "timestamp": "2026-12-05 14:03:58"
+      "latency_ms": 89.21,
+      "timestamp": "2026-12-12 14:33:39"
     },
     {
-      "category": "cardboard",
-      "confidence": 52.8,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 186.02,
-      "timestamp": "2026-12-04 12:03:03"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 52.8,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 204.28,
-      "timestamp": "2026-12-04 12:03:02"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 52.8,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 183.75,
-      "timestamp": "2026-12-04 12:03:01"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 52.8,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 208.73,
-      "timestamp": "2026-12-04 12:03:00"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 70.9,
+      "category": "clothes",
+      "confidence": 90.9,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 186.02,
-      "timestamp": "2026-12-04 12:01:46"
+      "latency_ms": 82.3,
+      "timestamp": "2026-12-12 14:33:31"
     },
     {
-      "category": "cardboard",
-      "confidence": 83.6,
+      "category": "clothes",
+      "confidence": 81.8,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 132.77,
-      "timestamp": "2026-12-04 12:01:45"
+      "latency_ms": 126.8,
+      "timestamp": "2026-12-12 14:33:29"
     },
     {
-      "category": "cardboard",
-      "confidence": 32.0,
+      "category": "shoes",
+      "confidence": 39.4,
       "is_ood": true,
       "model": "yolo26_detect",
-      "latency_ms": 180.38,
-      "timestamp": "2026-12-04 12:01:45"
+      "latency_ms": 99.35,
+      "timestamp": "2026-12-12 14:33:17"
     },
     {
-      "category": "plastic",
-      "confidence": 23.3,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 200.49,
-      "timestamp": "2026-12-04 12:01:44"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 25.1,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 193.55,
-      "timestamp": "2026-12-04 12:01:43"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 22.9,
-      "is_ood": true,
-      "model": "yolo26_detect",
-      "latency_ms": 192.19,
-      "timestamp": "2026-12-04 12:01:43"
-    },
-    {
-      "category": "cardboard",
-      "confidence": 81.0,
+      "category": "shoes",
+      "confidence": 84.1,
       "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 196.11,
-      "timestamp": "2026-12-04 12:01:42"
+      "latency_ms": 111.79,
+      "timestamp": "2026-12-12 14:33:09"
     },
     {
-      "category": "cardboard",
-      "confidence": 23.2,
+      "category": "clothes",
+      "confidence": 35.7,
       "is_ood": true,
       "model": "yolo26_detect",
-      "latency_ms": 205.01,
-      "timestamp": "2026-12-04 12:01:41"
+      "latency_ms": 95.06,
+      "timestamp": "2026-12-12 14:33:04"
     },
     {
-      "category": "cardboard",
-      "confidence": 21.3,
-      "is_ood": true,
+      "category": "clothes",
+      "confidence": 88.4,
+      "is_ood": false,
       "model": "yolo26_detect",
-      "latency_ms": 182.11,
-      "timestamp": "2026-12-04 12:01:41"
+      "latency_ms": 105.29,
+      "timestamp": "2026-12-12 14:33:04"
     },
     {
-      "category": "plastic",
-      "confidence": 23.6,
+      "category": "clothes",
+      "confidence": 78.9,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 134.24,
+      "timestamp": "2026-12-12 14:32:50"
+    },
+    {
+      "category": "clothes",
+      "confidence": 84.5,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 101.18,
+      "timestamp": "2026-12-12 14:32:41"
+    },
+    {
+      "category": "clothes",
+      "confidence": 54.6,
       "is_ood": true,
       "model": "yolo26_detect",
-      "latency_ms": 185.2,
-      "timestamp": "2026-12-04 12:01:40"
+      "latency_ms": 99.09,
+      "timestamp": "2026-12-12 14:32:34"
+    },
+    {
+      "category": "paper",
+      "confidence": 72.2,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 96.75,
+      "timestamp": "2026-12-12 14:32:34"
+    },
+    {
+      "category": "battery",
+      "confidence": 71.8,
+      "is_ood": false,
+      "model": "yolo26_detect",
+      "latency_ms": 106.57,
+      "timestamp": "2026-12-12 14:32:23"
+    },
+    {
+      "category": "paper",
+      "confidence": 58.0,
+      "is_ood": true,
+      "model": "yolo26_detect",
+      "latency_ms": 102.63,
+      "timestamp": "2026-12-12 14:32:13"
+    },
+    {
+      "category": "paper",
+      "confidence": 52.3,
+      "is_ood": true,
+      "model": "yolo26_detect",
+      "latency_ms": 98.35,
+      "timestamp": "2026-12-12 14:32:03"
     }
   ],
-  "avg_latency_ms": 631.77
+  "avg_latency_ms": 591.01
 }
