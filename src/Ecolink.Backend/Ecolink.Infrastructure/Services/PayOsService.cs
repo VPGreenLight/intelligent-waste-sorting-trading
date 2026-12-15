@@ -56,8 +56,8 @@ public class PayOsService : IPayOsService
         // 1. Sinh mã đơn hàng số nguyên ngẫu nhiên duy nhất (chuẩn int64 của payOS)
         long orderCode = long.Parse($"{DateTime.UtcNow:MMddHHmm}{Random.Shared.Next(10, 99)}");
 
-        string returnUrl = _config["PayOS:ReturnUrl"] ?? "https://subarctic-sneer-debug.ngrok-free.dev";
-        string cancelUrl = _config["PayOS:CancelUrl"] ?? "https://subarctic-sneer-debug.ngrok-free.dev";
+        string returnUrl = _config["PayOS:ReturnUrl"] ?? string.Empty;
+        string cancelUrl = _config["PayOS:CancelUrl"] ?? string.Empty;
 
         // Cắt gọn mô tả tối đa 25 ký tự không dấu theo chuẩn quy định của payOS
         string safeDesc = request.Description.Length > 25 ? request.Description[..25] : request.Description;

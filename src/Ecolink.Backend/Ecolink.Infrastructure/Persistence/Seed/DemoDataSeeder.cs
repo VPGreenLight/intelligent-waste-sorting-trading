@@ -192,7 +192,7 @@ public sealed class DemoDataSeeder
         await EnsureServiceOrdersSubscriptionsAndWebhooksAsync(utcNow, ct);
 
         // 8. Quản trị: Chấm công Staff, Nhật ký kiểm duyệt, Audit Logs & Thông báo
-        await EnsureGovernanceAttendancesModerationAuditAndNotificationsAsync(utcNow, todayVn, extraUsers, ct);
+        await EnsureGovernanceModerationAuditAndNotificationsAsync(utcNow, todayVn, extraUsers, ct);
 
         // 9. Đồng bộ PostgreSQL sequences cho mã đơn & mã biên nhận
         await AdvancePostgresSequencesAsync(ct);
@@ -2300,7 +2300,7 @@ public sealed class DemoDataSeeder
         await _db.SaveChangesAsync(ct);
     }
 
-    private async Task EnsureGovernanceAttendancesModerationAuditAndNotificationsAsync(
+    private async Task EnsureGovernanceModerationAuditAndNotificationsAsync(
         DateTime utcNow,
         DateOnly todayVn,
         List<User> extraUsers,

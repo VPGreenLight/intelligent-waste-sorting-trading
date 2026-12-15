@@ -172,7 +172,7 @@ public class GeoMatchingService : IGeoMatchingService
         double latitude,
         double longitude,
         string? categoryCode = null,
-        double radiusKm = 10.0,
+        double radiusKm = 5.0,
         CancellationToken cancellationToken = default)
     {
         var normalizedCategory = string.IsNullOrWhiteSpace(categoryCode)

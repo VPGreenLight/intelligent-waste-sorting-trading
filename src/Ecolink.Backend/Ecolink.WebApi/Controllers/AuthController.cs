@@ -79,27 +79,6 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// 2. Đăng ký tài khoản Đối tác thu mua (Recycler) kèm tọa độ GPS PostGIS
-    /// </summary>
-    [HttpPost("register-recycler")]
-    [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RegisterRecycler(
-        [FromBody] RegisterRecyclerRequestDto request, CancellationToken ct)
-    {
-        var invalid = await ValidateRequestAsync(_registerRecyclerValidator, request, ct);
-        if (invalid != null) return invalid;
-
-        var result = await _authService.RegisterRecyclerAsync(request, ct);
-        SetAuthCookies(result);
-
-        return StatusCode(StatusCodes.Status201Created, ApiResponse<AuthResponseDto>.Ok(
-            result,
-            message: "Hồ sơ cơ sở của bạn đang được xem xét và sẽ xuất hiện sau khi duyệt.",
-            messageCode: "MSG-MTH-03"));
-    }
-
-    /// <summary>
     /// 3. Đăng nhập hệ thống (Hỗ trợ Brute-force lockout sau 5 lần sai - BR-AUTH-04)
     /// </summary>
     [HttpPost("login")]
@@ -356,6 +335,12 @@ public class AuthController : ControllerBase
     [HttpGet("demo-users")]
     public async Task<IActionResult> GetDemoUsers(CancellationToken ct)
     {
+        if (!IsDemoModeEnabled())
+        {
+            return StatusCode(StatusCodes.Status403Forbidden,
+                ApiResponse<object>.Fail("Danh sách tài khoản demo đã bị tắt trên môi trường hiện tại.", "MSG-ADM-04"));
+        }
+
         var users = await _authService.GetAllDemoUsersAsync(ct);
         return Ok(new
         {
@@ -365,11 +350,17 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Giả lập sinh token Basic Auth chuẩn VietQR / TingoPay (dành cho đối tác cổng thanh toán)
+    /// Giả lập sinh token Basic Auth chuẩn VietQR / TingoPay (chỉ bật ở Development/DemoMode)
     /// </summary>
     [HttpPost("vietqr-token")]
     public IActionResult GenerateVietQrToken()
     {
+        if (!IsDemoModeEnabled())
+        {
+            return StatusCode(StatusCodes.Status403Forbidden,
+                ApiResponse<object>.Fail("Endpoint giả lập VietQR token đã bị khóa trên môi trường hiện tại.", "MSG-ADM-04"));
+        }
+
         string? authHeader = Request.Headers.Authorization;
         if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
         {
@@ -380,6 +371,34 @@ public class AuthController : ControllerBase
             });
         }
 
+        var encoded = authHeader["Basic ".Length..].Trim();
+        string decoded;
+        try
+        {
+            decoded = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
+        }
+        catch
+        {
+            return Unauthorized(new { code = "401", message = "Thông tin Basic Auth không hợp lệ." });
+        }
+
+        var sepIdx = decoded.IndexOf(':');
+        if (sepIdx <= 0 || sepIdx >= decoded.Length - 1)
+        {
+            return Unauthorized(new { code = "401", message = "Thiếu Client ID hoặc Client Secret." });
+        }
+
+        var clientId = decoded[..sepIdx];
+        var clientSecret = decoded[(sepIdx + 1)..];
+        var expectedId = _configuration["VietQr:ClientId"];
+        var expectedSecret = _configuration["VietQr:ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(expectedId) && !string.IsNullOrWhiteSpace(expectedSecret)
+            && (!string.Equals(clientId, expectedId, StringComparison.Ordinal)
+                || !string.Equals(clientSecret, expectedSecret, StringComparison.Ordinal)))
+        {
+            return Unauthorized(new { code = "401", message = "Client ID hoặc Client Secret VietQR không chính xác." });
+        }
+
         var mockToken = Guid.NewGuid().ToString("N");
         return Ok(new
         {
@@ -388,6 +407,21 @@ public class AuthController : ControllerBase
             expires_in = 86400,
             message = "VietQR / TingoPay authentication handshake successful."
         });
+    }
+
+    private bool IsDemoModeEnabled()
+    {
+        if (bool.TryParse(_configuration["DemoMode:Enabled"], out var explicitFlag))
+        {
+            return explicitFlag;
+        }
+
+        var envName = _configuration["ASPNETCORE_ENVIRONMENT"]
+                      ?? _configuration["DOTNET_ENVIRONMENT"]
+                      ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+
+        return !string.Equals(envName, "Production", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(envName, "Staging", StringComparison.OrdinalIgnoreCase);
     }
 
     // ================= HELPER METHODS =================

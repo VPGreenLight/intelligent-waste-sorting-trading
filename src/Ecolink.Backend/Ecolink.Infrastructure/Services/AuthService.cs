@@ -55,7 +55,7 @@ public class AuthService : IAuthService
     /// </summary>
     public async Task<AuthResponseDto> RegisterUserAsync(RegisterUserRequestDto request, CancellationToken ct = default)
     {
-        await EnsureDemoUsersAsync(ct);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(ct);
 
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var normalizedUsername = request.Username.Trim().ToLowerInvariant();
@@ -108,7 +108,7 @@ public class AuthService : IAuthService
     /// </summary>
     public async Task<AuthResponseDto> RegisterRecyclerAsync(RegisterRecyclerRequestDto request, CancellationToken ct = default)
     {
-        await EnsureDemoUsersAsync(ct);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(ct);
 
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var normalizedUsername = request.Username.Trim().ToLowerInvariant();
@@ -186,7 +186,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, string? clientIp, CancellationToken ct = default)
     {
-        await EnsureDemoUsersAsync(ct);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(ct);
 
         var loginIdentifier = request.UsernameOrEmail.Trim().ToLowerInvariant();
 
@@ -268,7 +268,7 @@ public class AuthService : IAuthService
     /// </summary>
     public async Task<AuthResponseDto> AuthenticateGoogleAsync(string idToken, CancellationToken ct = default)
     {
-        await EnsureDemoUsersAsync(ct);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(ct);
 
         GoogleJsonWebSignature.Payload payload;
         try
@@ -677,7 +677,7 @@ public class AuthService : IAuthService
 
     public async Task<UserInfoDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        await EnsureDemoUsersAsync(cancellationToken);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(cancellationToken);
         var user = await _dbContext.Users
             .Include(u => u.EcoProfile)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
@@ -691,7 +691,7 @@ public class AuthService : IAuthService
 
     public async Task<UserInfoDto?> GetUserByTokenAsync(string token, CancellationToken cancellationToken = default)
     {
-        await EnsureDemoUsersAsync(cancellationToken);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(cancellationToken);
 
         string cleanToken = token.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
             ? token[7..].Trim()
@@ -741,7 +741,7 @@ public class AuthService : IAuthService
 
     public async Task<IEnumerable<UserInfoDto>> GetAllDemoUsersAsync(CancellationToken cancellationToken = default)
     {
-        await EnsureDemoUsersAsync(cancellationToken);
+        if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(cancellationToken);
         var users = await _dbContext.Users
             .Include(u => u.EcoProfile)
             .Take(10)
@@ -924,6 +924,21 @@ public class AuthService : IAuthService
             Picture = picture,
             EmailVerified = emailVerified
         };
+    }
+
+    private bool IsDemoModeEnabled()
+    {
+        if (bool.TryParse(_configuration["DemoMode:Enabled"], out var explicitFlag))
+        {
+            return explicitFlag;
+        }
+
+        var envName = _configuration["ASPNETCORE_ENVIRONMENT"]
+                      ?? _configuration["DOTNET_ENVIRONMENT"]
+                      ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+
+        return !string.Equals(envName, "Production", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(envName, "Staging", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

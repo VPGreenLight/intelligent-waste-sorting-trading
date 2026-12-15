@@ -40,7 +40,7 @@ public class NearbyRecyclerFilterRequest
     public double Lat { get; set; }
     public double Lng { get; set; }
     public string? Category { get; set; }            // Mã loại rác từ bước quét AI: plastic, paper, cardboard, metal, glass
-    public double RadiusKm { get; set; } = 10.0;     // Bán kính mặc định 10km (cho phép từ 0.5km đến 50km)
+    public double RadiusKm { get; set; } = 5.0;      // Bán kính mặc định 5km (cho phép từ 0.5km đến 50km)
     public string? Keyword { get; set; }             // Tìm theo tên cơ sở hoặc địa chỉ
     public string SortBy { get; set; } = "distance"; // "distance" (mặc định theo BR-MTH-04) hoặc "price_desc"
 }

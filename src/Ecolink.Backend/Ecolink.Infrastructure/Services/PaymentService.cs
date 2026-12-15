@@ -918,12 +918,13 @@ public partial class PaymentService : IPaymentService
                       ?? _config["DOTNET_ENVIRONMENT"]
                       ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
-        if (string.Equals(envName, "Production", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(envName, "Production", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(envName, "Staging", StringComparison.OrdinalIgnoreCase))
         {
             throw new ForbiddenAccessException(
                 "BR-PAY-01",
                 "MSG-ADM-04",
-                "Không được phép chạy giả lập thanh toán trên môi trường Production.");
+                "Chức năng giả lập thanh toán đang bị khóa trên môi trường Staging/Production.");
         }
     }
 
