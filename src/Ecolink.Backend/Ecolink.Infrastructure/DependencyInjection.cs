@@ -95,7 +95,7 @@ public static class DependencyInjection
         // Đăng ký PayOS Gateway Service (Pay-in & Pay-out)
         services.AddSingleton<IPayOsService, PayOsService>();
 
-        // Đăng ký Module M-15: Governance, Staff, Attendance, Analytics & Audit Trail (FE-17, FE-18)
+        // Đăng ký Module M-15: Governance, Staff, Moderation, Analytics & Audit Trail (FE-17, FE-18)
         services.AddSingleton<IAuthStateCacheInvalidator, MemoryAuthStateCacheInvalidator>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IAccountGovernanceService, AccountGovernanceService>();

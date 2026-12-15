@@ -136,29 +136,6 @@ public class TradeController : ControllerBase
         return Ok(ApiResponse<TradeOrderDto>.Ok(updated, "Đã cập nhật khung giờ thu gom đề xuất."));
     }
 
-    /// <summary>
-    /// Xác nhận biên nhận thu mua qua quét mã QR và chốt giao dịch (UC9, UC10)
-    /// </summary>
-    [Authorize]
-    [HttpPost("receipts/confirm-qr")]
-    public async Task<IActionResult> ConfirmReceipt([FromBody] ConfirmQrReceiptRequest request, CancellationToken ct)
-    {
-        try
-        {
-            var receipt = await _tradeService.ConfirmReceiptByQrAsync(request, ct);
-            return Ok(new
-            {
-                success = true,
-                receipt,
-                message = $"Giao dịch thành công! Đã chốt {receipt.ActualWeightKg}kg rác, thanh toán {receipt.TotalAmountCash:N0} VNĐ và cộng {receipt.PointsAwarded} Điểm Xanh!"
-            });
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-    }
-
     private async Task BroadcastOrderUpdatedAsync(TradeOrderDto order, string eventType, CancellationToken ct)
     {
         if (_chatHub == null) return;

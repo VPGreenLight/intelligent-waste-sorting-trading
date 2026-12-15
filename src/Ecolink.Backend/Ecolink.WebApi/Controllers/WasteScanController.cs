@@ -2,9 +2,13 @@ using System.Security.Claims;
 using Ecolink.Application.Common;
 using Ecolink.Application.Dtos;
 using Ecolink.Application.Interfaces;
+using Ecolink.Domain.Enums;
+using Ecolink.Infrastructure.Data;
+using Ecolink.Infrastructure.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ecolink.WebApi.Controllers;
 
@@ -21,6 +25,7 @@ public class WasteScanController : ControllerBase
     private readonly ICurrentUserService? _currentUserService;
     private readonly IValidator<SubmitFeedbackDto>? _feedbackValidator;
     private readonly IValidator<UpsertSortingRuleRequest>? _upsertRuleValidator;
+    private readonly ApplicationDbContext? _db;
 
     public WasteScanController(
         IAiVisionClient aiClient,
@@ -29,7 +34,8 @@ public class WasteScanController : ControllerBase
         IAiFeedbackService? feedbackService = null,
         ICurrentUserService? currentUserService = null,
         IValidator<SubmitFeedbackDto>? feedbackValidator = null,
-        IValidator<UpsertSortingRuleRequest>? upsertRuleValidator = null)
+        IValidator<UpsertSortingRuleRequest>? upsertRuleValidator = null,
+        ApplicationDbContext? db = null)
     {
         _aiClient = aiClient;
         _ruleEngine = ruleEngine;
@@ -38,6 +44,7 @@ public class WasteScanController : ControllerBase
         _currentUserService = currentUserService;
         _feedbackValidator = feedbackValidator;
         _upsertRuleValidator = upsertRuleValidator;
+        _db = db;
     }
 
     /// <summary>
@@ -52,6 +59,7 @@ public class WasteScanController : ControllerBase
     public async Task<IActionResult> ClassifyImage(
         IFormFile? file,
         [FromForm] string? model = "yolo26_detect",
+        [FromForm] bool adUnlocked = false,
         CancellationToken ct = default)
     {
         if (file == null || file.Length == 0)
@@ -68,7 +76,7 @@ public class WasteScanController : ControllerBase
         var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
         if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
         {
-            return BadRequest(ApiResponse<object>.Fail("Tập tin tải lên phải là hình ảnh hợp lệ (.jpg, .jpeg, .png, .webp).", "MSG-CLS-05"));
+            return BadRequest(ApiResponse<object>.Fail("Tập tin tải lên phải là hình ảnh hợp lệ (.jpg, .jpeg, .png, .webp, .bmp).", "MSG-CLS-05"));
         }
 
         var validModels = new[]
@@ -87,6 +95,37 @@ public class WasteScanController : ControllerBase
         if (!string.IsNullOrWhiteSpace(model) && !validModels.Contains(model.Trim().ToLowerInvariant()))
         {
             return BadRequest(ApiResponse<object>.Fail($"Mô hình '{model}' không tồn tại. Danh sách mô hình hỗ trợ: {string.Join(", ", validModels)}.", "MSG-CLS-06"));
+        }
+
+        var callerId = TryResolveCurrentUserId();
+        if (_db != null && callerId.HasValue && !adUnlocked)
+        {
+            var isPrivilegedRole = User.IsInRole("Admin") || User.IsInRole("Staff");
+            if (!isPrivilegedRole)
+            {
+                var utcNow = DateTime.UtcNow;
+                var activeSubs = await _db.UserSubscriptions.AsNoTracking()
+                    .Where(s => s.UserId == callerId.Value
+                        && s.Status == SubscriptionStatus.Active
+                        && s.StartsAt <= utcNow
+                        && s.ExpiresAt > utcNow)
+                    .ToListAsync(ct);
+
+                var entitlements = ServicePackageHelpers.AggregateEntitlements(activeSubs);
+                if (!entitlements.IsAdFree)
+                {
+                    var startUtc = GamTime.StartOfDayUtc(GamTime.Today());
+                    var scansToday = await _db.AiScanHistories.AsNoTracking()
+                        .CountAsync(x => x.UserId == callerId.Value && x.CreatedAt >= startUtc, ct);
+                    if (scansToday >= 3)
+                    {
+                        return StatusCode(StatusCodes.Status429TooManyRequests,
+                            ApiResponse<object>.Fail(
+                                "Bạn đã dùng hết 3 lượt quét AI miễn phí hôm nay. Vui lòng xem quảng cáo tài trợ hoặc nâng cấp gói PREMIUM để tiếp tục.",
+                                "MSG-CLS-07"));
+                    }
+                }
+            }
         }
 
         _logger.LogInformation("Tiếp nhận yêu cầu phân loại ảnh: {FileName} ({Length} bytes) với mô hình: {Model}",
@@ -109,8 +148,6 @@ public class WasteScanController : ControllerBase
                 : "Không thể phân tích hình ảnh từ AI Vision Service.";
             return BadRequest(ApiResponse<object>.Fail(errorMsg, "MSG-CLS-03"));
         }
-
-        var callerId = TryResolveCurrentUserId();
 
         // Gắn hướng dẫn phân loại (Rule Engine) cho từng vật thể đóng khung để FE chọn xem tức thì
         var guideCache = new Dictionary<string, WasteSortingGuideDto?>(StringComparer.OrdinalIgnoreCase);

@@ -39,13 +39,13 @@ public class RecyclerApplicationsController : ControllerBase
 
     /// <summary>
     /// [U-17] Tải tệp Giấy phép kinh doanh hoặc Ảnh chụp mặt tiền kho bãi lên Cloudflare R2 Object Storage.
-    /// Cho phép cả đối tác đang điền form đăng ký công khai (/join-recycler) lẫn người dân nâng cấp tài khoản.
+    /// Yêu cầu User đã đăng nhập (U-17) trước khi tải chứng từ KYB lên hệ thống.
     /// </summary>
     /// <param name="file">Tệp hình ảnh (.jpg, .png, .webp) hoặc .pdf (tối đa 10 MB)</param>
     /// <param name="documentType">Loại tài liệu: permit, facility-photo, cccd-front hoặc cccd-back</param>
     /// <param name="ct">CancellationToken</param>
     [HttpPost("upload-document")]
-    [AllowAnonymous]
+    [Authorize]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(ApiResponse<RecyclerDocumentUploadResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]

@@ -72,7 +72,7 @@ public class AdminReconciliationController : ControllerBase
         return Ok(ApiResponse<ReconciliationLedgerItemDto>.Ok(
             resolved,
             "Đã ghi nhận kết quả đối soát giao dịch thành công.",
-            "MSG-PAY-08"));
+            "MSG-PAY-07"));
     }
 
     /// <summary>
