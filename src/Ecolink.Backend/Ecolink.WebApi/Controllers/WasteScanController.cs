@@ -4,7 +4,6 @@ using Ecolink.Application.Dtos;
 using Ecolink.Application.Interfaces;
 using Ecolink.Domain.Enums;
 using Ecolink.Infrastructure.Data;
-using Ecolink.Infrastructure.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -104,17 +103,16 @@ public class WasteScanController : ControllerBase
             if (!isPrivilegedRole)
             {
                 var utcNow = DateTime.UtcNow;
-                var activeSubs = await _db.UserSubscriptions.AsNoTracking()
-                    .Where(s => s.UserId == callerId.Value
+                var isAdFree = await _db.UserSubscriptions.AsNoTracking()
+                    .AnyAsync(s => s.UserId == callerId.Value
                         && s.Status == SubscriptionStatus.Active
                         && s.StartsAt <= utcNow
-                        && s.ExpiresAt > utcNow)
-                    .ToListAsync(ct);
+                        && s.ExpiresAt > utcNow
+                        && (s.PackageCode == "PREMIUM" || s.PackageCode == "PRO"), ct);
 
-                var entitlements = ServicePackageHelpers.AggregateEntitlements(activeSubs);
-                if (!entitlements.IsAdFree)
+                if (!isAdFree)
                 {
-                    var startUtc = GamTime.StartOfDayUtc(GamTime.Today());
+                    var startUtc = utcNow.AddHours(7).Date.AddHours(-7);
                     var scansToday = await _db.AiScanHistories.AsNoTracking()
                         .CountAsync(x => x.UserId == callerId.Value && x.CreatedAt >= startUtc, ct);
                     if (scansToday >= 3)
