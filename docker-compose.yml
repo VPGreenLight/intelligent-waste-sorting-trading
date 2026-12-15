@@ -27,7 +27,7 @@ services:
     networks:
       - ecolink-network
 
-  # Dịch vụ Dedicated AI Vision (Python FastAPI + YOLOv8)
+  # Dịch vụ Dedicated AI Vision (Python FastAPI + Unified YOLO26 Two-Stage)
   ecolink-ai-service:
     build:
       context: ./src/Ecolink.AiService
@@ -41,7 +41,7 @@ services:
     networks:
       - ecolink-network
 
-  # Core Business Service (ASP.NET Core 8/9/10 Web API)
+  # Core Business Service (.NET 10 Web API)
   ecolink-backend-api:
     build:
       context: ./src/Ecolink.Backend

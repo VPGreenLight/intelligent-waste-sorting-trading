@@ -30,11 +30,11 @@ app = FastAPI(
 
     Kiến trúc trọng tâm **Unified YOLO26 Two-Stage Engine**:
     - **YOLO26 Waste Object Detection (`yolo26_detect`)**: Định vị đa vật thể End-to-End NMS-Free & DFL-Free, kết hợp bộ dò COCO `yolo26n.pt` và ưu tiên tâm khung ngắm.
-    - **YOLO26 Nano Classification (`yolo26n_cls`)**: Phân loại tinh 6 nhóm rác chuẩn EcoLink bằng True Batch Inference siêu tốc.
+    - **YOLO26 Nano Classification (`yolo26n_cls`) & Small (`yolo26s_cls`)**: Phân loại tinh 10 danh mục rác chuẩn EcoLink (từ 12 lớp gốc) bằng True Batch Inference siêu tốc.
     - Hỗ trợ tương thích ngược alias (`yolov8_detect`, `yolov8n`) và hai mô hình benchmark Torchvision (`mobilenet_v3`, `efficientnet_b0`).
 
     Tích hợp cơ chế an toàn AI (Safe AI):
-    - **Out-of-Distribution (OOD)**: Tự động phát hiện và cảnh báo ảnh có độ tin cậy < 60% hoặc không thuộc 6 nhóm rác.
+    - **Out-of-Distribution (OOD)**: Tự động phát hiện và cảnh báo ảnh có độ tin cậy < 60% hoặc không thuộc 10 danh mục rác.
     - **Knowledge Base Integration**: Tự động liên kết nhãn nhận diện với Quy tắc phân loại rác tĩnh (thùng rác, các bước xử lý).
     """,
     version="3.0.0",
@@ -416,7 +416,7 @@ async def detect_waste_objects(
     confidence_threshold: float = Form(0.20, description="Ngưỡng tin cậy phát hiện vật thể (Mặc định 0.20)")
 ):
     """
-    Nhận diện và định vị từng món rác thải bằng YOLOv8 Object Detection + Two-Stage Ensemble:
+    Nhận diện và định vị từng món rác thải bằng Unified YOLO26 Two-Stage Object Detection (NMS-Free):
     - Tự động vẽ Bounding Box ôm sát từng chai, lon, hộp, giấy.
     - Loại bỏ phông nền gây nhiễu và đếm số lượng từng loại rác trong ảnh.
     """
