@@ -27,7 +27,12 @@ yolo26s-cls.pt
 data/dataset-resized/
 data/trashnet_split/train/
 data/curated_datasets/
+data/garbage_classification/
+data/_quarantine/
+data/r2_import/
 data/*.zip
+tmp_datasets/
+outputs/
 *.cache
 
 # IDE & OS
