@@ -85,8 +85,17 @@ public sealed class DemoDataSeeder
     private static readonly Guid RecyclerHnDdId = Guid.Parse("99999995-9999-9999-9999-999999999995");
     private static readonly Guid RecyclerHnHbtId = Guid.Parse("99999996-9999-9999-9999-999999999996");
 
-    private const string DemoWastePhotoJson = "[\"https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=900&q=80\"]";
     private const string DemoScalePhotoJson = "[\"https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&w=900&q=80\"]";
+
+    private static string GetWastePhotoJson(string categoryCode) => categoryCode.ToLowerInvariant() switch
+    {
+        "plastic" => "[\"https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=900&q=80\"]",
+        "metal" => "[\"https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&w=900&q=80\"]",
+        "paper" => "[\"https://images.unsplash.com/photo-1589634749000-1e72ec00a13f?auto=format&fit=crop&w=900&q=80\"]",
+        "glass" => "[\"https://images.unsplash.com/photo-1558640476-437a2b9438a2?auto=format&fit=crop&w=900&q=80\"]",
+        "cardboard" => "[\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/cardboard-seed.jpg\"]",
+        _ => "[\"https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=900&q=80\"]"
+    };
 
     private readonly ApplicationDbContext _db;
     private readonly IAuthService _authService;
@@ -286,14 +295,14 @@ public sealed class DemoDataSeeder
     {
         var specs = new (string Key, string Username, string FullName, string Phone, int Points, decimal Kg, int Level)[]
         {
-            ("hl1", "user_hl1", "Nguyễn Minh Anh (KTX Hòa Lạc)", "0911001101", 640, 48.0m, 3),
-            ("hl2", "user_hl2", "Trần Quốc Bảo (Thạch Hòa)", "0911001102", 510, 39.5m, 3),
-            ("hl3", "user_hl3", "Lê Thảo Nhi (Tân Xã)", "0911001103", 430, 34.0m, 3),
-            ("hl4", "user_hl4", "Phạm Gia Huy (Đại học FPT)", "0911001104", 320, 26.0m, 2),
-            ("hl5", "user_hl5", "Vũ Khánh Linh (Khu CNC Hòa Lạc)", "0911001105", 210, 17.5m, 2),
-            ("hl6", "user_hl6", "Hoàng Đức Mạnh (Bình Yên)", "0911001106", 120, 11.0m, 2),
-            ("hl7", "user_hl7", "Đỗ Hải Yến (Phú Cát)", "0911001107", 85, 7.5m, 1),
-            ("hl8", "user_hl8", "Bùi Tiến Dũng (Thạch Thất)", "0911001108", 60, 5.0m, 1)
+            ("hl1", "minhanh.nguyen", "Nguyễn Minh Anh", "0968412735", 640, 48.0m, 3),
+            ("hl2", "quocbao.tran", "Trần Quốc Bảo", "0973158246", 510, 39.5m, 3),
+            ("hl3", "thaonhi.le", "Lê Thảo Nhi", "0984629103", 430, 34.0m, 3),
+            ("hl4", "giahuy.pham", "Phạm Gia Huy", "0915738429", 320, 26.0m, 2),
+            ("hl5", "khanhlinh.vu", "Vũ Khánh Linh", "0936284917", 210, 17.5m, 2),
+            ("hl6", "ducmanh.hoang", "Hoàng Đức Mạnh", "0948192653", 120, 11.0m, 2),
+            ("hl7", "haiyen.do", "Đỗ Hải Yến", "0962547819", 85, 7.5m, 1),
+            ("hl8", "tiendung.bui", "Bùi Tiến Dũng", "0979316482", 60, 5.0m, 1)
         };
 
         var passwordHash = BCrypt.Net.BCrypt.HashPassword("user123");
@@ -323,10 +332,10 @@ public sealed class DemoDataSeeder
                 PhoneNumber = spec.Phone,
                 Role = UserRole.User,
                 Status = UserStatus.Active,
-                WarningCount = spec.Username == "user_hl8" ? 1 : 0,
-                ModerationReason = spec.Username == "user_hl8" ? "Hẹn lịch thu gom nhưng vắng mặt không báo trước." : null,
-                ModeratedAt = spec.Username == "user_hl8" ? utcNow.AddDays(-6) : null,
-                ModeratedBy = spec.Username == "user_hl8" ? StaffId : null,
+                WarningCount = spec.Key == "hl8" ? 1 : 0,
+                ModerationReason = spec.Key == "hl8" ? "Hẹn lịch thu gom nhưng vắng mặt không báo trước." : null,
+                ModeratedAt = spec.Key == "hl8" ? utcNow.AddDays(-6) : null,
+                ModeratedBy = spec.Key == "hl8" ? StaffId : null,
                 EcoProfile = new UserEcoProfile
                 {
                     Id = DeterministicGuid($"eco_profile_{spec.Key}"),
@@ -501,7 +510,7 @@ public sealed class DemoDataSeeder
                     Top3BonusPoints = 150,
                     WinnersSnapshotJson = JsonSerializer.Serialize(new[]
                     {
-                        new { rank = 1, userId = DemoUserVipId, fullName = "Trần Minh Anh (VIP)", points = 850, bonus = 500 }
+                        new { rank = 1, userId = DemoUserVipId, fullName = "Trần Minh Anh", points = 850, bonus = 500 }
                     }, JsonOptions),
                     CreatedByAdminId = AdminId,
                     FinalizedByAdminId = AdminId,
@@ -618,9 +627,9 @@ public sealed class DemoDataSeeder
                     GiftId = kitId,
                     PointsSpent = 120,
                     Quantity = 1,
-                    RedemptionCode = "RDM-DEMO-0001",
+                    RedemptionCode = "RDM-202612-0001",
                     Status = RedemptionStatus.Delivered,
-                    DeliveryAddress = "Tòa Gamma, Đại học FPT Hòa Lạc, Thạch Thất, Hà Nội",
+                    DeliveryAddress = "Tòa Gamma, Đại học FPT Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                     RedeemedAt = utcNow.AddDays(-12),
                     FulfilledAt = utcNow.AddDays(-9)
                 },
@@ -631,7 +640,7 @@ public sealed class DemoDataSeeder
                     GiftId = voucherId,
                     PointsSpent = 80,
                     Quantity = 1,
-                    RedemptionCode = "RDM-DEMO-0002",
+                    RedemptionCode = "RDM-202612-0002",
                     VoucherCode = "ECOHL-GIFT10-8899",
                     ExpiresAt = utcNow.AddDays(25), // Tuyệt đối > UtcNow để JOB-12 không expire trước giờ demo
                     Status = RedemptionStatus.Redeemed,
@@ -795,7 +804,7 @@ public sealed class DemoDataSeeder
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
                 SourceId = DeterministicGuid("tree_user_vip").ToString(),
-                IdempotencyKey = "seed-ptx-vip-1",
+                IdempotencyKey = "ptx-tree-vip-1",
                 Description = "Thu hoạch Cây Ảo Sống Xanh cấp 4 (chu kỳ tháng)",
                 CreatedAt = windowMid
             },
@@ -807,7 +816,7 @@ public sealed class DemoDataSeeder
                 Points = 300,
                 ActionType = PointActionType.DailyCheckin,
                 SourceType = "DailyCheckin",
-                IdempotencyKey = "seed-ptx-vip-2",
+                IdempotencyKey = "ptx-checkin-vip-2",
                 Description = "Chuỗi điểm danh Sống Xanh tích lũy trong tháng",
                 CreatedAt = windowMid.AddDays(2)
             },
@@ -820,7 +829,7 @@ public sealed class DemoDataSeeder
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
                 SourceId = DeterministicGuid("tree_user").ToString(),
-                IdempotencyKey = "seed-ptx-user-1",
+                IdempotencyKey = "ptx-tree-user-1",
                 Description = "Thu hoạch Cây Ảo Sống Xanh (đợt 1)",
                 CreatedAt = windowMid.AddDays(1)
             },
@@ -833,7 +842,7 @@ public sealed class DemoDataSeeder
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
                 SourceId = DeterministicGuid("tree_user").ToString(),
-                IdempotencyKey = "seed-ptx-user-2",
+                IdempotencyKey = "ptx-tree-user-2",
                 Description = "Thu hoạch Cây Ảo Sống Xanh (đợt 2)",
                 CreatedAt = windowMid.AddDays(4)
             },
@@ -845,7 +854,7 @@ public sealed class DemoDataSeeder
                 Points = 20,
                 ActionType = PointActionType.DailyCheckin,
                 SourceType = "DailyCheckin",
-                IdempotencyKey = "seed-ptx-user-checkin",
+                IdempotencyKey = "ptx-checkin-user-1",
                 Description = "Chuỗi điểm danh Sống Xanh 3 ngày liên tiếp",
                 CreatedAt = utcNow.AddDays(-1)
             },
@@ -857,7 +866,7 @@ public sealed class DemoDataSeeder
                 Points = -120,
                 ActionType = PointActionType.RedeemGift,
                 SourceType = "GiftRedemption",
-                IdempotencyKey = "seed-ptx-user-redeem-1",
+                IdempotencyKey = "ptx-redeem-user-1",
                 Description = "Đổi quà: Bộ Kit Ươm Mầm Xanh Để Bàn",
                 CreatedAt = utcNow.AddDays(-12)
             },
@@ -869,7 +878,7 @@ public sealed class DemoDataSeeder
                 Points = -30,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                IdempotencyKey = "seed-ptx-user-tree",
+                IdempotencyKey = "ptx-tree-user-invest-1",
                 Description = "Quy đổi điểm đầu tư dưỡng chất cho Cây Ảo",
                 CreatedAt = utcNow.AddDays(-6)
             }
@@ -915,8 +924,8 @@ public sealed class DemoDataSeeder
                 Points = pts,
                 ActionType = PointActionType.TreeCare,
                 SourceType = "VirtualTree",
-                IdempotencyKey = $"seed-ptx-extra-{u.Username}",
-                Description = $"Thưởng chăm sóc & thu hoạch Cây Ảo Sống Xanh ({u.Username})",
+                IdempotencyKey = $"ptx-tree-care-{u.Username}",
+                Description = "Thưởng chăm sóc & thu hoạch Cây Ảo Sống Xanh",
                 CreatedAt = windowMid.AddHours(i + 1)
             });
         }
@@ -983,7 +992,7 @@ public sealed class DemoDataSeeder
                 PickupAddress = address,
                 Latitude = lat,
                 Longitude = lng,
-                WastePhotoUrl = DemoWastePhotoJson,
+                WastePhotoUrl = GetWastePhotoJson(cat1.Code),
                 ProposedTimeSlot = proposedAt,
                 ConfirmedTimeSlot = confirmedAt,
                 ActualHandoverAt = completedAt,
@@ -1034,12 +1043,12 @@ public sealed class DemoDataSeeder
         var hndPendingId = DeterministicGuid("hnd_user_pending");
         AddSyncedHandover(
             hndPendingId,
-            "HND-DEMO-0001",
+            "HND-202612-0001",
             DemoUserId,
             RecyclerId,
             HandoverStatus.Pending,
             OrderStatus.Pending,
-            "Cổng chính Đại học FPT, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội",
+            "Cổng chính Đại học FPT, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
             21.0124m,
             105.5253m,
             utcNow.AddHours(-1), // An toàn trước JOB-03 (TTL 24h)
@@ -1067,12 +1076,12 @@ public sealed class DemoDataSeeder
         var hndAwaitId = DeterministicGuid("hnd_user_awaiting");
         AddSyncedHandover(
             hndAwaitId,
-            "HND-DEMO-0002",
+            "HND-202612-0002",
             DemoUserId,
             RecyclerId,
             HandoverStatus.AwaitingConfirmation,
             OrderStatus.AwaitingConfirmation,
-            "Tòa Beta, Đại học FPT Hòa Lạc, Thạch Thất, Hà Nội",
+            "Tòa Beta, Đại học FPT Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
             21.0131m,
             105.5261m,
             utcNow.AddHours(-8),
@@ -1090,7 +1099,7 @@ public sealed class DemoDataSeeder
         {
             Id = rcpAwaitId,
             RequestId = hndAwaitId,
-            ReceiptCode = "RCP-DEMO-0002",
+            ReceiptCode = "RCP-202612-0002",
             UserId = DemoUserId,
             RecyclerId = RecyclerId,
             TotalWeightKg = 6.5m,
@@ -1127,7 +1136,7 @@ public sealed class DemoDataSeeder
                 SenderUserId = RecyclerId,
                 SenderRole = "Recycler",
                 MessageType = ChatMessageType.System,
-                MessageContent = "Cơ sở thu gom đã cân thực tế 6.5 kg và phát hành biên nhận RCP-DEMO-0002. Vui lòng kiểm tra và xác nhận.",
+                MessageContent = "Cơ sở thu gom đã cân thực tế 6.5 kg và phát hành biên nhận RCP-202612-0002. Vui lòng kiểm tra và xác nhận.",
                 IsRead = false,
                 SentAt = utcNow.AddHours(-2)
             });
@@ -1136,12 +1145,12 @@ public sealed class DemoDataSeeder
         var hndVipAcceptedId = DeterministicGuid("hnd_vip_accepted");
         AddSyncedHandover(
             hndVipAcceptedId,
-            "HND-DEMO-0003",
+            "HND-202612-0003",
             DemoUserVipId,
             RecyclerId,
             HandoverStatus.Accepted,
             OrderStatus.Accepted,
-            "Khu nhà ở CNC Hòa Lạc, Xã Tân Xã, Thạch Thất, Hà Nội",
+            "Khu nhà ở CNC Hòa Lạc, Tân Xã, Xã Hạ Bằng, Thành phố Hà Nội",
             21.0155m,
             105.5295m,
             utcNow.AddHours(-6),
@@ -1175,12 +1184,12 @@ public sealed class DemoDataSeeder
         // C. Lịch sử Completed / Rejected / Cancelled / Expired cho User, User VIP & Các vựa xung quanh
         var completedSpecs = new (string Key, string Code, Guid CitId, Guid RecId, WasteCategory Cat, decimal Kg, decimal Price, long Pts, int DaysAgo, string Addr, int? Stars, string? Comment)[]
         {
-            ("hnd_user_completed_1", "HND-DEMO-0004", DemoUserId, RecyclerId, plastic, 18.5m, 8_500m, 0, 10, "KTX Dom B, Đại học FPT Hòa Lạc", 5, "Cân điện tử minh bạch, nhân viên thân thiện và đúng giờ!"),
-            ("hnd_user_completed_2", "HND-DEMO-0005", DemoUserId, RecyclerId, metal, 10.0m, 26_000m, 0, 7, "Tòa Alpha, Đại học FPT Hòa Lạc", 5, "Giá thu mua vỏ lon nhôm rất tốt, chuyển khoản ngay."),
-            ("hnd_user_completed_3", "HND-DEMO-0006", DemoUserId, RecyclerHl1Id, paper, 12.0m, 4_500m, 0, 14, "Thôn 1, Thạch Hòa, Thạch Thất", 4, "Đến thu gom nhanh gọn dù đường hơi hẹp."),
-            ("hnd_vip_completed_1", "HND-DEMO-0007", DemoUserVipId, RecyclerId, metal, 40.0m, 27_000m, 0, 9, "Khu CNC Hòa Lạc, Thạch Thất", 5, "Hợp tác thu gom định kỳ hàng tuần rất chuyên nghiệp."),
-            ("hnd_vip_completed_2", "HND-DEMO-0008", DemoUserVipId, RecyclerHl2Id, cardboard, 24.0m, 4_200m, 0, 6, "Xã Tân Xã, Thạch Thất", 5, "Hỗ trợ bốc xếp nhiệt tình."),
-            ("hnd_vip_completed_3", "HND-DEMO-0009", DemoUserVipId, RecyclerHl3Id, plastic, 15.0m, 8_200m, 0, 4, "Bình Yên, Thạch Thất", 4, "Cân chuẩn, minh bạch.")
+            ("hnd_user_completed_1", "HND-202612-0004", DemoUserId, RecyclerId, plastic, 18.5m, 8_500m, 0, 10, "KTX Dom B, Đại học FPT, Xã Hòa Lạc, Thành phố Hà Nội", 5, "Cân điện tử minh bạch, nhân viên thân thiện và đúng giờ!"),
+            ("hnd_user_completed_2", "HND-202612-0005", DemoUserId, RecyclerId, metal, 10.0m, 26_000m, 0, 7, "Tòa Alpha, Đại học FPT, Xã Hòa Lạc, Thành phố Hà Nội", 5, "Giá thu mua vỏ lon nhôm rất tốt, chuyển khoản ngay."),
+            ("hnd_user_completed_3", "HND-202612-0006", DemoUserId, RecyclerHl1Id, paper, 12.0m, 4_500m, 0, 14, "Thôn 1, Thạch Hòa, Xã Hòa Lạc, Thành phố Hà Nội", 4, "Đến thu gom nhanh gọn dù đường hơi hẹp."),
+            ("hnd_vip_completed_1", "HND-202612-0007", DemoUserVipId, RecyclerId, metal, 40.0m, 27_000m, 0, 9, "Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 5, "Hợp tác thu gom định kỳ hàng tuần rất chuyên nghiệp."),
+            ("hnd_vip_completed_2", "HND-202612-0008", DemoUserVipId, RecyclerHl2Id, cardboard, 24.0m, 4_200m, 0, 6, "Thôn 3, Tân Xã, Xã Hạ Bằng, Thành phố Hà Nội", 5, "Hỗ trợ bốc xếp nhiệt tình."),
+            ("hnd_vip_completed_3", "HND-202612-0009", DemoUserVipId, RecyclerHl3Id, plastic, 15.0m, 8_200m, 0, 4, "Khu vực Bình Yên, Xã Hạ Bằng, Thành phố Hà Nội", 4, "Cân chuẩn, minh bạch.")
         };
 
         var reviewTimestamps = new Dictionary<Guid, DateTime>();
@@ -1247,25 +1256,25 @@ public sealed class DemoDataSeeder
 
         // Thêm 3 đơn kết thúc (Rejected, Cancelled, Expired) để hiển thị đa dạng trạng thái
         AddSyncedHandover(
-            DeterministicGuid("hnd_rejected"), "HND-DEMO-0010", DemoUserId, RecyclerHl4Id,
+            DeterministicGuid("hnd_rejected"), "HND-202612-0010", DemoUserId, RecyclerHl4Id,
             HandoverStatus.Rejected, OrderStatus.Rejected,
-            "Đại học Quốc Gia Hòa Lạc", 21.0055m, 105.5125m,
+            "Khu Đô thị ĐHQG Hà Nội, Xã Hòa Lạc, Thành phố Hà Nội", 21.0055m, 105.5125m,
             utcNow.AddDays(-8), utcNow.AddDays(-7), null, null,
             paper, 2.0m, null, 4_000m,
             note: "Giấy báo cũ 2kg", cancelReason: "Khối lượng thấp hơn mức tối thiểu thu gom tận nơi (5kg).", cancelledBy: RecyclerHl4Id);
 
         AddSyncedHandover(
-            DeterministicGuid("hnd_cancelled"), "HND-DEMO-0011", DemoUserId, RecyclerHl2Id,
+            DeterministicGuid("hnd_cancelled"), "HND-202612-0011", DemoUserId, RecyclerHl2Id,
             HandoverStatus.Cancelled, OrderStatus.Cancelled,
-            "Khu CNC Hòa Lạc", 21.0140m, 105.5270m,
+            "Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 21.0140m, 105.5270m,
             utcNow.AddDays(-11), utcNow.AddDays(-10), null, null,
             plastic, 5.0m, null, 8_000m,
             note: "Hẹn lịch cuối tuần", cancelReason: "Người dân thay đổi lịch công tác đột xuất.", cancelledBy: DemoUserId);
 
         AddSyncedHandover(
-            DeterministicGuid("hnd_expired"), "HND-DEMO-0012", DemoUserVipId, RecyclerHl3Id,
+            DeterministicGuid("hnd_expired"), "HND-202612-0012", DemoUserVipId, RecyclerHl3Id,
             HandoverStatus.Expired, OrderStatus.Expired,
-            "Xã Tân Xã, Thạch Thất", 21.0211m, 105.5389m,
+            "Khu nhà trọ Tân Xã, Xã Hạ Bằng, Thành phố Hà Nội", 21.0211m, 105.5389m,
             utcNow.AddDays(-13), utcNow.AddDays(-12), null, null,
             glass, 6.0m, null, 2_000m,
             note: "Chai thủy tinh sạch");
@@ -1275,18 +1284,38 @@ public sealed class DemoDataSeeder
             .Concat(extraUsers.Select(u => u.Id))
             .ToArray();
         var proCats = new[] { plastic, metal, paper, cardboard };
+        var proPickupPoints = new (string Address, decimal Lat, decimal Lng)[]
+        {
+            ("KTX Dom A, Đại học FPT, Xã Hòa Lạc, Thành phố Hà Nội", 21.0128m, 105.5251m),
+            ("KTX Dom C, Đại học FPT, Xã Hòa Lạc, Thành phố Hà Nội", 21.0134m, 105.5264m),
+            ("Tòa nhà FPT Software Hola Park, Xã Hòa Lạc, Thành phố Hà Nội", 21.0158m, 105.5290m),
+            ("Khu nhà ở CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 21.0172m, 105.5275m),
+            ("Thôn 2, Thạch Hòa, Xã Hòa Lạc, Thành phố Hà Nội", 21.0094m, 105.5238m),
+            ("Ngõ 15, Tân Xã, Xã Hạ Bằng, Thành phố Hà Nội", 21.0195m, 105.5332m),
+            ("Tòa Viettel R&D, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 21.0146m, 105.5305m),
+            ("Khu tái định cư Bình Yên, Xã Hạ Bằng, Thành phố Hà Nội", 21.0268m, 105.5410m)
+        };
         var proComments5 = new[]
         {
-            "Cân rất chuẩn, đội thu gom mặc đồng phục gọn gàng và nhiệt tình.",
+            "Cân điện tử rất chuẩn, đội thu gom mặc đồng phục gọn gàng và nhiệt tình.",
             "Thanh toán chuyển khoản ngay sau khi cân xong, rất uy tín tại Hòa Lạc!",
             "Đặt lịch buổi sáng là buổi chiều có nhân viên tới lấy đúng giờ.",
             "Giá thu mua cao hơn các vựa tự phát bên ngoài, hỗ trợ phân loại rất kỹ.",
-            "Rất hài lòng với sự chuyên nghiệp của EcoPro Thạch Thất."
+            "Rất hài lòng với sự chuyên nghiệp của Tái chế Xanh Hòa Lạc Pro.",
+            "Hỗ trợ xe tải nhỏ vào tận sảnh KTX FPT lấy bìa carton, nhanh gọn.",
+            "Nhắn thương lượng trên app phản hồi chưa tới 5 phút, chốt lịch dễ dàng.",
+            "Biên nhận rõ ràng từng ký, ảnh cân minh bạch nên mình rất yên tâm.",
+            "Đã bán 4 đợt vỏ lon và chai nhựa tại đây, lần nào cũng đúng giá niêm yết.",
+            "Anh thu gom tự mang bao tải tới đóng gói giúp phòng trọ, cực kỳ chu đáo.",
+            "Phù hợp cho văn phòng trong Khu CNC cần xuất biên nhận thu gom định kỳ.",
+            "Dọn kho giấy hồ sơ cuối quý rất nhanh, giữ vệ sinh hành lang sạch sẽ."
         };
         var proComments4 = new[]
         {
             "Thu gom nhanh, trừ 1 điểm nhỏ vì đường vào hơi kẹt giờ tan tầm.",
-            "Giá tốt, nhân viên lịch sự nhưng nhắn tin xác nhận hơi chậm 15 phút."
+            "Giá tốt, nhân viên lịch sự nhưng nhắn tin xác nhận hơi chậm 15 phút.",
+            "Cân chuẩn và thân thiện, mong cơ sở mở thêm khung giờ tối sau 19h.",
+            "Đóng gói gọn gàng, xe đến trễ hơn hẹn khoảng 10 phút do trời mưa."
         };
 
         for (var idx = 1; idx <= 52; idx++)
@@ -1296,6 +1325,7 @@ public sealed class DemoDataSeeder
             var rvwId = DeterministicGuid($"rvw_rec_pro_{idx}");
             var reviewerId = proReviewers[(idx - 1) % proReviewers.Length];
             var cat = proCats[(idx - 1) % proCats.Length];
+            var pickup = proPickupPoints[(idx - 1) % proPickupPoints.Length];
             var daysAgo = 15 + ((idx - 1) % 25);
             var createdAt = utcNow.AddDays(-daysAgo - 1);
             var completedAt = utcNow.AddDays(-daysAgo).AddMinutes(idx);
@@ -1310,14 +1340,14 @@ public sealed class DemoDataSeeder
 
             AddSyncedHandover(
                 reqId,
-                $"HND-PRO-{idx:D4}",
+                $"HND-HLPRO-{idx:D4}",
                 reviewerId,
                 RecyclerProId,
                 HandoverStatus.Completed,
                 OrderStatus.Completed,
-                "Khu dân cư CNC Hòa Lạc, Thạch Thất, Hà Nội",
-                21.0165m,
-                105.5282m,
+                pickup.Address,
+                pickup.Lat,
+                pickup.Lng,
                 createdAt,
                 completedAt.AddHours(-2),
                 completedAt.AddHours(-1),
@@ -1331,7 +1361,7 @@ public sealed class DemoDataSeeder
             {
                 Id = rcpId,
                 RequestId = reqId,
-                ReceiptCode = $"RCP-PRO-{idx:D4}",
+                ReceiptCode = $"RCP-HLPRO-{idx:D4}",
                 UserId = reviewerId,
                 RecyclerId = RecyclerProId,
                 TotalWeightKg = kg,
@@ -1372,9 +1402,9 @@ public sealed class DemoDataSeeder
             var createdAt = utcNow.AddDays(-5 - i);
             var completedAt = utcNow.AddDays(-4 - i);
             AddSyncedHandover(
-                reqId, $"HND-STD-{i:D4}", reviewer, RecyclerId,
+                reqId, $"HND-ECGR-{i:D4}", reviewer, RecyclerId,
                 HandoverStatus.Completed, OrderStatus.Completed,
-                "Đại học FPT Hòa Lạc, Thạch Thất", 21.0138m, 105.5256m,
+                "Đại học FPT Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 21.0138m, 105.5256m,
                 createdAt, completedAt.AddHours(-2), completedAt.AddHours(-1), completedAt,
                 plastic, 8.0m, 8.0m, 8_500m);
 
@@ -1382,7 +1412,7 @@ public sealed class DemoDataSeeder
             {
                 Id = rcpId,
                 RequestId = reqId,
-                ReceiptCode = $"RCP-STD-{i:D4}",
+                ReceiptCode = $"RCP-ECGR-{i:D4}",
                 UserId = reviewer,
                 RecyclerId = RecyclerId,
                 TotalWeightKg = 8.0m,
@@ -1433,7 +1463,7 @@ public sealed class DemoDataSeeder
                 "hl1",
                 "HL1",
                 RecyclerHl1Id,
-                "Thôn 3, Xã Tân Xã, Huyện Thạch Thất, Hà Nội",
+                "Thôn 3, Tân Xã, Xã Hạ Bằng, Thành phố Hà Nội",
                 21.0182m,
                 105.5345m,
                 new[]
@@ -1452,7 +1482,7 @@ public sealed class DemoDataSeeder
                 "hl2",
                 "HL2",
                 RecyclerHl2Id,
-                "Km28 Quốc lộ 21A, Xã Thạch Hòa, Huyện Thạch Thất, Hà Nội",
+                "Km28 Quốc lộ 21A, Ngã tư Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                 20.9986m,
                 105.5184m,
                 new[]
@@ -1470,7 +1500,7 @@ public sealed class DemoDataSeeder
                 "hl3",
                 "HL3",
                 RecyclerHl3Id,
-                "Tỉnh lộ 420, Xã Bình Yên, Huyện Thạch Thất, Hà Nội",
+                "Tỉnh lộ 420, Bình Yên, Xã Hạ Bằng, Thành phố Hà Nội",
                 21.0345m,
                 105.5468m,
                 new[]
@@ -1486,7 +1516,7 @@ public sealed class DemoDataSeeder
                 "hl4",
                 "HL4",
                 RecyclerHl4Id,
-                "Khu Công nghiệp Phú Cát - Nam Hòa Lạc, Quốc Oai, Hà Nội",
+                "Khu Công nghiệp Phú Cát - Nam Hòa Lạc, Xã Phú Cát, Thành phố Hà Nội",
                 20.9765m,
                 105.5192m,
                 new[]
@@ -1502,7 +1532,7 @@ public sealed class DemoDataSeeder
                 "hndd",
                 "HN2",
                 RecyclerHnDdId,
-                "142 Tây Sơn, Phường Quang Trung, Quận Đống Đa, Hà Nội",
+                "142 Tây Sơn, Phường Đống Đa, Thành phố Hà Nội",
                 21.0085m,
                 105.8248m,
                 new[]
@@ -1520,7 +1550,7 @@ public sealed class DemoDataSeeder
                 "hnhbt",
                 "HN3",
                 RecyclerHnHbtId,
-                "55 Trần Đại Nghĩa, Phường Bách Khoa, Quận Hai Bà Trưng, Hà Nội",
+                "55 Trần Đại Nghĩa, Phường Bạch Mai, Thành phố Hà Nội",
                 21.0028m,
                 105.8442m,
                 new[]
@@ -1602,20 +1632,37 @@ public sealed class DemoDataSeeder
 
         // D3. 54 giao dịch Completed + 54 đánh giá hợp lệ (4.87 sao) cho recycler_hn (Trạm Tái Chế Xanh Cầu Giấy - đạt chuẩn PRO BR-PAY-04)
         var hnCats = new[] { plastic, paper, metal, cardboard };
+        var hnPickupPoints = new (string Address, decimal Lat, decimal Lng)[]
+        {
+            ("68 Xuân Thủy, Phường Cầu Giấy, Thành phố Hà Nội", 21.0368m, 105.7825m),
+            ("120 Trần Thái Tông, Phường Cầu Giấy, Thành phố Hà Nội", 21.0332m, 105.7886m),
+            ("Ngõ 201 Cầu Giấy, Phường Cầu Giấy, Thành phố Hà Nội", 21.0315m, 105.7942m),
+            ("Tòa nhà Discovery Complex, 302 Cầu Giấy, Phường Cầu Giấy, Thành phố Hà Nội", 21.0354m, 105.7928m),
+            ("Số 18 Duy Tân, Phường Cầu Giấy, Thành phố Hà Nội", 21.0310m, 105.7834m),
+            ("Số 45 Nguyễn Phong Sắc, Phường Cầu Giấy, Thành phố Hà Nội", 21.0402m, 105.7891m),
+            ("Tòa Indochina Plaza, 241 Xuân Thủy, Phường Cầu Giấy, Thành phố Hà Nội", 21.0365m, 105.7820m)
+        };
         var hnComments5 = new[]
         {
             "Trạm Xuân Thủy phục vụ chuyên nghiệp, cân điện tử công khai từng ký rất yên tâm.",
             "Đối tác Pro khu Cầu Giấy thu mua đúng hẹn, nhân viên mặc đồng phục gọn gàng.",
             "Giá thu mua nhựa PET và vỏ lon nhôm minh bạch, chuyển khoản ngay sau khi cân.",
-            "Đặt lịch thu gom tại Dịch Vọng Hậu buổi sáng là buổi trưa xe tới lấy ngay.",
+            "Đặt lịch thu gom tại khu Duy Tân buổi sáng là buổi trưa xe tới lấy ngay.",
             "Biên nhận bàn giao cập nhật trên app tức thì, rất uy tín tại khu vực Cầu Giấy.",
-            "Hỗ trợ thu gom số lượng lớn cho văn phòng quanh Xuân Thủy - Mỹ Đình cực kỳ nhanh."
+            "Hỗ trợ thu gom số lượng lớn cho văn phòng quanh Xuân Thủy - Trần Thái Tông cực nhanh.",
+            "Văn phòng mình thanh lý giấy hồ sơ cuối tháng, đội ngũ mang cân đến tận sảnh.",
+            "Giá niêm yết trên EcoLink khớp 100% lúc cân thực tế, không mặc cả lại.",
+            "Rất thích cách nhân viên hỗ trợ phân loại lại bìa carton và chai nhựa tại chỗ.",
+            "Đã giao dịch hơn 5 lần khu Nguyễn Phong Sắc, dịch vụ luôn ổn định và lịch sự.",
+            "Có ảnh chụp cân điện tử kèm biên nhận điện tử rõ ràng, tiện đối soát cho công ty.",
+            "Thu gom tận sảnh chung cư nhanh gọn, dọn sạch gọn gàng trước khi rời đi."
         };
         var hnComments4 = new[]
         {
             "Thu gom nhanh và lịch sự, trừ 1 điểm nhỏ do đường Xuân Thủy giờ cao điểm hơi ùn.",
             "Cân chuẩn xác và giá ổn, thời gian xác nhận tin nhắn thương lượng hơi chậm 10 phút.",
-            "Nhân viên nhiệt tình, mong trạm bổ sung thêm khung giờ thu gom cuối tuần."
+            "Nhân viên nhiệt tình, mong trạm bổ sung thêm khung giờ thu gom cuối tuần.",
+            "Dịch vụ tốt, xe tải nhỏ khó đỗ trước sảnh nên phải hẹn dời sang khung 14h."
         };
 
         for (var idx = 1; idx <= 54; idx++)
@@ -1625,6 +1672,7 @@ public sealed class DemoDataSeeder
             var rvwId = DeterministicGuid($"rvw_rec_hn1_{idx}");
             var reviewerId = hlReviewers[(idx - 1) % hlReviewers.Length];
             var cat = hnCats[(idx - 1) % hnCats.Length];
+            var pickup = hnPickupPoints[(idx - 1) % hnPickupPoints.Length];
             var daysAgo = 3 + ((idx - 1) % 75);
             var createdAt = utcNow.AddDays(-daysAgo - 1);
             var completedAt = utcNow.AddDays(-daysAgo).AddMinutes(idx);
@@ -1639,14 +1687,14 @@ public sealed class DemoDataSeeder
 
             AddSyncedHandover(
                 reqId,
-                $"HND-HN1-{idx:D4}",
+                $"HND-CGHN-{idx:D4}",
                 reviewerId,
                 RecyclerHnId,
                 HandoverStatus.Completed,
                 OrderStatus.Completed,
-                "68 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
-                21.0368m,
-                105.7825m,
+                pickup.Address,
+                pickup.Lat,
+                pickup.Lng,
                 createdAt,
                 completedAt.AddHours(-2),
                 completedAt.AddHours(-1),
@@ -1660,7 +1708,7 @@ public sealed class DemoDataSeeder
             {
                 Id = rcpId,
                 RequestId = reqId,
-                ReceiptCode = $"RCP-HN1-{idx:D4}",
+                ReceiptCode = $"RCP-CGHN-{idx:D4}",
                 UserId = reviewerId,
                 RecyclerId = RecyclerHnId,
                 TotalWeightKg = kg,
@@ -1716,13 +1764,13 @@ public sealed class DemoDataSeeder
         // E. 3 Phiếu Khiếu nại (Open, Investigating, Resolved) gắn với 3 RequestId riêng biệt (tuân thủ partial unique index)
         var complaintSpecs = new (string Key, string Code, ComplaintStatus Status, ComplaintCategory Cat, Guid Complainant, string Role, Guid Respondent, string Desc, string? Note, ComplaintResolutionOutcome? Outcome, int DaysAgo)[]
         {
-            ("cmp_open", "CMP-DEMO-0001", ComplaintStatus.Open, ComplaintCategory.ScaleDiscrepancy,
+            ("cmp_open", "CMP-202612-0001", ComplaintStatus.Open, ComplaintCategory.ScaleDiscrepancy,
                 extraUsers[1].Id, "User", RecyclerHl2Id,
                 "Khối lượng bìa carton thực tế cân tại nhà là 14kg nhưng biên nhận ghi nhận 11.5kg.", null, null, 2),
-            ("cmp_inv", "CMP-DEMO-0002", ComplaintStatus.Investigating, ComplaintCategory.PaymentIssue,
+            ("cmp_inv", "CMP-202612-0002", ComplaintStatus.Investigating, ComplaintCategory.PaymentIssue,
                 extraUsers[2].Id, "User", RecyclerHl3Id,
                 "Đã xác nhận bàn giao 10kg kim loại nhưng chưa nhận đủ tiền chuyển khoản đối soát.", "Staff đang đối chiếu sao kê hai bên.", null, 4),
-            ("cmp_res", "CMP-DEMO-0003", ComplaintStatus.Resolved, ComplaintCategory.NoShow,
+            ("cmp_res", "CMP-202612-0003", ComplaintStatus.Resolved, ComplaintCategory.NoShow,
                 extraUsers[3].Id, "User", RecyclerHl4Id,
                 "Cơ sở trễ hẹn 3 tiếng không thông báo trước trong khung giờ sáng.",
                 "Đã nhắc nhở đối tác và cộng 30 điểm thiện chí hỗ trợ người dân.", ComplaintResolutionOutcome.CompensateUser, 7)
@@ -1736,11 +1784,12 @@ public sealed class DemoDataSeeder
             var completedAt = utcNow.AddDays(-cp.DaysAgo - 1);
             var hStatus = cp.Status == ComplaintStatus.Resolved ? HandoverStatus.Completed : HandoverStatus.Disputed;
             var oStatus = cp.Status == ComplaintStatus.Resolved ? OrderStatus.Completed : OrderStatus.Disputed;
+            var cmpSeq = cp.Code[^4..];
 
             AddSyncedHandover(
-                reqId, $"HND-CMP-{cp.Code[9..]}", cp.Complainant, cp.Respondent,
+                reqId, $"HND-CMP-{cmpSeq}", cp.Complainant, cp.Respondent,
                 hStatus, oStatus,
-                "Khu vực Hòa Lạc, Thạch Thất, Hà Nội", 21.0150m, 105.5300m,
+                "Khu vực CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội", 21.0150m, 105.5300m,
                 createdAt, completedAt.AddHours(-2), completedAt.AddHours(-1), completedAt,
                 cardboard, 14.0m, 11.5m, 4_500m);
 
@@ -1748,7 +1797,7 @@ public sealed class DemoDataSeeder
             {
                 Id = rcpId,
                 RequestId = reqId,
-                ReceiptCode = $"RCP-CMP-{cp.Code[9..]}",
+                ReceiptCode = $"RCP-CMP-{cmpSeq}",
                 UserId = cp.Complainant,
                 RecyclerId = cp.Respondent,
                 TotalWeightKg = 11.5m,
@@ -1770,7 +1819,7 @@ public sealed class DemoDataSeeder
                 RespondentId = cp.Respondent,
                 Category = cp.Cat,
                 Description = cp.Desc,
-                EvidenceUrlsJson = DemoWastePhotoJson,
+                EvidenceUrlsJson = GetWastePhotoJson("cardboard"),
                 Status = cp.Status,
                 AssignedStaffId = cp.Status != ComplaintStatus.Open ? StaffId : null,
                 TakenAt = cp.Status != ComplaintStatus.Open ? utcNow.AddDays(-cp.DaysAgo) : null,
@@ -1823,7 +1872,7 @@ public sealed class DemoDataSeeder
             ("scan_4", DemoUserId, "unknown", 0.38, true, 3, "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"),
             ("scan_5", DemoUserVipId, "paper", 0.89, false, 6, "https://images.unsplash.com/photo-1589634749000-1e72ec00a13f?auto=format&fit=crop&w=800&q=80"),
             ("scan_6", DemoUserVipId, "glass", 0.86, false, 4, "https://images.unsplash.com/photo-1558640476-437a2b9438a2?auto=format&fit=crop&w=800&q=80"),
-            ("scan_7", DemoUserVipId, "cardboard", 0.92, false, 2, "https://images.unsplash.com/photo-1595278069401-29ff344f6376?auto=format&fit=crop&w=800&q=80"),
+            ("scan_7", DemoUserVipId, "cardboard", 0.92, false, 2, "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/ai-scans/2026/12/cardboard-seed.jpg"),
             ("scan_8", DemoUserId, "plastic", 0.51, true, 1, "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=800&q=80")
         };
 
@@ -1838,7 +1887,7 @@ public sealed class DemoDataSeeder
                 ImageSha256 = Sha256Hex($"scan_seed_{s.Key}"),
                 ImageWidth = 800,
                 ImageHeight = 600,
-                ModelUsed = "yolov8_detect",
+                ModelUsed = "yolo26_detect",
                 PredictedLabel = s.Label,
                 ConfidenceScore = s.Conf,
                 IsOutOfDistribution = s.Ood,
@@ -1966,7 +2015,7 @@ public sealed class DemoDataSeeder
                 ScanId = DeterministicGuid("scan_4"),
                 ImageUrl = scans[3].ImageUrl,
                 ImageSha256 = scans[3].ImageSha256,
-                ModelUsed = "yolov8_detect",
+                ModelUsed = "yolo26_detect",
                 DetectedObjectsSnapshot = scans[3].DetectedObjectsJson,
                 PredictedLabel = "unknown",
                 ConfidenceScore = 0.38,
@@ -1981,7 +2030,7 @@ public sealed class DemoDataSeeder
                 ScanId = DeterministicGuid("scan_8"),
                 ImageUrl = scans[7].ImageUrl,
                 ImageSha256 = scans[7].ImageSha256,
-                ModelUsed = "yolov8_detect",
+                ModelUsed = "yolo26_detect",
                 DetectedObjectsSnapshot = scans[7].DetectedObjectsJson,
                 PredictedLabel = "plastic",
                 ConfidenceScore = 0.51,
@@ -1996,7 +2045,7 @@ public sealed class DemoDataSeeder
                 ScanId = DeterministicGuid("scan_1"),
                 ImageUrl = scans[0].ImageUrl,
                 ImageSha256 = scans[0].ImageSha256,
-                ModelUsed = "yolov8_detect",
+                ModelUsed = "yolo26_detect",
                 DetectedObjectsSnapshot = scans[0].DetectedObjectsJson,
                 PredictedLabel = "plastic",
                 ConfidenceScore = 0.94,
@@ -2016,7 +2065,7 @@ public sealed class DemoDataSeeder
                 ScanId = DeterministicGuid("scan_7"),
                 ImageUrl = scans[6].ImageUrl,
                 ImageSha256 = scans[6].ImageSha256,
-                ModelUsed = "yolov8_detect",
+                ModelUsed = "yolo26_detect",
                 DetectedObjectsSnapshot = scans[6].DetectedObjectsJson,
                 PredictedLabel = "cardboard",
                 ConfidenceScore = 0.92,
@@ -2058,7 +2107,7 @@ public sealed class DemoDataSeeder
         orders.Add(new ServiceOrder
         {
             Id = hnOrderId,
-            OrderCode = "ORD-SEED-PRO-HN01",
+            OrderCode = "ECOLINK-PRO-20261015-01",
             UserId = RecyclerHnId,
             PackageId = CanonicalServicePackages.ProId,
             PackageCodeSnapshot = CanonicalServicePackages.ProCode,
@@ -2068,9 +2117,9 @@ public sealed class DemoDataSeeder
             ExpectedAmountVnd = 1_000_000m,
             PaidAmountVnd = 1_000_000m,
             PaymentMethod = "VIETQR",
-            Description = "ORD-SEED-PRO-HN01",
-            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ORD-SEED-PRO-HN01",
-            TransferContent = "ORD-SEED-PRO-HN01",
+            Description = "ECOLINK-PRO-20261015-01",
+            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ECOLINK-PRO-20261015-01",
+            TransferContent = "ECOLINK-PRO-20261015-01",
             BankCode = bankCode,
             BankName = bankName,
             AccountNo = accountNo,
@@ -2099,16 +2148,16 @@ public sealed class DemoDataSeeder
         webhooks.Add(new PaymentWebhookLog
         {
             Id = DeterministicGuid("wh_pro_hn"),
-            WebhookCode = "WH-SEED-0001",
-            IdempotencyKey = "seed-wh-pro-hn01",
+            WebhookCode = "WH-202612-0001",
+            IdempotencyKey = "wh-payos-pro-hn01",
             GatewaySource = "PAYOS",
             MatchedOrderId = hnOrderId,
-            ParsedOrderCode = "ORD-SEED-PRO-HN01",
+            ParsedOrderCode = "ECOLINK-PRO-20261015-01",
             ReceivedAmountVnd = 1_000_000m,
             BankReference = "FT26300112233",
-            TransferDescription = "ORD-SEED-PRO-HN01",
+            TransferDescription = "ECOLINK-PRO-20261015-01",
             SignatureValid = true,
-            RawPayload = "{\"orderCode\":\"ORD-SEED-PRO-HN01\",\"amount\":1000000,\"status\":\"PAID\"}",
+            RawPayload = "{\"orderCode\":\"ECOLINK-PRO-20261015-01\",\"amount\":1000000,\"status\":\"PAID\"}",
             ProcessingResult = "MATCHED_PAID",
             AnomalyType = PaymentAnomalyType.None,
             ReceivedAt = utcNow.AddDays(-65)
@@ -2119,7 +2168,7 @@ public sealed class DemoDataSeeder
         orders.Add(new ServiceOrder
         {
             Id = hl1OrderId,
-            OrderCode = "ORD-SEED-PRO-HL01",
+            OrderCode = "ECOLINK-PRO-20251210-02",
             UserId = RecyclerHl1Id,
             PackageId = CanonicalServicePackages.ProId,
             PackageCodeSnapshot = CanonicalServicePackages.ProCode,
@@ -2129,9 +2178,9 @@ public sealed class DemoDataSeeder
             ExpectedAmountVnd = 1_000_000m,
             PaidAmountVnd = 1_000_000m,
             PaymentMethod = "VIETQR",
-            Description = "ORD-SEED-PRO-HL01",
-            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ORD-SEED-PRO-HL01",
-            TransferContent = "ORD-SEED-PRO-HL01",
+            Description = "ECOLINK-PRO-20251210-02",
+            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ECOLINK-PRO-20251210-02",
+            TransferContent = "ECOLINK-PRO-20251210-02",
             BankCode = bankCode,
             BankName = bankName,
             AccountNo = accountNo,
@@ -2162,7 +2211,7 @@ public sealed class DemoDataSeeder
         orders.Add(new ServiceOrder
         {
             Id = vipOrderId,
-            OrderCode = "ORD-SEED-PREM-VIP1",
+            OrderCode = "ECOLINK-PREM-20261210-03",
             UserId = DemoUserVipId,
             PackageId = CanonicalServicePackages.PremiumId,
             PackageCodeSnapshot = CanonicalServicePackages.PremiumCode,
@@ -2172,9 +2221,9 @@ public sealed class DemoDataSeeder
             ExpectedAmountVnd = 59_000m,
             PaidAmountVnd = 59_000m,
             PaymentMethod = "VIETQR",
-            Description = "ORD-SEED-PREM-VIP1",
-            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=59000&addInfo=ORD-SEED-PREM-VIP1",
-            TransferContent = "ORD-SEED-PREM-VIP1",
+            Description = "ECOLINK-PREM-20261210-03",
+            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=59000&addInfo=ECOLINK-PREM-20261210-03",
+            TransferContent = "ECOLINK-PREM-20261210-03",
             BankCode = bankCode,
             BankName = bankName,
             AccountNo = accountNo,
@@ -2205,7 +2254,7 @@ public sealed class DemoDataSeeder
         orders.Add(new ServiceOrder
         {
             Id = anomOrderId,
-            OrderCode = "ORD-SEED-PRO-ANOM",
+            OrderCode = "ECOLINK-PRO-20261218-04",
             UserId = RecyclerProId,
             PackageId = CanonicalServicePackages.ProId,
             PackageCodeSnapshot = CanonicalServicePackages.ProCode,
@@ -2215,9 +2264,9 @@ public sealed class DemoDataSeeder
             ExpectedAmountVnd = 1_000_000m,
             PaidAmountVnd = 500_000m,
             PaymentMethod = "VIETQR",
-            Description = "ORD-SEED-PRO-ANOM",
-            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ORD-SEED-PRO-ANOM",
-            TransferContent = "ORD-SEED-PRO-ANOM",
+            Description = "ECOLINK-PRO-20261218-04",
+            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ECOLINK-PRO-20261218-04",
+            TransferContent = "ECOLINK-PRO-20261218-04",
             BankCode = bankCode,
             BankName = bankName,
             AccountNo = accountNo,
@@ -2233,16 +2282,16 @@ public sealed class DemoDataSeeder
         webhooks.Add(new PaymentWebhookLog
         {
             Id = DeterministicGuid("wh_pro_anom"),
-            WebhookCode = "WH-SEED-0002",
-            IdempotencyKey = "seed-wh-pro-anom",
-            GatewaySource = "VIETQR_MOCK",
+            WebhookCode = "WH-202612-0002",
+            IdempotencyKey = "wh-payos-pro-anom",
+            GatewaySource = "PAYOS",
             MatchedOrderId = anomOrderId,
-            ParsedOrderCode = "ORD-SEED-PRO-ANOM",
+            ParsedOrderCode = "ECOLINK-PRO-20261218-04",
             ReceivedAmountVnd = 500_000m,
             BankReference = "FT26324000500",
-            TransferDescription = "ORD-SEED-PRO-ANOM",
+            TransferDescription = "ECOLINK-PRO-20261218-04",
             SignatureValid = true,
-            RawPayload = "{\"orderCode\":\"ORD-SEED-PRO-ANOM\",\"expectedAmount\":1000000,\"receivedAmount\":500000,\"anomaly\":\"Underpaid\"}",
+            RawPayload = "{\"orderCode\":\"ECOLINK-PRO-20261218-04\",\"expectedAmount\":1000000,\"receivedAmount\":500000,\"anomaly\":\"Underpaid\"}",
             ProcessingResult = "ANOMALY_UNDERPAID",
             AnomalyType = PaymentAnomalyType.Underpaid,
             ReceivedAt = utcNow.AddHours(-2)
@@ -2252,16 +2301,16 @@ public sealed class DemoDataSeeder
         webhooks.Add(new PaymentWebhookLog
         {
             Id = DeterministicGuid("wh_unmatched_orphan"),
-            WebhookCode = "WH-SEED-0003",
-            IdempotencyKey = "seed-wh-unmatched-999",
+            WebhookCode = "WH-202612-0003",
+            IdempotencyKey = "wh-payos-unmatched-99",
             GatewaySource = "PAYOS",
             MatchedOrderId = null,
-            ParsedOrderCode = "ECOLINK_UNKNOWN_999",
+            ParsedOrderCode = "ECOLINK-PREM-20261218-99",
             ReceivedAmountVnd = 59_000m,
             BankReference = "FT26324009999",
-            TransferDescription = "Chuyen khoan nang cap goi ECOLINK_UNKNOWN_999",
+            TransferDescription = "Chuyen khoan nang cap goi ECOLINK-PREM-20261218-99",
             SignatureValid = true,
-            RawPayload = "{\"description\":\"ECOLINK_UNKNOWN_999\",\"amount\":59000}",
+            RawPayload = "{\"description\":\"ECOLINK-PREM-20261218-99\",\"amount\":59000}",
             ProcessingResult = "UNMATCHED_REFERENCE",
             AnomalyType = PaymentAnomalyType.UnmatchedReference,
             ReceivedAt = utcNow.AddHours(-1)
@@ -2271,7 +2320,7 @@ public sealed class DemoDataSeeder
         orders.Add(new ServiceOrder
         {
             Id = DeterministicGuid("srv_order_pending_rec"),
-            OrderCode = "ORD-SEED-PRO-PEND",
+            OrderCode = "ECOLINK-PRO-20261218-05",
             UserId = RecyclerId,
             PackageId = CanonicalServicePackages.ProId,
             PackageCodeSnapshot = CanonicalServicePackages.ProCode,
@@ -2280,9 +2329,9 @@ public sealed class DemoDataSeeder
             FeaturesSnapshot = CanonicalServicePackages.ProFeaturesJson,
             ExpectedAmountVnd = 1_000_000m,
             PaymentMethod = "VIETQR",
-            Description = "ORD-SEED-PRO-PEND",
-            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ORD-SEED-PRO-PEND",
-            TransferContent = "ORD-SEED-PRO-PEND",
+            Description = "ECOLINK-PRO-20261218-05",
+            QrCodeUrl = "https://img.vietqr.io/image/TPB-05773216801-compact2.png?amount=1000000&addInfo=ECOLINK-PRO-20261218-05",
+            TransferContent = "ECOLINK-PRO-20261218-05",
             BankCode = bankCode,
             BankName = bankName,
             AccountNo = accountNo,
@@ -2308,7 +2357,7 @@ public sealed class DemoDataSeeder
     {
         if (!await _db.AccountModerationLogs.AsNoTracking().AnyAsync(ct))
         {
-            var hl8 = extraUsers.First(u => u.Username == "user_hl8");
+            var hl8 = extraUsers.First(u => u.Username == "tiendung.bui");
             _db.AccountModerationLogs.Add(new AccountModerationLog
             {
                 Id = DeterministicGuid("mod_log_1"),
@@ -2394,7 +2443,7 @@ public sealed class DemoDataSeeder
                     Id = DeterministicGuid("notif_usr_1"),
                     UserId = DemoUserId,
                     Title = "Biên nhận thu gom mới cần xác nhận",
-                    Message = "Cơ sở Vựa phế liệu EcoGreen Hòa Lạc đã cân thực tế 6.5 kg kim loại và lập biên nhận RCP-DEMO-0002.",
+                    Message = "Cơ sở Vựa phế liệu EcoGreen Hòa Lạc đã cân thực tế 6.5 kg kim loại và lập biên nhận RCP-202612-0002.",
                     NotificationType = "TRANSACTION",
                     ReferenceType = "HandoverRequest",
                     ReferenceId = DeterministicGuid("hnd_user_awaiting"),
@@ -2416,7 +2465,7 @@ public sealed class DemoDataSeeder
                 {
                     Id = DeterministicGuid("notif_rec_1"),
                     UserId = RecyclerId,
-                    Title = "Yêu cầu bàn giao mới HND-DEMO-0001",
+                    Title = "Yêu cầu bàn giao mới HND-202612-0001",
                     Message = "Người dân tại Cổng chính ĐH FPT Hòa Lạc vừa gửi yêu cầu thu gom 8.5kg chai nhựa PET.",
                     NotificationType = "TRANSACTION",
                     ReferenceType = "HandoverRequest",
@@ -2439,7 +2488,7 @@ public sealed class DemoDataSeeder
                     Id = DeterministicGuid("notif_admin_1"),
                     UserId = AdminId,
                     Title = "Cảnh báo đối soát thanh toán Underpaid",
-                    Message = "Đơn ORD-SEED-PRO-ANOM chuyển thiếu 500.000đ cần Admin kiểm tra và xử lý.",
+                    Message = "Đơn ECOLINK-PRO-20261218-04 chuyển thiếu 500.000đ cần Admin kiểm tra và xử lý.",
                     NotificationType = "SYSTEM",
                     ReferenceType = "ServiceOrder",
                     ReferenceId = DeterministicGuid("srv_order_pro_anom"),

@@ -34,10 +34,10 @@ public class GeoMatchingService : IGeoMatchingService
             Id = Guid.Parse("99999991-9999-9999-9999-999999999991"),
             FacilityName = "Trạm Thu Gom Tái Chế Xanh Hòa Lạc",
             RepresentativeName = "Đỗ Văn Hùng",
-            Address = "Thôn 3, Xã Tân Xã (Gần Khu CNC Hòa Lạc & ĐH FPT), Thạch Thất, Hà Nội",
+            Address = "Thôn 3, Tân Xã (Gần Khu CNC Hòa Lạc & ĐH FPT), Xã Hạ Bằng, Thành phố Hà Nội",
             Latitude = 21.0182,
             Longitude = 105.5345,
-            ContactPhone = "0968112233",
+            ContactPhone = "0968314927",
             OperatingHours = "07:30 - 19:00",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -52,10 +52,10 @@ public class GeoMatchingService : IGeoMatchingService
             Id = Guid.Parse("99999992-9999-9999-9999-999999999992"),
             FacilityName = "Cơ Sở Phế Liệu Minh Tâm — Ngã Tư Hòa Lạc",
             RepresentativeName = "Nguyễn Thị Tâm",
-            Address = "Km28 Quốc lộ 21A, Xã Thạch Hòa, Huyện Thạch Thất, Hà Nội",
+            Address = "Km28 Quốc lộ 21A, Ngã tư Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
             Latitude = 20.9986,
             Longitude = 105.5184,
-            ContactPhone = "0973445566",
+            ContactPhone = "0973519824",
             OperatingHours = "07:00 - 18:30",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -70,10 +70,10 @@ public class GeoMatchingService : IGeoMatchingService
             Id = Guid.Parse("99999993-9999-9999-9999-999999999993"),
             FacilityName = "Vựa Tái Chế Bình Yên — Hòa Lạc",
             RepresentativeName = "Chu Văn Khánh",
-            Address = "Đường Tỉnh lộ 420, Xã Bình Yên, Huyện Thạch Thất, Hà Nội",
+            Address = "Đường Tỉnh lộ 420, Khu vực Bình Yên, Xã Hạ Bằng, Thành phố Hà Nội",
             Latitude = 21.0345,
             Longitude = 105.5468,
-            ContactPhone = "0915889900",
+            ContactPhone = "0915742836",
             OperatingHours = "07:30 - 18:00",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -88,10 +88,10 @@ public class GeoMatchingService : IGeoMatchingService
             Id = Guid.Parse("77777777-7777-7777-7777-777777777777"),
             FacilityName = "Trạm Tái Chế Xanh Cầu Giấy",
             RepresentativeName = "Hoàng Minh Tuấn",
-            Address = "68 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
+            Address = "68 Xuân Thủy, Phường Cầu Giấy, Thành phố Hà Nội",
             Latitude = 21.0368,
             Longitude = 105.7825,
-            ContactPhone = "0944556677",
+            ContactPhone = "0944628195",
             OperatingHours = "08:00 - 18:30",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -104,12 +104,12 @@ public class GeoMatchingService : IGeoMatchingService
         new()
         {
             Id = Guid.Parse("44444444-4444-4444-4444-444444444444"),
-            FacilityName = "Vựa Phế Liệu Xanh Quận 1",
+            FacilityName = "Vựa Phế Liệu Xanh Bến Thành",
             RepresentativeName = "Nguyễn Văn Minh",
-            Address = "123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, TP.HCM",
+            Address = "123 Nguyễn Thị Minh Khai, Phường Bến Thành, Thành phố Hồ Chí Minh",
             Latitude = 10.7725,
             Longitude = 106.6920,
-            ContactPhone = "0901234567",
+            ContactPhone = "0903618427",
             OperatingHours = "08:00 - 18:00",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -123,11 +123,11 @@ public class GeoMatchingService : IGeoMatchingService
         {
             Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
             FacilityName = "Vựa phế liệu EcoGreen Hòa Lạc",
-            RepresentativeName = "Trần Thu Gom",
-            Address = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội",
+            RepresentativeName = "Trần Văn Cường",
+            Address = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
             Latitude = 21.0138,
             Longitude = 105.5256,
-            ContactPhone = "0988776655",
+            ContactPhone = "0982417639",
             OperatingHours = "07:30 - 18:30",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -140,12 +140,12 @@ public class GeoMatchingService : IGeoMatchingService
         new()
         {
             Id = Guid.Parse("55555555-5555-5555-5555-555555555555"),
-            FacilityName = "Trạm Thu Gom Tái Chế Tân Bình",
+            FacilityName = "Trạm Thu Gom Tái Chế Cộng Hòa",
             RepresentativeName = "Lê Hoàng Phúc",
-            Address = "88 Cộng Hòa, Phường 4, Quận Tân Bình, TP.HCM",
+            Address = "88 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh",
             Latitude = 10.7995,
             Longitude = 106.6570,
-            ContactPhone = "0934567890",
+            ContactPhone = "0934812756",
             OperatingHours = "08:00 - 17:30",
             Materials = new List<AcceptedMaterialDto>
             {
@@ -585,13 +585,13 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler",
                     "recycler@ecolink.vn",
                     "Vựa phế liệu EcoGreen Hòa Lạc",
-                    "Trần Thu Gom",
-                    "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội",
+                    "Trần Văn Cường",
+                    "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                     21.0138m,
                     105.5256m,
-                    "0988776655",
+                    "0982417639",
                     "07:30 - 18:30",
-                    "Chuyên thu mua nhựa sạch, bìa carton và vỏ lon nhôm tận nơi khu vực Khu CNC Hòa Lạc - Thạch Thất.",
+                    "Chuyên thu mua nhựa sạch, bìa carton và vỏ lon nhôm tận nơi khu vực Khu CNC Hòa Lạc - Đại học FPT.",
                     new[]
                     {
                         ("plastic", 7000m, 1.0m, "Chai nhựa PET/HDPE đã tráng sạch, bẹp chai"),
@@ -604,14 +604,14 @@ public class GeoMatchingService : IGeoMatchingService
                     Guid.Parse("44444444-4444-4444-4444-444444444444"),
                     "recycler_q1",
                     "recycler_q1@ecolink.vn",
-                    "Vựa Phế Liệu Xanh Quận 1",
+                    "Vựa Phế Liệu Xanh Bến Thành",
                     "Nguyễn Văn Minh",
-                    "123 Nguyễn Thị Minh Khai, P. Bến Thành, Quận 1, TP.HCM",
+                    "123 Nguyễn Thị Minh Khai, Phường Bến Thành, Thành phố Hồ Chí Minh",
                     10.7725m,
                     106.6920m,
-                    "0901234567",
+                    "0903618427",
                     "08:00 - 18:00",
-                    "Điểm tiếp nhận phế liệu tái chế trung tâm Quận 1, cân điện tử minh bạch tại chỗ.",
+                    "Điểm tiếp nhận phế liệu tái chế trung tâm Bến Thành, cân điện tử minh bạch tại chỗ.",
                     new[]
                     {
                         ("plastic", 6800m, 1.5m, "Bóc nhãn rời, súc sạch cặn đồ uống"),
@@ -624,12 +624,12 @@ public class GeoMatchingService : IGeoMatchingService
                     Guid.Parse("55555555-5555-5555-5555-555555555555"),
                     "recycler_tb",
                     "recycler_tb@ecolink.vn",
-                    "Trạm Thu Gom Tái Chế Tân Bình",
+                    "Trạm Thu Gom Tái Chế Cộng Hòa",
                     "Lê Hoàng Phúc",
-                    "88 Cộng Hòa, Phường 4, Quận Tân Bình, TP.HCM",
+                    "88 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh",
                     10.7995m,
                     106.6570m,
-                    "0934567890",
+                    "0934812756",
                     "08:00 - 17:30",
                     "Thu mua kim loại màu, lon nhôm, bìa carton số lượng từ hộ gia đình và văn phòng.",
                     new[]
@@ -646,12 +646,12 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_q7@ecolink.vn",
                     "Cơ Sở Phế Liệu Nam Sài Gòn",
                     "Phạm Thị Lan",
-                    "45 Nguyễn Thị Thập, P. Tân Phú, Quận 7, TP.HCM",
+                    "45 Nguyễn Thị Thập, Phường Tân Hưng, Thành phố Hồ Chí Minh",
                     10.7324m,
                     106.7215m,
-                    "0977112233",
+                    "0977419283",
                     "07:00 - 18:00",
-                    "Hỗ trợ thu gom tận sảnh chung cư khu vực Quận 7, Nhà Bè và Quận 4.",
+                    "Hỗ trợ thu gom tận sảnh chung cư khu vực Nam Sài Gòn.",
                     new[]
                     {
                         ("plastic", 7200m, 1.0m, "Chai PET trong suốt đã tráng sạch"),
@@ -665,12 +665,12 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hn@ecolink.vn",
                     "Trạm Tái Chế Xanh Cầu Giấy",
                     "Hoàng Minh Tuấn",
-                    "68 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
+                    "68 Xuân Thủy, Phường Cầu Giấy, Thành phố Hà Nội",
                     21.0368m,
                     105.7825m,
-                    "0944556677",
+                    "0944628195",
                     "08:00 - 18:30",
-                    "Trạm thu mua phế liệu sinh hoạt khu vực Cầu Giấy - Mỹ Đình - Đống Đa.",
+                    "Trạm thu mua phế liệu sinh hoạt khu vực Cầu Giấy - Xuân Thủy - Mỹ Đình.",
                     new[]
                     {
                         ("plastic", 6900m, 1.0m, "Chai nhựa sạch, đã tháo nắp"),
@@ -685,10 +685,10 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hl1@ecolink.vn",
                     "Trạm Thu Gom Tái Chế Xanh Hòa Lạc",
                     "Đỗ Văn Hùng",
-                    "Thôn 3, Xã Tân Xã (Gần Khu CNC Hòa Lạc & ĐH FPT), Huyện Thạch Thất, Hà Nội",
+                    "Thôn 3, Tân Xã (Gần Khu CNC Hòa Lạc & ĐH FPT), Xã Hạ Bằng, Thành phố Hà Nội",
                     21.0182m,
                     105.5345m,
-                    "0968112233",
+                    "0968314927",
                     "07:30 - 19:00",
                     "Chuyên thu mua chai nhựa, vỏ lon, bìa carton và giáo trình cũ tại khu KTX sinh viên, nhà trọ Tân Xã - Khu CNC Hòa Lạc.",
                     new[]
@@ -705,10 +705,10 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hl2@ecolink.vn",
                     "Cơ Sở Phế Liệu Minh Tâm — Ngã Tư Hòa Lạc",
                     "Nguyễn Thị Tâm",
-                    "Km28 Quốc lộ 21A, Xã Thạch Hòa, Huyện Thạch Thất, Hà Nội",
+                    "Km28 Quốc lộ 21A, Ngã tư Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                     20.9986m,
                     105.5184m,
-                    "0973445566",
+                    "0973519824",
                     "07:00 - 18:30",
                     "Điểm cân điện tử minh bạch ngay trục Quốc lộ 21A - Ngã tư Hòa Lạc, hỗ trợ thu gom tận sảnh tòa nhà & khu trọ sinh viên.",
                     new[]
@@ -725,12 +725,12 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hl3@ecolink.vn",
                     "Vựa Tái Chế Bình Yên — Hòa Lạc",
                     "Chu Văn Khánh",
-                    "Đường Tỉnh lộ 420, Xã Bình Yên, Huyện Thạch Thất, Hà Nội",
+                    "Đường Tỉnh lộ 420, Khu vực Bình Yên, Xã Hạ Bằng, Thành phố Hà Nội",
                     21.0345m,
                     105.5468m,
-                    "0915889900",
+                    "0915742836",
                     "07:30 - 18:00",
-                    "Cơ sở thu mua kim loại màu, sắt vụn, giấy báo và thùng carton khu vực Bình Yên - Khu CNC Hòa Lạc - Liên Quan.",
+                    "Cơ sở thu mua kim loại màu, sắt vụn, giấy báo và thùng carton khu vực Bình Yên - Khu CNC Hòa Lạc.",
                     new[]
                     {
                         ("metal", 27000m, 1.0m, "Đồng, nhôm lon, sắt thép phân loại riêng"),
@@ -746,10 +746,10 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hl4@ecolink.vn",
                     "Điểm Thu Mua Phế Liệu Phú Cát — Hòa Lạc",
                     "Bùi Văn Thành",
-                    "Khu Công nghiệp Phú Cát - Nam Hòa Lạc, Huyện Quốc Oai, Hà Nội",
+                    "Khu Công nghiệp Phú Cát - Nam Hòa Lạc, Xã Phú Cát, Thành phố Hà Nội",
                     20.9765m,
                     105.5192m,
-                    "0984667788",
+                    "0984512937",
                     "07:30 - 18:00",
                     "Nhận thu mua phế liệu tái chế định kỳ cho văn phòng công nghệ, xưởng sản xuất và khu dân cư Nam Hòa Lạc - Phú Cát.",
                     new[]
@@ -766,12 +766,12 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hndd@ecolink.vn",
                     "Vựa Phế Liệu Sạch Đống Đa",
                     "Vũ Quang Huy",
-                    "142 Tây Sơn, Phường Quang Trung, Quận Đống Đa, Hà Nội",
+                    "142 Tây Sơn, Phường Đống Đa, Thành phố Hà Nội",
                     21.0085m,
                     105.8248m,
-                    "0982334455",
+                    "0982619437",
                     "08:00 - 18:30",
-                    "Thu gom tận ngõ khu vực Đống Đa - Thanh Xuân, cân điện tử chính xác và thanh toán ngay.",
+                    "Thu gom tận ngõ khu vực Đống Đa - Tây Sơn - Chùa Bộc, cân điện tử chính xác và thanh toán ngay.",
                     new[]
                     {
                         ("plastic", 7100m, 1.0m, "Chai PET trong suốt đã tráng sạch"),
@@ -786,10 +786,10 @@ public class GeoMatchingService : IGeoMatchingService
                     "recycler_hnhbt@ecolink.vn",
                     "Điểm Thu Mua Tái Chế Bách Khoa",
                     "Phạm Thu Hương",
-                    "55 Trần Đại Nghĩa, Phường Bách Khoa, Quận Hai Bà Trưng, Hà Nội",
+                    "55 Trần Đại Nghĩa, Phường Bạch Mai, Thành phố Hà Nội",
                     21.0028m,
                     105.8442m,
-                    "0936778899",
+                    "0936482915",
                     "07:30 - 18:00",
                     "Chuyên thu mua giấy tài liệu, vỏ lon và nhựa tái chế khu vực Bách Khoa - Kinh Tế - Xây Dựng.",
                     new[]
@@ -803,11 +803,23 @@ public class GeoMatchingService : IGeoMatchingService
             };
 
             string? sharedRecyclerPasswordHash = null;
-            const string seedPhotosJson = "[\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/c8f90489777c4f238043d55eb87ecab8.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/4a1593d2f098403490a42b5dd5175680.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/cf72dfdc71ff4f2b90873b78898cd6fd.jpg\"]";
-            const string seedPrimaryPhoto = "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg";
-
-            foreach (var f in demoFacilities)
+            var r2PhotoPool = new[]
             {
+                "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg",
+                "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg",
+                "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/c8f90489777c4f238043d55eb87ecab8.jpg",
+                "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/4a1593d2f098403490a42b5dd5175680.jpg",
+                "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/cf72dfdc71ff4f2b90873b78898cd6fd.jpg"
+            };
+
+            for (var fIdx = 0; fIdx < demoFacilities.Length; fIdx++)
+            {
+                var f = demoFacilities[fIdx];
+                var rotatedPhotos = Enumerable.Range(0, r2PhotoPool.Length)
+                    .Select(offset => r2PhotoPool[(fIdx + offset) % r2PhotoPool.Length])
+                    .ToArray();
+                var seedPrimaryPhoto = rotatedPhotos[0];
+                var seedPhotosJson = System.Text.Json.JsonSerializer.Serialize(rotatedPhotos);
                 var existingUser = await _db.Users
                     .IgnoreQueryFilters()
                     .FirstOrDefaultAsync(u => u.Id == f.UserId || u.Username == f.Username, ct);

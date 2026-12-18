@@ -448,17 +448,17 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
             {
                 (
                     Guid.Parse("99999999-3333-4444-8888-333333333333"),
-                    "applicant_hoalacxanh",
-                    "hoalacxanh@thugom.vn",
+                    "hoalacxanh.rec",
+                    "lienhe@hoalacxanh.vn",
                     RecyclerType.Facility,
                     "Vựa Phế Liệu Hòa Lạc Xanh",
                     "Lê Văn Hòa",
-                    "Thôn 2, Xã Thạch Hòa (Cạnh Khu CNC Hòa Lạc), Huyện Thạch Thất, Hà Nội",
+                    "Thôn 2, Thạch Hòa (Cạnh Khu CNC Hòa Lạc), Xã Hòa Lạc, Thành phố Hà Nội",
                     21.0089m,
                     105.5298m,
-                    "0962889911",
+                    "0962841935",
                     "Thu mua: Nhựa, Giấy và bìa carton, Kim loại, Thủy tinh",
-                    "https://mock-r2.ecolink.vn/recycler-kyb/legal-permits/giay-dkkd-hoa-lac-xanh.pdf",
+                    "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg",
                     new[]
                     {
                         "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg",
@@ -472,17 +472,17 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
                 ),
                 (
                     Guid.Parse("99999999-1111-4444-8888-111111111111"),
-                    "applicant_minhkhai",
-                    "minhkhai@thugom.vn",
+                    "minhkhai.rec",
+                    "lienhe@vuaminhkhai.vn",
                     RecyclerType.Facility,
                     "Vựa Minh Khai Hòa Lạc",
                     "Trần Minh Khai",
-                    "Thôn 4, Xã Thạch Hòa, Huyện Thạch Thất, Hà Nội",
+                    "Thôn 4, Thạch Hòa, Xã Hòa Lạc, Thành phố Hà Nội",
                     21.0215m,
                     105.5331m,
-                    "0908112233",
+                    "0908417263",
                     "Thu mua: Kim loại, Nhựa, Giấy và bìa carton",
-                    "https://mock-r2.ecolink.vn/recycler-kyb/legal-permits/giay-dkdn-minh-khai.pdf",
+                    "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg",
                     new[]
                     {
                         "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg",
@@ -496,20 +496,20 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
                 ),
                 (
                     Guid.Parse("99999999-2222-4444-8888-222222222222"),
-                    "applicant_anhtuan",
-                    "tuan.thugom@ecolink.vn",
+                    "anhtuan.thugom",
+                    "doanhtuan.thugom@gmail.com",
                     RecyclerType.Individual,
-                    "Anh Tuấn - Thu gom lưu động Quốc Oai",
+                    "Anh Tuấn - Thu gom lưu động Phú Cát",
                     "Đỗ Anh Tuấn",
-                    "Khu vực Tân Phú - Xã Phú Cát, Huyện Quốc Oai, Hà Nội",
+                    "Thôn Tân Phú, Xã Phú Cát, Thành phố Hà Nội",
                     20.9964m,
                     105.5418m,
-                    "0903445566",
+                    "0903648129",
                     "Thu mua: Nhựa, Giấy và bìa carton, Thủy tinh",
                     null,
                     Array.Empty<string>(),
-                    "https://mock-r2.ecolink.vn/recycler-kyb/identity-cards/cccd-front-anh-tuan.jpg",
-                    "https://mock-r2.ecolink.vn/recycler-kyb/identity-cards/cccd-back-anh-tuan.jpg"
+                    "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/4a1593d2f098403490a42b5dd5175680.jpg",
+                    "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/cf72dfdc71ff4f2b90873b78898cd6fd.jpg"
                 )
             };
 

@@ -948,7 +948,7 @@ public class BlogPostService : IBlogPostService
                 Email = "staff@ecolink.vn",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword("staff123"),
                 FullName = "Lê Thu Hà",
-                PhoneNumber = "0909887766",
+                PhoneNumber = "0914826351",
                 Role = UserRole.Staff,
                 Status = UserStatus.Active
             };
@@ -965,8 +965,8 @@ public class BlogPostService : IBlogPostService
                 Username = "admin",
                 Email = "admin@ecolink.vn",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
-                FullName = "Quản trị viên EcoLink",
-                PhoneNumber = "0912345678",
+                FullName = "Nguyễn Quang Minh",
+                PhoneNumber = "0912648930",
                 Role = UserRole.Admin,
                 Status = UserStatus.Active
             };

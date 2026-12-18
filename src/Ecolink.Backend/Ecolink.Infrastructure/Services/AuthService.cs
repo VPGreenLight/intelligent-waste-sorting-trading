@@ -1005,7 +1005,7 @@ public class AuthService : IAuthService
             if (existingProfile != null && existingProfile.BusinessAddress.Contains("Bình Thạnh", StringComparison.OrdinalIgnoreCase))
             {
                 existingProfile.FacilityName = "Vựa phế liệu EcoGreen Hòa Lạc";
-                existingProfile.BusinessAddress = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội";
+                existingProfile.BusinessAddress = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội";
                 existingProfile.Latitude = 21.0138m;
                 existingProfile.Longitude = 105.5256m;
                 existingProfile.Location = new Point(105.5256, 21.0138) { SRID = 4326 };
@@ -1023,8 +1023,8 @@ public class AuthService : IAuthService
                     Username = "user",
                     Email = "user@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123"),
-                    FullName = "Nguyễn Văn Dân",
-                    PhoneNumber = "0901234567",
+                    FullName = "Nguyễn Hoàng Nam",
+                    PhoneNumber = "0963218452",
                     Role = UserRole.User,
                     Status = UserStatus.Active,
                     EcoProfile = new UserEcoProfile
@@ -1047,21 +1047,21 @@ public class AuthService : IAuthService
                     Username = "recycler",
                     Email = "recycler@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("recycler123"),
-                    FullName = "Trần Thu Gom (Vựa phế liệu EcoGreen Hòa Lạc)",
-                    PhoneNumber = "0988776655",
+                    FullName = "Trần Văn Cường - EcoGreen Hòa Lạc",
+                    PhoneNumber = "0982417639",
                     Role = UserRole.Recycler,
                     Status = UserStatus.Active,
                     RecyclerProfile = new RecyclerProfile
                     {
                         UserId = demoRecyclerId,
                         FacilityName = "Vựa phế liệu EcoGreen Hòa Lạc",
-                        RepresentativeName = "Trần Thu Gom",
-                        BusinessAddress = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội",
+                        RepresentativeName = "Trần Văn Cường",
+                        BusinessAddress = "Số 18 Đại lộ Thăng Long, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                         Latitude = 21.0138m,
                         Longitude = 105.5256m,
                         Location = new Point(105.5256, 21.0138) { SRID = 4326 },
                         OperatingHours = "07:30 - 18:30",
-                        ContactPhone = "0988776655",
+                        ContactPhone = "0982417639",
                         BusinessPhotoUrl = "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg",
                         BusinessPhotoUrlsJson = "[\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/c8f90489777c4f238043d55eb87ecab8.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/4a1593d2f098403490a42b5dd5175680.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/cf72dfdc71ff4f2b90873b78898cd6fd.jpg\"]",
                         VerificationStatus = VerificationStatus.Verified,
@@ -1079,7 +1079,7 @@ public class AuthService : IAuthService
                     Email = "staff@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("staff123"),
                     FullName = "Lê Thu Hà",
-                    PhoneNumber = "0909887766",
+                    PhoneNumber = "0914826351",
                     Role = UserRole.Staff,
                     Status = UserStatus.Active
                 });
@@ -1093,8 +1093,8 @@ public class AuthService : IAuthService
                     Username = "admin",
                     Email = "admin@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
-                    FullName = "Quản trị viên EcoLink",
-                    PhoneNumber = "0912345678",
+                    FullName = "Nguyễn Quang Minh",
+                    PhoneNumber = "0912648930",
                     Role = UserRole.Admin,
                     Status = UserStatus.Active
                 });
@@ -1211,8 +1211,8 @@ public class AuthService : IAuthService
                     Username = "user_vip",
                     Email = "user_vip@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("user123"),
-                    FullName = "Trần Minh Anh (VIP)",
-                    PhoneNumber = "0905556677",
+                    FullName = "Trần Minh Anh",
+                    PhoneNumber = "0974582190",
                     Role = UserRole.User,
                     Status = UserStatus.Active,
                     EcoProfile = new UserEcoProfile
@@ -1252,8 +1252,8 @@ public class AuthService : IAuthService
                     Username = "recycler_pro",
                     Email = "recycler_pro@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("recycler123"),
-                    FullName = "Lê Minh Hoàng (Tái chế Xanh Hòa Lạc Pro)",
-                    PhoneNumber = "0977889900",
+                    FullName = "Lê Minh Hoàng - Tái chế Xanh Hòa Lạc Pro",
+                    PhoneNumber = "0976841295",
                     Role = UserRole.Recycler,
                     Status = UserStatus.Active,
                     RecyclerProfile = new RecyclerProfile
@@ -1261,12 +1261,12 @@ public class AuthService : IAuthService
                         UserId = recyclerProId,
                         FacilityName = "Cơ sở Tái chế Xanh Hòa Lạc Pro",
                         RepresentativeName = "Lê Minh Hoàng",
-                        BusinessAddress = "Lô E2, Đường Bắc Nam, Khu CNC Hòa Lạc, Thạch Thất, Hà Nội",
+                        BusinessAddress = "Lô E2, Đường Bắc Nam, Khu CNC Hòa Lạc, Xã Hòa Lạc, Thành phố Hà Nội",
                         Latitude = 21.0165m,
                         Longitude = 105.5282m,
                         Location = new Point(105.5282, 21.0165) { SRID = 4326 },
                         OperatingHours = "07:00 - 19:30",
-                        ContactPhone = "0977889900",
+                        ContactPhone = "0976841295",
                         Description = "Trung tâm thu mua chuẩn mực khu CNC Hòa Lạc, cân điện tử và hỗ trợ xe tải nhỏ.",
                         BusinessPhotoUrl = "https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg",
                         BusinessPhotoUrlsJson = "[\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/3582058f36c34a8986665cd28a4082ca.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/a3207a23f4064b5ab4330d3267e9ac26.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/c8f90489777c4f238043d55eb87ecab8.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/4a1593d2f098403490a42b5dd5175680.jpg\",\"https://pub-71848fa50a564bf9b27f3607254f44a0.r2.dev/recycler-kyb/facility-photos/2026/11/cf72dfdc71ff4f2b90873b78898cd6fd.jpg\"]",
@@ -1286,7 +1286,7 @@ public class AuthService : IAuthService
                     Email = "staff_support@ecolink.vn",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("staff123"),
                     FullName = "Phạm Quốc Bảo",
-                    PhoneNumber = "0908112244",
+                    PhoneNumber = "0908374192",
                     Role = UserRole.Staff,
                     Status = UserStatus.Active,
                     StaffProfile = new StaffProfile
