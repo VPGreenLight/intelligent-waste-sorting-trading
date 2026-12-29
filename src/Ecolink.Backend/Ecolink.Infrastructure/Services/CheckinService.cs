@@ -229,38 +229,4 @@ public class CheckinService : ICheckinService
 
         return ServicePackageHelpers.AggregateEntitlements(activeSubs);
     }
-
-    public async Task<long> ClaimBlogReadingRewardAsync(
-        Guid userId,
-        string slug,
-        string? title = null,
-        CancellationToken ct = default)
-    {
-        var cleanSlug = (slug ?? string.Empty).Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(cleanSlug))
-        {
-            throw GamErrors.Rule("BR-GAM-02", "MSG-GEN-01", "Mã bài viết không hợp lệ.");
-        }
-
-        const long blogRewardPoints = 10L;
-        var s = await _config.GetSettingsAsync(ct);
-        var today = GamTime.Today();
-        var remainingCap = await CapRemainingAsync(userId, s, today, ct);
-        var award = Math.Min(blogRewardPoints, remainingCap);
-        if (award <= 0) return 0L;
-
-        var desc = string.IsNullOrWhiteSpace(title)
-            ? $"Đọc hết bài viết EcoLink ({cleanSlug})"
-            : $"Đọc hết bài viết: {title.Trim()}";
-
-        return await _points.CreditAsync(
-            userId,
-            award,
-            PointActionType.DailyCheckin,
-            "BlogReading",
-            cleanSlug,
-            $"BLOG_READ:{userId:N}:{cleanSlug}",
-            desc,
-            ct);
-    }
 }

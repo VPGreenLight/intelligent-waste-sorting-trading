@@ -950,7 +950,9 @@ public class BlogPostService : IBlogPostService
                 FullName = "Lê Thu Hà",
                 PhoneNumber = "0914826351",
                 Role = UserRole.Staff,
-                Status = UserStatus.Active
+                Status = UserStatus.Active,
+                IsEmailVerified = true,
+                EmailVerifiedAt = DateTime.UtcNow
             };
             _db.Users.Add(staffUser);
         }
@@ -968,7 +970,9 @@ public class BlogPostService : IBlogPostService
                 FullName = "Nguyễn Quang Minh",
                 PhoneNumber = "0912648930",
                 Role = UserRole.Admin,
-                Status = UserStatus.Active
+                Status = UserStatus.Active,
+                IsEmailVerified = true,
+                EmailVerifiedAt = DateTime.UtcNow
             };
             _db.Users.Add(adminUser);
         }

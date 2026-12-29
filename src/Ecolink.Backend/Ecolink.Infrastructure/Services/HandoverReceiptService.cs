@@ -140,7 +140,7 @@ public class HandoverReceiptService : IHandoverReceiptService
             "Đã có biên nhận thu gom",
             $"Biên nhận #{receipt.ReceiptCode} ({receipt.TotalWeightKg:0.##} kg • {receipt.TotalAmountCash:N0} VNĐ) đã được lập, vui lòng kiểm tra và xác nhận.",
             "RECEIPT_ISSUED",
-            receipt.Id,
+            receipt.RequestId,
             ct);
 
         return await LoadDtoAsync(requestId, Viewer.Recycler, ct);
@@ -285,7 +285,7 @@ public class HandoverReceiptService : IHandoverReceiptService
             "Biên nhận thu gom đang bị khiếu nại",
             $"Người dân đã gửi khiếu nại cho biên nhận #{receipt.ReceiptCode}. Lý do: {reason}",
             "RECEIPT_DISPUTED",
-            receipt.Id,
+            receipt.RequestId,
             ct);
 
         _logger.LogInformation("Người dùng {UserId} khiếu nại biên nhận {Code} của yêu cầu {RequestId}.", userId, receipt.ReceiptCode, requestId);
@@ -396,7 +396,7 @@ public class HandoverReceiptService : IHandoverReceiptService
             "Giao dịch thu gom hoàn tất",
             $"Giao dịch #{receipt.ReceiptCode} ({receipt.TotalWeightKg:0.##} kg) đã xác nhận hoàn tất.",
             "RECEIPT_COMPLETED",
-            receipt.Id,
+            receipt.RequestId,
             ct);
 
         await PublishNotificationSafeAsync(
@@ -404,7 +404,7 @@ public class HandoverReceiptService : IHandoverReceiptService
             "Giao dịch thu gom đã được xác nhận",
             $"Biên nhận #{receipt.ReceiptCode} ({receipt.TotalWeightKg:0.##} kg) đã hoàn tất.",
             "RECEIPT_COMPLETED",
-            receipt.Id,
+            receipt.RequestId,
             ct);
 
         return receipt;
