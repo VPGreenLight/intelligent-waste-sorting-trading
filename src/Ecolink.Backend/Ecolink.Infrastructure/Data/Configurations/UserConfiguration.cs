@@ -20,6 +20,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.AvatarUrl).HasColumnName("avatar_url");
         builder.Property(u => u.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(u => u.IsGoogleAuth).HasColumnName("is_google_auth").HasDefaultValue(false);
+        builder.Property(u => u.IsEmailVerified).HasColumnName("is_email_verified").HasDefaultValue(false).IsRequired();
+        builder.Property(u => u.EmailVerifiedAt).HasColumnName("email_verified_at");
         builder.Property(u => u.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(30).IsRequired();
         builder.Property(u => u.FailedLoginAttempts).HasColumnName("failed_login_attempts").HasDefaultValue(0);
         builder.Property(u => u.LockoutUntil).HasColumnName("lockout_until");

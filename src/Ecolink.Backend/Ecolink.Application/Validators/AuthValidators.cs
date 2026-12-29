@@ -107,17 +107,47 @@ public class RegisterRecyclerRequestDtoValidator : AbstractValidator<RegisterRec
 }
 
 /// <summary>
-/// Validator cho DTO đăng nhập
+/// Validator cho DTO đăng nhập bằng Email và Mật khẩu
 /// </summary>
 public class LoginRequestDtoValidator : AbstractValidator<LoginRequestDto>
 {
     public LoginRequestDtoValidator()
     {
-        RuleFor(x => x.UsernameOrEmail)
-            .NotEmpty().WithMessage("Tên đăng nhập hoặc Email không được để trống.");
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email không được để trống.")
+            .EmailAddress().WithMessage("Email không đúng định dạng.");
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("Mật khẩu không được để trống.");
+    }
+}
+
+/// <summary>
+/// Validator cho DTO xác thực email bằng token ngẫu nhiên
+/// </summary>
+public class VerifyEmailRequestDtoValidator : AbstractValidator<VerifyEmailRequestDto>
+{
+    public VerifyEmailRequestDtoValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email không được để trống.")
+            .EmailAddress().WithMessage("Email không đúng định dạng.");
+
+        RuleFor(x => x.Token)
+            .NotEmpty().WithMessage("Mã xác thực không được để trống.");
+    }
+}
+
+/// <summary>
+/// Validator cho DTO gửi lại email xác thực
+/// </summary>
+public class ResendVerificationEmailRequestDtoValidator : AbstractValidator<ResendVerificationEmailRequestDto>
+{
+    public ResendVerificationEmailRequestDtoValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email không được để trống.")
+            .EmailAddress().WithMessage("Email không đúng định dạng.");
     }
 }
 

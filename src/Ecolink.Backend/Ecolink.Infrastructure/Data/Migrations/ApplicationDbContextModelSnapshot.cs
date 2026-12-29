@@ -1237,6 +1237,50 @@ namespace Ecolink.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Ecolink.Domain.Entities.EmailVerificationToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_email_verification_tokens");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("uq_email_verification_tokens_token_hash");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("idx_email_verification_tokens_user_created_at");
+
+                    b.ToTable("email_verification_tokens", (string)null);
+                });
+
             modelBuilder.Entity("Ecolink.Domain.Entities.GamificationConfig", b =>
                 {
                     b.Property<int>("Id")
@@ -3613,6 +3657,10 @@ namespace Ecolink.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("email");
 
+                    b.Property<DateTime?>("EmailVerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_verified_at");
+
                     b.Property<int>("FailedLoginAttempts")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -3630,6 +3678,12 @@ namespace Ecolink.Infrastructure.Data.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
+
+                    b.Property<bool>("IsEmailVerified")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_email_verified");
 
                     b.Property<bool>("IsGoogleAuth")
                         .ValueGeneratedOnAdd()
@@ -4351,6 +4405,18 @@ namespace Ecolink.Infrastructure.Data.Migrations
                         .HasConstraintName("fk_eco_facts_staff");
                 });
 
+            modelBuilder.Entity("Ecolink.Domain.Entities.EmailVerificationToken", b =>
+                {
+                    b.HasOne("Ecolink.Domain.Entities.User", "User")
+                        .WithMany("EmailVerificationTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_email_verification_tokens_users");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Ecolink.Domain.Entities.GiftRedemption", b =>
                 {
                     b.HasOne("Ecolink.Domain.Entities.Gift", "Gift")
@@ -4886,6 +4952,8 @@ namespace Ecolink.Infrastructure.Data.Migrations
                     b.Navigation("AuditLogs");
 
                     b.Navigation("EcoProfile");
+
+                    b.Navigation("EmailVerificationTokens");
 
                     b.Navigation("Feedbacks");
 

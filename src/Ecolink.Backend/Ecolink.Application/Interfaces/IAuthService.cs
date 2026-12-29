@@ -41,6 +41,16 @@ public interface IAuthService
     Task ResetPasswordAsync(ResetPasswordRequestDto request, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 7b. Xác thực địa chỉ email tài khoản bằng token ngẫu nhiên (hiệu lực 24 giờ)
+    /// </summary>
+    Task VerifyEmailAsync(VerifyEmailRequestDto request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 7c. Gửi lại email xác thực tài khoản (Rate limit 1 mail / phút)
+    /// </summary>
+    Task ResendVerificationEmailAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 8. Cập nhật thông tin hồ sơ cá nhân của người dùng đang đăng nhập (SU-01)
     /// </summary>
     Task<UserInfoDto> UpdateProfileAsync(Guid userId, UpdateUserProfileRequestDto request, CancellationToken cancellationToken = default);

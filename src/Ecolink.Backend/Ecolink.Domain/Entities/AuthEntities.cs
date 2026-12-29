@@ -99,6 +99,21 @@ public class PasswordResetToken
 }
 
 /// <summary>
+/// Quản lý token/liên kết xác thực email tài khoản an toàn (lưu SHA-256 hash, hiệu lực 24 giờ).
+/// </summary>
+public class EmailVerificationToken
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UserId { get; set; }
+    public User User { get; set; } = null!;
+
+    public string TokenHash { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? UsedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
 /// Quản lý Refresh Token an toàn, hỗ trợ Token Rotation và Replay Detection.
 /// </summary>
 public class RefreshToken

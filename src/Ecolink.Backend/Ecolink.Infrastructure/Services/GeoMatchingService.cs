@@ -840,6 +840,8 @@ public class GeoMatchingService : IGeoMatchingService
                         PhoneNumber = f.Phone,
                         Role = UserRole.Recycler,
                         Status = UserStatus.Active,
+                        IsEmailVerified = true,
+                        EmailVerifiedAt = DateTime.UtcNow,
                         RecyclerProfile = new RecyclerProfile
                         {
                             UserId = targetUserId,

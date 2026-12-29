@@ -28,6 +28,8 @@ public class AuthController : ControllerBase
     private readonly IValidator<GoogleAuthRequestDto> _googleAuthValidator;
     private readonly IValidator<ForgotPasswordRequestDto> _forgotPasswordValidator;
     private readonly IValidator<ResetPasswordRequestDto> _resetPasswordValidator;
+    private readonly IValidator<VerifyEmailRequestDto> _verifyEmailValidator;
+    private readonly IValidator<ResendVerificationEmailRequestDto> _resendVerificationValidator;
     private readonly IValidator<UpdateUserProfileRequestDto> _updateProfileValidator;
     private readonly IValidator<ChangePasswordRequestDto> _changePasswordValidator;
 
@@ -41,6 +43,8 @@ public class AuthController : ControllerBase
         IValidator<GoogleAuthRequestDto> googleAuthValidator,
         IValidator<ForgotPasswordRequestDto> forgotPasswordValidator,
         IValidator<ResetPasswordRequestDto> resetPasswordValidator,
+        IValidator<VerifyEmailRequestDto> verifyEmailValidator,
+        IValidator<ResendVerificationEmailRequestDto> resendVerificationValidator,
         IValidator<UpdateUserProfileRequestDto> updateProfileValidator,
         IValidator<ChangePasswordRequestDto> changePasswordValidator)
     {
@@ -53,12 +57,14 @@ public class AuthController : ControllerBase
         _googleAuthValidator = googleAuthValidator;
         _forgotPasswordValidator = forgotPasswordValidator;
         _resetPasswordValidator = resetPasswordValidator;
+        _verifyEmailValidator = verifyEmailValidator;
+        _resendVerificationValidator = resendVerificationValidator;
         _updateProfileValidator = updateProfileValidator;
         _changePasswordValidator = changePasswordValidator;
     }
 
     /// <summary>
-    /// 1. Đăng ký tài khoản Người dân (User)
+    /// 1. Đăng ký tài khoản Người dân (User) — gửi email xác thực, chưa cấp phiên đăng nhập
     /// </summary>
     [HttpPost("register")]
     [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status201Created)]
@@ -70,12 +76,51 @@ public class AuthController : ControllerBase
         if (invalid != null) return invalid;
 
         var result = await _authService.RegisterUserAsync(request, ct);
-        SetAuthCookies(result);
 
         return StatusCode(StatusCodes.Status201Created, ApiResponse<AuthResponseDto>.Ok(
             result,
-            message: "Tạo tài khoản thành công! Chào mừng bạn gia nhập cộng đồng EcoLink.",
+            message: "Tạo tài khoản thành công! Vui lòng kiểm tra email để xác thực tài khoản trước khi đăng nhập.",
             messageCode: "MSG-AUTH-08"));
+    }
+
+    /// <summary>
+    /// 1b. Xác thực địa chỉ email bằng link token ngẫu nhiên
+    /// </summary>
+    [HttpPost("verify-email")]
+    [ProducesResponseType(typeof(ApiResponse<object?>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<object?>>> VerifyEmail(
+        [FromBody] VerifyEmailRequestDto request, CancellationToken ct)
+    {
+        var invalid = await ValidateRequestAsync<VerifyEmailRequestDto, object?>(_verifyEmailValidator, request, ct);
+        if (invalid != null) return invalid;
+
+        await _authService.VerifyEmailAsync(request, ct);
+
+        return Ok(ApiResponse<object?>.Ok(
+            null,
+            message: "Xác thực email thành công! Bạn có thể đăng nhập bằng email và mật khẩu.",
+            messageCode: "MSG-AUTH-VERIFY-OK"));
+    }
+
+    /// <summary>
+    /// 1c. Gửi lại email xác thực tài khoản (Rate limit 1 mail / phút)
+    /// </summary>
+    [HttpPost("resend-verification")]
+    [ProducesResponseType(typeof(ApiResponse<object?>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<object?>>> ResendVerification(
+        [FromBody] ResendVerificationEmailRequestDto request, CancellationToken ct)
+    {
+        var invalid = await ValidateRequestAsync<ResendVerificationEmailRequestDto, object?>(_resendVerificationValidator, request, ct);
+        if (invalid != null) return invalid;
+
+        await _authService.ResendVerificationEmailAsync(request.Email, ct);
+
+        return Ok(ApiResponse<object?>.Ok(
+            null,
+            message: "Nếu email tồn tại và chưa xác thực, chúng tôi đã gửi lại liên kết xác thực vào hộp thư của bạn.",
+            messageCode: "MSG-AUTH-VERIFY-SENT"));
     }
 
     /// <summary>

@@ -539,6 +539,8 @@ public class RecyclerOnboardingService : IRecyclerOnboardingService
                     PhoneNumber = s.Phone,
                     Role = UserRole.Recycler,
                     Status = UserStatus.PendingVerification,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     RecyclerProfile = new RecyclerProfile
                     {
                         UserId = s.UserId,

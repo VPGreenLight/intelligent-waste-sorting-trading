@@ -332,6 +332,8 @@ public sealed class DemoDataSeeder
                 PhoneNumber = spec.Phone,
                 Role = UserRole.User,
                 Status = UserStatus.Active,
+                IsEmailVerified = true,
+                EmailVerifiedAt = utcNow,
                 WarningCount = spec.Key == "hl8" ? 1 : 0,
                 ModerationReason = spec.Key == "hl8" ? "Hẹn lịch thu gom nhưng vắng mặt không báo trước." : null,
                 ModeratedAt = spec.Key == "hl8" ? utcNow.AddDays(-6) : null,

@@ -53,3 +53,28 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public class EmailVerificationTokenConfiguration : IEntityTypeConfiguration<EmailVerificationToken>
+{
+    public void Configure(EntityTypeBuilder<EmailVerificationToken> builder)
+    {
+        builder.ToTable("email_verification_tokens");
+        builder.HasKey(t => t.Id).HasName("pk_email_verification_tokens");
+
+        builder.Property(t => t.Id).HasColumnName("id");
+        builder.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
+        builder.Property(t => t.TokenHash).HasColumnName("token_hash").HasMaxLength(255).IsRequired();
+        builder.Property(t => t.ExpiresAt).HasColumnName("expires_at").IsRequired();
+        builder.Property(t => t.UsedAt).HasColumnName("used_at");
+        builder.Property(t => t.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("NOW()").IsRequired();
+
+        builder.HasIndex(t => t.TokenHash).IsUnique().HasDatabaseName("uq_email_verification_tokens_token_hash");
+        builder.HasIndex(t => new { t.UserId, t.CreatedAt }).HasDatabaseName("idx_email_verification_tokens_user_created_at");
+
+        builder.HasOne(t => t.User)
+            .WithMany(u => u.EmailVerificationTokens)
+            .HasForeignKey(t => t.UserId)
+            .HasConstraintName("fk_email_verification_tokens_users")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

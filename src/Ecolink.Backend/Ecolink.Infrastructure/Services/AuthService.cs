@@ -82,8 +82,9 @@ public class AuthService : IAuthService
             FullName = request.FullName.Trim(),
             PhoneNumber = request.PhoneNumber?.Trim(),
             Role = UserRole.User,
-            Status = UserStatus.Active, // BR-AUTH-02: User kích hoạt
+            Status = UserStatus.Active, // BR-AUTH-02: Chờ xác thực email trước khi đăng nhập
             IsGoogleAuth = false,
+            IsEmailVerified = false,
             EcoProfile = new UserEcoProfile
             {
                 CurrentGreenPoints = 0,
@@ -98,9 +99,19 @@ public class AuthService : IAuthService
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Người dùng (User) mới đăng ký thành công: {Username} ({Email})", user.Username, user.Email);
+        await IssueAndSendEmailVerificationAsync(user, ct);
 
-        return await GenerateAuthResponseAsync(user, ct: ct);
+        _logger.LogInformation("Người dùng (User) mới đăng ký thành công (chờ xác thực email): {Username} ({Email})", user.Username, user.Email);
+
+        var userDto = MapToUserInfoDto(user);
+        return new AuthResponseDto
+        {
+            Success = true,
+            AccessToken = string.Empty,
+            RefreshToken = string.Empty,
+            User = userDto,
+            Message = "Tạo tài khoản thành công! Vui lòng kiểm tra email để xác thực tài khoản trước khi đăng nhập."
+        };
     }
 
     /// <summary>
@@ -137,7 +148,8 @@ public class AuthService : IAuthService
             PhoneNumber = request.PhoneNumber?.Trim(),
             Role = UserRole.Recycler,
             Status = UserStatus.PendingVerification, // Chờ duyệt hồ sơ theo BR-MTH-01
-            IsGoogleAuth = false
+            IsGoogleAuth = false,
+            IsEmailVerified = false
         };
 
         var recyclerType = RecyclerKybPhotoHelper.ParseRecyclerType(request.RecyclerType);
@@ -173,9 +185,18 @@ public class AuthService : IAuthService
         _dbContext.RecyclerProfiles.Add(recyclerProfile);
         await _dbContext.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Đối tác Recycler mới đăng ký hồ sơ: {Facility} (User: {Username})", recyclerProfile.FacilityName, user.Username);
+        await IssueAndSendEmailVerificationAsync(user, ct);
 
-        return await GenerateAuthResponseAsync(user, "MSG-MTH-03", ct);
+        _logger.LogInformation("Đối tác Recycler mới đăng ký hồ sơ (chờ xác thực email & duyệt KYB): {Facility} (User: {Username})", recyclerProfile.FacilityName, user.Username);
+
+        return new AuthResponseDto
+        {
+            Success = true,
+            AccessToken = string.Empty,
+            RefreshToken = string.Empty,
+            User = MapToUserInfoDto(user),
+            Message = "Đăng ký hồ sơ thành công! Vui lòng xác thực email để theo dõi tiến trình duyệt hồ sơ."
+        };
     }
 
     /// <summary>
@@ -188,15 +209,15 @@ public class AuthService : IAuthService
     {
         if (IsDemoModeEnabled()) await EnsureDemoUsersAsync(ct);
 
-        var loginIdentifier = request.UsernameOrEmail.Trim().ToLowerInvariant();
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
         var user = await _dbContext.Users
             .Include(u => u.EcoProfile)
-            .FirstOrDefaultAsync(u => u.Username.ToLower() == loginIdentifier || u.Email.ToLower() == loginIdentifier, ct);
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, ct);
 
         if (user == null)
         {
-            throw new BusinessRuleException("BR-AUTH-03", "MSG-AUTH-01", "Tên đăng nhập, email hoặc mật khẩu không chính xác.");
+            throw new BusinessRuleException("BR-AUTH-03", "MSG-AUTH-01", "Email hoặc mật khẩu không chính xác.");
         }
 
         // BR-AUTH-05: Chặn tài khoản đang bị đình chỉ hoạt động (Suspended) hoặc đã vô hiệu hóa mềm (Deactivated)
@@ -250,7 +271,14 @@ public class AuthService : IAuthService
             }
 
             await _dbContext.SaveChangesAsync(ct);
-            throw new BusinessRuleException("BR-AUTH-03", "MSG-AUTH-01", "Tên đăng nhập, email hoặc mật khẩu không chính xác.");
+            throw new BusinessRuleException("BR-AUTH-03", "MSG-AUTH-01", "Email hoặc mật khẩu không chính xác.");
+        }
+
+        // BR-AUTH-10: Chặn đăng nhập nếu email chưa được xác thực
+        if (!user.IsEmailVerified)
+        {
+            throw new BusinessRuleException("BR-AUTH-10", "MSG-AUTH-VERIFY-REQUIRED",
+                "Email của bạn chưa được xác thực. Vui lòng kiểm tra hộp thư hoặc yêu cầu gửi lại liên kết xác thực.");
         }
 
         // Đăng nhập thành công -> Reset số lần sai
@@ -330,6 +358,8 @@ public class AuthService : IAuthService
                 FullName = payload.Name ?? "Người dùng Google",
                 AvatarUrl = payload.Picture,
                 IsGoogleAuth = true,
+                IsEmailVerified = payload.EmailVerified,
+                EmailVerifiedAt = payload.EmailVerified ? DateTime.UtcNow : null,
                 Role = UserRole.User,
                 Status = payload.EmailVerified ? UserStatus.Active : UserStatus.PendingVerification,
                 EcoProfile = new UserEcoProfile
@@ -367,6 +397,11 @@ public class AuthService : IAuthService
             }
 
             user.IsGoogleAuth = true;
+            if (payload.EmailVerified && !user.IsEmailVerified)
+            {
+                user.IsEmailVerified = true;
+                user.EmailVerifiedAt = DateTime.UtcNow;
+            }
             if (!string.IsNullOrEmpty(payload.Picture) && string.IsNullOrEmpty(user.AvatarUrl))
             {
                 user.AvatarUrl = payload.Picture;
@@ -551,6 +586,109 @@ public class AuthService : IAuthService
         await _dbContext.SaveChangesAsync(ct);
         _authCacheInvalidator?.InvalidateUserAuthState(user.Id);
         _logger.LogInformation("Người dùng {Username} ({Email}) đã đặt lại mật khẩu mới thành công", user.Username, user.Email);
+    }
+
+    /// <summary>
+    /// 7b. Xác thực địa chỉ email tài khoản bằng token ngẫu nhiên (hiệu lực 24 giờ, dùng 1 lần)
+    /// </summary>
+    public async Task VerifyEmailAsync(VerifyEmailRequestDto request, CancellationToken ct = default)
+    {
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, ct);
+
+        if (user == null)
+        {
+            throw new BusinessRuleException("BR-AUTH-10", "MSG-AUTH-VERIFY-INVALID", "Liên kết hoặc mã xác thực email không hợp lệ hoặc đã hết hạn.");
+        }
+
+        if (user.IsEmailVerified)
+        {
+            return;
+        }
+
+        var tokenHash = _tokenService.HashToken(request.Token.Trim());
+        var tokenRecord = await _dbContext.EmailVerificationTokens
+            .Where(t => t.UserId == user.Id && t.TokenHash == tokenHash && t.UsedAt == null)
+            .FirstOrDefaultAsync(ct);
+
+        if (tokenRecord == null || tokenRecord.ExpiresAt <= DateTime.UtcNow)
+        {
+            throw new BusinessRuleException("BR-AUTH-10", "MSG-AUTH-VERIFY-INVALID", "Liên kết hoặc mã xác thực email không hợp lệ hoặc đã hết hạn.");
+        }
+
+        var now = DateTime.UtcNow;
+        tokenRecord.UsedAt = now;
+        user.IsEmailVerified = true;
+        user.EmailVerifiedAt = now;
+
+        // Vô hiệu hóa các token cũ khác chưa sử dụng của cùng user
+        var otherUnused = await _dbContext.EmailVerificationTokens
+            .Where(t => t.UserId == user.Id && t.Id != tokenRecord.Id && t.UsedAt == null)
+            .ToListAsync(ct);
+        foreach (var t in otherUnused)
+        {
+            t.UsedAt = now;
+        }
+
+        await _dbContext.SaveChangesAsync(ct);
+        _authCacheInvalidator?.InvalidateUserAuthState(user.Id);
+        _logger.LogInformation("Người dùng {Username} ({Email}) đã xác thực email thành công.", user.Username, user.Email);
+    }
+
+    /// <summary>
+    /// 7c. Gửi lại email xác thực tài khoản (Rate limit 1 mail / phút)
+    /// </summary>
+    public async Task ResendVerificationEmailAsync(string email, CancellationToken ct = default)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, ct);
+
+        if (user == null || user.IsEmailVerified)
+        {
+            return;
+        }
+
+        var recentToken = await _dbContext.EmailVerificationTokens
+            .Where(t => t.UserId == user.Id && t.CreatedAt >= DateTime.UtcNow.AddMinutes(-1))
+            .OrderByDescending(t => t.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        if (recentToken != null)
+        {
+            _logger.LogWarning("Email {Email} bị rate limit gửi lại xác thực email trong 1 phút.", normalizedEmail);
+            return;
+        }
+
+        // Vô hiệu hóa các token cũ chưa dùng
+        var oldTokens = await _dbContext.EmailVerificationTokens
+            .Where(t => t.UserId == user.Id && t.UsedAt == null)
+            .ToListAsync(ct);
+        var now = DateTime.UtcNow;
+        foreach (var t in oldTokens)
+        {
+            t.UsedAt = now;
+        }
+
+        await _dbContext.SaveChangesAsync(ct);
+        await IssueAndSendEmailVerificationAsync(user, ct);
+    }
+
+    private async Task IssueAndSendEmailVerificationAsync(User user, CancellationToken ct)
+    {
+        var rawToken = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")[..8];
+        var tokenHash = _tokenService.HashToken(rawToken);
+
+        _dbContext.EmailVerificationTokens.Add(new EmailVerificationToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            TokenHash = tokenHash,
+            ExpiresAt = DateTime.UtcNow.AddHours(24),
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(ct);
+        await _emailService.SendEmailVerificationAsync(user.Email, user.FullName, rawToken, ct);
     }
 
     /// <summary>
@@ -854,6 +992,7 @@ public class AuthService : IAuthService
             Role = user.Role.ToString(),
             Status = user.Status.ToString(),
             IsGoogleAuth = user.IsGoogleAuth,
+            IsEmailVerified = user.IsEmailVerified,
             CurrentGreenPoints = user.EcoProfile?.CurrentGreenPoints ?? 0,
             TreeLevel = user.EcoProfile?.TreeLevel ?? 1,
             TotalRecycledKg = user.EcoProfile?.TotalRecycledKg ?? 0m
@@ -1027,6 +1166,8 @@ public class AuthService : IAuthService
                     PhoneNumber = "0963218452",
                     Role = UserRole.User,
                     Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     EcoProfile = new UserEcoProfile
                     {
                         CurrentGreenPoints = 250,
@@ -1051,6 +1192,8 @@ public class AuthService : IAuthService
                     PhoneNumber = "0982417639",
                     Role = UserRole.Recycler,
                     Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     RecyclerProfile = new RecyclerProfile
                     {
                         UserId = demoRecyclerId,
@@ -1081,7 +1224,9 @@ public class AuthService : IAuthService
                     FullName = "Lê Thu Hà",
                     PhoneNumber = "0914826351",
                     Role = UserRole.Staff,
-                    Status = UserStatus.Active
+                    Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow
                 });
             }
 
@@ -1096,7 +1241,9 @@ public class AuthService : IAuthService
                     FullName = "Nguyễn Quang Minh",
                     PhoneNumber = "0912648930",
                     Role = UserRole.Admin,
-                    Status = UserStatus.Active
+                    Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow
                 });
             }
 
@@ -1215,6 +1362,8 @@ public class AuthService : IAuthService
                     PhoneNumber = "0974582190",
                     Role = UserRole.User,
                     Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     EcoProfile = new UserEcoProfile
                     {
                         CurrentGreenPoints = 680,
@@ -1256,6 +1405,8 @@ public class AuthService : IAuthService
                     PhoneNumber = "0976841295",
                     Role = UserRole.Recycler,
                     Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     RecyclerProfile = new RecyclerProfile
                     {
                         UserId = recyclerProId,
@@ -1289,6 +1440,8 @@ public class AuthService : IAuthService
                     PhoneNumber = "0908374192",
                     Role = UserRole.Staff,
                     Status = UserStatus.Active,
+                    IsEmailVerified = true,
+                    EmailVerifiedAt = DateTime.UtcNow,
                     StaffProfile = new StaffProfile
                     {
                         UserId = staffSupportId,

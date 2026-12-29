@@ -17,6 +17,8 @@ public class User : BaseAuditableEntity
     public string? AvatarUrl { get; set; }
     public UserRole Role { get; set; } = UserRole.User;
     public bool IsGoogleAuth { get; set; } = false;
+    public bool IsEmailVerified { get; set; } = false;
+    public DateTime? EmailVerifiedAt { get; set; }
     public UserStatus Status { get; set; } = UserStatus.Active;
 
     // Cơ chế chống Brute-force mật khẩu (BR-AUTH-04)
@@ -41,6 +43,7 @@ public class User : BaseAuditableEntity
     public StaffProfile? StaffProfile { get; set; }
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     public ICollection<PasswordResetToken> PasswordResetTokens { get; set; } = new List<PasswordResetToken>();
+    public ICollection<EmailVerificationToken> EmailVerificationTokens { get; set; } = new List<EmailVerificationToken>();
     public ICollection<AccountModerationLog> ModerationLogsReceived { get; set; } = new List<AccountModerationLog>();
     public ICollection<AccountModerationLog> ModerationLogsPerformed { get; set; } = new List<AccountModerationLog>();
     public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();

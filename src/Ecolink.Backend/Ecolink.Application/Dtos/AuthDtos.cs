@@ -90,15 +90,39 @@ public class RegisterRecyclerRequestDto
 }
 
 /// <summary>
-/// DTO Đăng nhập
+/// DTO Đăng nhập bằng Email và Mật khẩu
 /// </summary>
 public class LoginRequestDto
 {
-    [Required(ErrorMessage = "Tên đăng nhập hoặc Email không được để trống")]
-    public string UsernameOrEmail { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Email không được để trống")]
+    [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
+    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Mật khẩu không được để trống")]
     public string Password { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// DTO Xác thực địa chỉ email bằng link token ngẫu nhiên
+/// </summary>
+public class VerifyEmailRequestDto
+{
+    [Required(ErrorMessage = "Email không được để trống")]
+    [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Mã xác thực không được để trống")]
+    public string Token { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// DTO Yêu cầu gửi lại email xác thực tài khoản
+/// </summary>
+public class ResendVerificationEmailRequestDto
+{
+    [Required(ErrorMessage = "Email không được để trống")]
+    [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
+    public string Email { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -222,6 +246,7 @@ public class UserInfoDto
     public string Role { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public bool IsGoogleAuth { get; set; }
+    public bool IsEmailVerified { get; set; }
     public int CurrentGreenPoints { get; set; }
     public int TreeLevel { get; set; }
     public decimal TotalRecycledKg { get; set; }
