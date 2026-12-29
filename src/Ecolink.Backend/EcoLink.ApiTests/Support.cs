@@ -186,11 +186,11 @@ public static class Tokens
 {
     public static readonly Dictionary<string, (string User, string Password)> Accounts = new()
     {
-        ["user"] = ("user", "user123"),
-        ["recycler"] = ("recycler", "recycler123"),
-        ["collector"] = ("recycler", "recycler123"),
-        ["staff"] = ("staff", "staff123"),
-        ["admin"] = ("admin", "admin123"),
+        ["user"] = ("user@ecolink.vn", "user123"),
+        ["recycler"] = ("recycler@ecolink.vn", "recycler123"),
+        ["collector"] = ("recycler@ecolink.vn", "recycler123"),
+        ["staff"] = ("staff@ecolink.vn", "staff123"),
+        ["admin"] = ("admin@ecolink.vn", "admin123"),
     };
 
     public static TheoryData<string> Roles => new() { "user", "recycler", "admin" };
@@ -203,7 +203,7 @@ public static class Tokens
     private static async Task<string> LoginAsync(string role)
     {
         var (user, password) = Accounts[role];
-        var result = await Api.PostJsonAsync(Routes.Login, new { usernameOrEmail = user, password });
+        var result = await Api.PostJsonAsync(Routes.Login, new { email = user, password });
         if (result.Status != 200)
             throw new XunitException($"Could not log in demo account '{role}': {result.Status} {result.Raw}");
 

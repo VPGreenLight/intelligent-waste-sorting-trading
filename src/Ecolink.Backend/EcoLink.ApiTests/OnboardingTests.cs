@@ -38,7 +38,7 @@ public static class OnboardingHelper
         {
             var login = (await Api.PostJsonAsync(Routes.Login, new
             {
-                usernameOrEmail = payload.Str("username"),
+                email = payload.Str("email"),
                 password = payload.Str("password")
             })).ShouldBe(200);
 
@@ -292,7 +292,7 @@ public class OnboardingTests
         // 2. Đăng nhập lại để nhận JWT mới với Role đã nâng cấp thành Recycler (Module 1 tích hợp)
         var reLogin = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = username,
+            email = username,
             password
         })).ShouldBe(200);
 
@@ -341,7 +341,7 @@ public class OnboardingTests
 
         var loginStaff = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = staffEmail,
+            email = staffEmail,
             password = staffPassword
         })).ShouldBe(200);
         var limitedStaffToken = Api.ExtractToken(loginStaff.Body)!;

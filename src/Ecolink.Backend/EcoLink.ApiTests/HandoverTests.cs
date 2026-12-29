@@ -117,7 +117,7 @@ public static class HandoverHelper
     {
         var payload = await TestData.RegisteredUserAsync();
         var login = (await Api.PostJsonAsync(Routes.Login,
-            new { usernameOrEmail = payload.Str("username"), password = payload.Str("password") })).ShouldBe(200);
+            new { email = payload.Str("email"), password = payload.Str("password") })).ShouldBe(200);
         return Api.ExtractToken(login.Body)!;
     }
 }

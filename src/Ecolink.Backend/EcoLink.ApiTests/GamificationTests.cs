@@ -43,9 +43,9 @@ public static class GamHelper
 {
     private static readonly Lazy<Task<string>> StaffTokenLazy = new(async () =>
     {
-        var user = Environment.GetEnvironmentVariable("ECOLINK_STAFF_USER") ?? "staff";
+        var user = Environment.GetEnvironmentVariable("ECOLINK_STAFF_USER") ?? "staff@ecolink.vn";
         var password = Environment.GetEnvironmentVariable("ECOLINK_STAFF_PASSWORD") ?? "staff123";
-        var r = await Api.PostJsonAsync(Routes.Login, new { usernameOrEmail = user, password });
+        var r = await Api.PostJsonAsync(Routes.Login, new { email = user, password });
         if (r.Status != 200)
             throw new XunitException($"Không đăng nhập được tài khoản Staff '{user}' ({r.Status}). {r.Raw}");
         return Api.ExtractToken(r.Body) ?? throw new XunitException("Đăng nhập Staff không trả về token.");
@@ -65,7 +65,7 @@ public static class GamHelper
         if (reg.Status is not (200 or 201))
             throw new XunitException($"Không đăng ký được người dùng mới: {reg.Status} {reg.Raw}");
         var login = (await Api.PostJsonAsync(Routes.Login,
-            new { usernameOrEmail = payload.Str("username"), password = payload.Str("password") })).ShouldBe(200);
+            new { email = payload.Str("email"), password = payload.Str("password") })).ShouldBe(200);
         return Api.ExtractToken(login.Body) ?? throw new XunitException("Đăng nhập người dùng mới không trả về token.");
     }
 

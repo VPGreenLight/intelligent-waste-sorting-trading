@@ -28,9 +28,9 @@ public static class BlogHelper
 
     private static readonly Lazy<Task<string>> StaffTokenLazy = new(async () =>
     {
-        var user = Environment.GetEnvironmentVariable("ECOLINK_STAFF_USER") ?? "staff";
+        var user = Environment.GetEnvironmentVariable("ECOLINK_STAFF_USER") ?? "staff@ecolink.vn";
         var password = Environment.GetEnvironmentVariable("ECOLINK_STAFF_PASSWORD") ?? "staff123";
-        var r = await Api.PostJsonAsync(Routes.Login, new { usernameOrEmail = user, password });
+        var r = await Api.PostJsonAsync(Routes.Login, new { email = user, password });
         if (r.Status != 200)
             throw new XunitException($"Không đăng nhập được tài khoản Staff '{user}' ({r.Status}). {r.Raw}");
         return Api.ExtractToken(r.Body) ?? throw new XunitException("Đăng nhập Staff không trả về token.");
@@ -755,6 +755,19 @@ public class BlogPublicTests
     [Fact]
     public async Task Public_List_AcceptsAuthenticatedUsersToo() =>
         (await Api.GetAsync(BlogRoutes.Public, await BlogHelper.Citizen())).ShouldBe(200);
+
+    // ITC-BLG-088 (Regression for BUG-E2E-01)
+    [Fact]
+    public async Task Public_List_FilterByVietnameseTagWithDiacritics_ReturnsMatchingPost()
+    {
+        const string viTag = "Rác điện tử";
+        var id = await BlogHelper.ApprovedAsync(tags: new[] { viTag });
+        var r = (await Api.GetAsync(BlogRoutes.Public,
+            query: new Dictionary<string, string> { ["tag"] = viTag })).ShouldBe(200).Data();
+        Assert.True(r.GetProperty("totalCount").GetInt32() >= 1);
+        Assert.Contains(r.GetProperty("items").EnumerateArray(),
+            x => x.GetProperty("id").GetGuid() == id);
+    }
 }
 
 /// <summary>

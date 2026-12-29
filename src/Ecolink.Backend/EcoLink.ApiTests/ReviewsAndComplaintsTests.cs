@@ -39,7 +39,7 @@ public class ReviewsAndComplaintsTests
 
         var reLogin = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = username,
+            email = username,
             password
         })).ShouldBe(200);
         var recyclerToken = Api.ExtractToken(reLogin.Body)!;
@@ -127,7 +127,7 @@ public class ReviewsAndComplaintsTests
 
         var login = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = email,
+            email = email,
             password = pass
         })).ShouldBe(200);
 

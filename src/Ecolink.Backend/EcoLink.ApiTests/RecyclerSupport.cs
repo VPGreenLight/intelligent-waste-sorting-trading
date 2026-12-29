@@ -187,7 +187,7 @@ public static class RecyclerHelper
         if (token != null) return token;
 
         var login = await Api.PostJsonAsync(Routes.Login,
-            new { usernameOrEmail = (string)payload["username"]!, password = (string)payload["password"]! });
+            new { email = (string)payload["email"]!, password = (string)payload["password"]! });
         if (login.Status != 200)
             throw new XunitException($"Could not log in as the pending recycler: {login.Status} {login.Raw}");
         return Api.ExtractToken(login.Body)

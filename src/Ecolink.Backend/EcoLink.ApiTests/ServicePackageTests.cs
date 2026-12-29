@@ -336,7 +336,7 @@ public class ServicePackageTests
         (await Api.SendAsync(HttpMethod.Put, OnboardingRoutes.Verification(recUserId), approveBody, adminToken)).ShouldBe(200);
 
         // 2. Đăng nhập lại lấy JWT mang Role = Recycler & bảo đảm có bảng giá + bật Online
-        var loginRes = (await Api.PostJsonAsync(Routes.Login, new { usernameOrEmail = username, password })).ShouldBe(200);
+        var loginRes = (await Api.PostJsonAsync(Routes.Login, new { email = username, password })).ShouldBe(200);
         var recyclerToken = Api.ExtractToken(loginRes.Body)!;
 
         var existingPrices = (await Api.GetAsync(RecyclerRoutes.Prices, recyclerToken)).ShouldBe(200).Data();
@@ -673,5 +673,34 @@ public class ServicePackageTests
             ["action"] = "EXPORT_RECONCILIATION"
         })).ShouldBe(200);
         Assert.True(Api.Unwrap(auditRes.Body).GetProperty("items").GetArrayLength() >= 1);
+    }
+
+    // ITC-PAY-017 (Regression for BUG-E2E-03)
+    [Fact]
+    public async Task PAY17_CancelledVietQrOrder_ReconciliationStatusIsCancelledAndExcludedFromPendingCount()
+    {
+        var adminToken = await Tokens.GetAsync("admin");
+        var (_, _, _, citizenToken) = await RegisterCitizenAsync();
+
+        var orderCode = Api.Unwrap(
+                (await Api.PostJsonAsync("/api/v1/service-payments/create", new { packageCode = "PREMIUM" }, citizenToken))
+                .ShouldBe(200).Body)
+            .GetProperty("orderCode").GetString()!;
+
+        var cancelRes = (await Api.PostJsonAsync(
+            $"/api/v1/service-payments/orders/{orderCode}/cancel",
+            new { reason = "Hủy kiểm thử hồi quy BUG-E2E-03" },
+            citizenToken)).ShouldBe(200);
+        Assert.Equal("Cancelled", Api.Unwrap(cancelRes.Body).GetProperty("orderStatus").GetString());
+
+        var ledgerRes = (await Api.GetAsync("/api/v1/admin/reconciliations/ledger", adminToken, new Dictionary<string, string>
+        {
+            ["search"] = orderCode
+        })).ShouldBe(200);
+        var ledgerItems = Api.Unwrap(ledgerRes.Body).GetProperty("items").GetProperty("items");
+        Assert.Contains(ledgerItems.EnumerateArray(), x =>
+            x.GetProperty("referenceCode").GetString() == orderCode
+            && x.GetProperty("orderStatus").GetString() == "Cancelled"
+            && x.GetProperty("reconciliationStatus").GetString() == "Cancelled");
     }
 }

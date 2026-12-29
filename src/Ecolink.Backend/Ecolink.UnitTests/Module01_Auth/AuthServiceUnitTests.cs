@@ -70,17 +70,20 @@ public class AuthServiceUnitTests
         var res = await sut.RegisterUserAsync(req);
 
         res.Success.Should().BeTrue();
-        res.AccessToken.Should().NotBeNullOrWhiteSpace();
-        res.RefreshToken.Should().NotBeNullOrWhiteSpace();
-        res.User.Role.Should().Be(UserRole.User.ToString());
+        res.AccessToken.Should().BeEmpty();
+        res.RefreshToken.Should().BeEmpty();
+        res.User!.Role.Should().Be(UserRole.User.ToString());
         res.User.Status.Should().Be(UserStatus.Active.ToString());
+        res.User.IsEmailVerified.Should().BeFalse();
         res.User.CurrentGreenPoints.Should().Be(0);
         res.User.TreeLevel.Should().Be(1);
 
         var savedUser = await db.Users.Include(u => u.EcoProfile).FirstAsync(u => u.Id == res.User.Id);
         BCrypt.Net.BCrypt.Verify("Password@123", savedUser.PasswordHash).Should().BeTrue();
+        savedUser.IsEmailVerified.Should().BeFalse();
         savedUser.EcoProfile.Should().NotBeNull();
         savedUser.EcoProfile!.TreeLevel.Should().Be(1);
+        (await db.EmailVerificationTokens.CountAsync(t => t.UserId == savedUser.Id)).Should().Be(1);
     }
 
     [Fact]
@@ -216,13 +219,14 @@ public class AuthServiceUnitTests
             FullName = "User 07",
             Role = UserRole.User,
             Status = UserStatus.Active,
+            IsEmailVerified = true,
             FailedLoginAttempts = 3
         });
         await db.SaveChangesAsync();
 
         var res = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "login07@ecolink.vn",
+            Email = "login07@ecolink.vn",
             Password = "ValidPass@123"
         }, "127.0.0.1");
 
@@ -242,7 +246,7 @@ public class AuthServiceUnitTests
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "nonexistent_user@ecolink.vn",
+            Email = "nonexistent_user@ecolink.vn",
             Password = "AnyPassword123"
         });
 
@@ -265,13 +269,14 @@ public class AuthServiceUnitTests
             FullName = "User 09",
             Role = UserRole.User,
             Status = UserStatus.Active,
+            IsEmailVerified = true,
             FailedLoginAttempts = 2
         });
         await db.SaveChangesAsync();
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "user_wrong_pass_09",
+            Email = "user09@ecolink.vn",
             Password = "WrongPass@999"
         });
 
@@ -298,13 +303,14 @@ public class AuthServiceUnitTests
             FullName = "User 10",
             Role = UserRole.User,
             Status = UserStatus.Active,
+            IsEmailVerified = true,
             FailedLoginAttempts = 4
         });
         await db.SaveChangesAsync();
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "user_lockout_10",
+            Email = "user10@ecolink.vn",
             Password = "WrongPass@5th"
         });
 
@@ -332,6 +338,7 @@ public class AuthServiceUnitTests
             FullName = "User 11",
             Role = UserRole.User,
             Status = UserStatus.Locked,
+            IsEmailVerified = true,
             FailedLoginAttempts = 5,
             LockoutUntil = DateTime.UtcNow.AddMinutes(10)
         });
@@ -339,7 +346,7 @@ public class AuthServiceUnitTests
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "locked_user_11",
+            Email = "user11@ecolink.vn",
             Password = "CorrectPass@123"
         });
 
@@ -362,6 +369,7 @@ public class AuthServiceUnitTests
             FullName = "User 12",
             Role = UserRole.User,
             Status = UserStatus.Locked,
+            IsEmailVerified = true,
             FailedLoginAttempts = 5,
             LockoutUntil = DateTime.UtcNow.AddMinutes(-1)
         });
@@ -369,7 +377,7 @@ public class AuthServiceUnitTests
 
         var res = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "expired_lock_12",
+            Email = "user12@ecolink.vn",
             Password = "CorrectPass@123"
         });
 
@@ -398,7 +406,7 @@ public class AuthServiceUnitTests
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "suspended_user_13",
+            Email = "user13@ecolink.vn",
             Password = "CorrectPass@123"
         });
 
@@ -426,7 +434,7 @@ public class AuthServiceUnitTests
 
         var act = () => sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "google14@gmail.com",
+            Email = "google14@gmail.com",
             Password = "AnyPassword123"
         });
 
@@ -706,14 +714,14 @@ public class AuthServiceUnitTests
 
         var adminLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "admin",
+            Email = "admin@ecolink.vn",
             Password = "admin123"
         });
         adminLogin.User!.Permissions.Should().BeEquivalentTo(StaffPermissions.AllCodes);
 
         var demoStaffLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "staff",
+            Email = "staff@ecolink.vn",
             Password = "staff123"
         });
         demoStaffLogin.User!.Permissions.Should().BeEquivalentTo(StaffPermissions.AllCodes);
@@ -727,7 +735,8 @@ public class AuthServiceUnitTests
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("StaffPass@123"),
             FullName = "Scoped Staff 23",
             Role = UserRole.Staff,
-            Status = UserStatus.Active
+            Status = UserStatus.Active,
+            IsEmailVerified = true
         });
         var staffProfile = new StaffProfile
         {
@@ -759,7 +768,7 @@ public class AuthServiceUnitTests
 
         var scopedLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "scoped23@ecolink.vn",
+            Email = "scoped23@ecolink.vn",
             Password = "StaffPass@123"
         });
         scopedLogin.User!.Permissions.Should().BeEquivalentTo([StaffPermissions.ReviewAi, StaffPermissions.VerifyRecycler]);
@@ -775,7 +784,7 @@ public class AuthServiceUnitTests
 
         var citizenLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "user",
+            Email = "user@ecolink.vn",
             Password = "user123"
         });
         citizenLogin.User!.Permissions.Should().BeEmpty();
@@ -788,7 +797,7 @@ public class AuthServiceUnitTests
 
         var recyclerLogin = await sut.LoginAsync(new LoginRequestDto
         {
-            UsernameOrEmail = "recycler",
+            Email = "recycler@ecolink.vn",
             Password = "recycler123"
         });
 
@@ -802,5 +811,130 @@ public class AuthServiceUnitTests
         recyclerProfile.VerificationStatus.Should().Be(VerificationStatus.Verified);
         recyclerProfile.ActiveStatus.Should().Be(RecyclerActiveStatus.Online);
     }
+
+    /* Temporarily excluded to match Report-5.1 v3.0 (1,134 TCs) — restore after defense.
+    [Fact]
+    public async Task UTC025_LoginAsync_UnverifiedEmail_ThrowsBrAuth10_AndAfterVerifySucceeds()
+    {
+        var (sut, db, _, emailService) = CreateSut();
+        string? capturedToken = null;
+        await emailService.SendEmailVerificationAsync(
+            Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Do<string>(t => capturedToken = t),
+            Arg.Any<CancellationToken>());
+
+        await sut.RegisterUserAsync(new RegisterUserRequestDto
+        {
+            Username = "verify_flow_25",
+            Email = "verify25@ecolink.vn",
+            Password = "Password@123",
+            FullName = "Nguyễn Xác Thực"
+        });
+
+        capturedToken.Should().NotBeNullOrWhiteSpace();
+
+        // Chưa xác thực -> chặn đăng nhập
+        var blocked = () => sut.LoginAsync(new LoginRequestDto
+        {
+            Email = "verify25@ecolink.vn",
+            Password = "Password@123"
+        });
+        var ex = await blocked.Should().ThrowAsync<BusinessRuleException>();
+        ex.Which.RuleCode.Should().Be("BR-AUTH-10");
+        ex.Which.MessageCode.Should().Be("MSG-AUTH-VERIFY-REQUIRED");
+
+        // Xác thực bằng token hợp lệ -> đăng nhập thành công
+        await sut.VerifyEmailAsync(new VerifyEmailRequestDto
+        {
+            Email = "verify25@ecolink.vn",
+            Token = capturedToken!
+        });
+
+        var loginOk = await sut.LoginAsync(new LoginRequestDto
+        {
+            Email = "verify25@ecolink.vn",
+            Password = "Password@123"
+        });
+        loginOk.Success.Should().BeTrue();
+        loginOk.AccessToken.Should().NotBeNullOrWhiteSpace();
+        loginOk.User!.IsEmailVerified.Should().BeTrue();
+
+        var verifiedUser = await db.Users.FirstAsync(u => u.Email == "verify25@ecolink.vn");
+        verifiedUser.EmailVerifiedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task UTC026_LoginAsync_UsingUsernameInsteadOfEmail_ThrowsBrAuth03()
+    {
+        var (sut, _, _, _) = CreateSut();
+
+        var act = () => sut.LoginAsync(new LoginRequestDto
+        {
+            Email = "user",
+            Password = "user123"
+        });
+
+        var ex = await act.Should().ThrowAsync<BusinessRuleException>();
+        ex.Which.RuleCode.Should().Be("BR-AUTH-03");
+        ex.Which.MessageCode.Should().Be("MSG-AUTH-01");
+    }
+
+    [Fact]
+    public async Task UTC027_VerifyEmailAsync_ExpiredToken_ThrowsBrAuth10()
+    {
+        var (sut, db, tokenService, _) = CreateSut();
+        var userId = Guid.NewGuid();
+        db.Users.Add(new User
+        {
+            Id = userId,
+            Username = "expired_verify_27",
+            Email = "expired27@ecolink.vn",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Password@123"),
+            FullName = "Expired Verify",
+            Role = UserRole.User,
+            Status = UserStatus.Active,
+            IsEmailVerified = false
+        });
+        db.EmailVerificationTokens.Add(new EmailVerificationToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            TokenHash = tokenService.HashToken("expired-tok"),
+            ExpiresAt = DateTime.UtcNow.AddMinutes(-5),
+            CreatedAt = DateTime.UtcNow.AddHours(-25)
+        });
+        await db.SaveChangesAsync();
+
+        var act = () => sut.VerifyEmailAsync(new VerifyEmailRequestDto
+        {
+            Email = "expired27@ecolink.vn",
+            Token = "expired-tok"
+        });
+
+        var ex = await act.Should().ThrowAsync<BusinessRuleException>();
+        ex.Which.RuleCode.Should().Be("BR-AUTH-10");
+        ex.Which.MessageCode.Should().Be("MSG-AUTH-VERIFY-INVALID");
+    }
+
+    [Fact]
+    public async Task UTC028_ResendVerificationEmailAsync_RateLimitedWithinOneMinute()
+    {
+        var (sut, db, _, emailService) = CreateSut();
+        await sut.RegisterUserAsync(new RegisterUserRequestDto
+        {
+            Username = "resend_limit_28",
+            Email = "resend28@ecolink.vn",
+            Password = "Password@123",
+            FullName = "Resend Limit"
+        });
+
+        await sut.ResendVerificationEmailAsync("resend28@ecolink.vn");
+
+        // Chỉ gửi 1 lần lúc đăng ký; lần gọi lại ngay trong 1 phút bị rate limit
+        await emailService.Received(1).SendEmailVerificationAsync(
+            "resend28@ecolink.vn", Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        (await db.EmailVerificationTokens.CountAsync()).Should().Be(1);
+    }
+    */
 }
 

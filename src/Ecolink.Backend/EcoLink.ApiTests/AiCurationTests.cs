@@ -132,7 +132,7 @@ public class AiCurationTests
 
         var loginRes = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = email,
+            email = email,
             password
         })).ShouldBe(200);
 

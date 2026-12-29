@@ -49,7 +49,7 @@ public class GovernanceTests
 
         var loginRes = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = email,
+            email = email,
             password
         })).ShouldBe(200);
 
@@ -327,7 +327,7 @@ public class GovernanceTests
 
         var newLogin = (await Api.PostJsonAsync(Routes.Login, new
         {
-            usernameOrEmail = email,
+            email = email,
             password = "NewPass@2026!"
         })).ShouldBe(200);
 
